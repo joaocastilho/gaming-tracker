@@ -8142,7 +8142,7 @@
       "year": 2021,
       "genre": "RPG",
       "coOp": "No",
-      "status": "Planned",
+      "status": "Playing",
       "coverImage": "covers/the-life-and-suffering-of-sir-brante.webp",
       "playtime": "9h 18m",
       "finishedDate": null,
@@ -9718,6 +9718,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-11-29T18:48:09.974Z"
+    "lastUpdated": "2026-11-29T20:44:27.654Z"
   }
 }
