@@ -5843,15 +5843,16 @@
       "year": 2026,
       "genre": "Action",
       "coOp": "No",
-      "status": "Playing",
+      "status": "Completed",
       "coverImage": "covers/phantom-blade-zero.webp",
-      "playtime": "30h 0m",
-      "finishedDate": null,
-      "ratingPresentation": null,
-      "ratingStory": null,
-      "ratingGameplay": null,
-      "score": null,
-      "tier": null
+      "playtime": "59h 52m",
+      "finishedDate": "29/11/2026",
+      "ratingPresentation": 9,
+      "ratingStory": 8,
+      "ratingGameplay": 7,
+      "score": 16,
+      "tier": "B - Great",
+      "completionOrder": null
     },
     {
       "id": "pillars-of-eternity-ii-deadfire",
@@ -9717,6 +9718,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-10-29T23:02:50.858Z"
+    "lastUpdated": "2026-11-29T18:48:09.974Z"
   }
 }
