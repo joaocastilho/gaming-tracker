@@ -13,8 +13,7 @@ import {
 	X,
 } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { Dynamic } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, For, Show, untrack } from 'solid-js';
 import OfflineIndicator from '#lib/components/OfflineIndicator.js';
 import ThemeToggle from '#lib/components/ThemeToggle.js';
 import { appStore } from '#lib/stores/app.js';
@@ -121,22 +120,27 @@ export default function Header(props: HeaderProps): JSX.Element {
 				<nav class="tabs-nav">
 					<ul class="tabs-list">
 						<For each={navItems()} keyed={(item) => item.id}>
-							{(item) => (
-								<li>
-									<button
-										type="button"
-										class={{ active: item().active }}
-										aria-current={item().active ? 'page' : undefined}
-										onClick={() => void handleNavClick(item().id)}
-									>
-										<Dynamic component={item().icon} size={20} />
-										<span class="label">{item().label}</span>
-									</button>
-									<Show when={item().count !== null}>
-										<span class="count-badge">{item().count}</span>
-									</Show>
-								</li>
-							)}
+							{(item) => {
+								const IconComponent = untrack(() => item().icon);
+								return (
+									<li>
+										<button
+											type="button"
+											class={{ active: item().active }}
+											aria-current={item().active ? 'page' : undefined}
+											onClick={() => void handleNavClick(item().id)}
+										>
+											<IconComponent size={20} />
+											<span class="label">{item().label}</span>
+											<Show when={item().count !== null}>
+												<span class="count-badge" aria-hidden="true">
+													{item().count}
+												</span>
+											</Show>
+										</button>
+									</li>
+								);
+							}}
 						</For>
 					</ul>
 				</nav>

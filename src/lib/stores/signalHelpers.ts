@@ -5,6 +5,25 @@ export interface SyncSignal<T> {
 	set: (value: T) => void;
 }
 
+let flushDepth = 0;
+
+export function isFlushSuppressed(): boolean {
+	return flushDepth > 0;
+}
+
+/**
+ * Suppresses redundant synchronous `flush()` calls when writing to sync signals
+ * from inside a Solid 2.0 effect callback (which is already executing inside a flush).
+ */
+export function runWithoutFlush<T>(fn: () => T): T {
+	flushDepth++;
+	try {
+		return fn();
+	} finally {
+		flushDepth--;
+	}
+}
+
 /**
  * Solid 2.0 signal wrapper that flushes writes synchronously so imperative
  * store callers and unit tests observe updated values immediately while
@@ -17,7 +36,9 @@ export function createSyncSignal<T>(initial: Exclude<T, Function>): SyncSignal<T
 		get,
 		set(value: T): void {
 			rawSet(() => value);
-			flush();
+			if (flushDepth === 0) {
+				flush();
+			}
 		},
 	};
 }

@@ -43,6 +43,10 @@
 	transform: translateY(-2px);
 }
 
+.bottom-navigation .nav-button.active svg {
+	stroke-width: 2.5;
+}
+
 .bottom-navigation .label {
 	font-size: 0.75rem;
 	font-weight: 500;

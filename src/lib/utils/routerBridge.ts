@@ -17,9 +17,11 @@ const [currentPathname, setRawPathname] = createSignal<string>(
 	typeof window !== 'undefined' ? window.location.pathname : '/'
 );
 
-export function setCurrentPathname(pathname: string): void {
+export function setCurrentPathname(pathname: string, options?: { flush?: boolean }): void {
 	setRawPathname(pathname);
-	flush();
+	if (options?.flush !== false) {
+		flush();
+	}
 }
 
 export function getCurrentPathname(): string {

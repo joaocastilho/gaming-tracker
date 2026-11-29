@@ -105,7 +105,7 @@
 		background: var(--color-hover);
 	}
 
-	.header-root .tabs-list button:hover + .count-badge {
+	.header-root .tabs-list button:hover .count-badge {
 		border-color: var(--color-accent);
 		color: var(--color-accent);
 	}
@@ -116,9 +116,9 @@
 	background: var(--color-hover);
 }
 
-.header-root .tabs-list button.active + .count-badge {
-	background: color-mix(in srgb, var(--color-accent), black 15%);
-	color: #ffffff;
+.header-root .tabs-list button.active .count-badge {
+	background: var(--color-accent-solid);
+	color: var(--color-accent-foreground);
 	border-color: transparent;
 }
 

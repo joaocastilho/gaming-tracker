@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, X } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, For, flush, onSettled, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, flush, onSettled, Show, untrack } from 'solid-js';
 import { gamesStore } from '#lib/stores/games.js';
 import { imageErrorStore } from '#lib/stores/imageErrors.js';
 import { modalStore } from '#lib/stores/modal.js';
@@ -724,7 +724,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 			if (!browser || !open || !viewMode) return;
 			if (sessionStorage.getItem(SWIPE_HINT_KEY)) return;
 			if (window.innerWidth >= 768 || games.length <= 1) return;
-			if (hasTriggeredHint || showSwipeIndicator()) return;
+			if (hasTriggeredHint || untrack(showSwipeIndicator)) return;
 
 			hasTriggeredHint = true;
 			swipeIndicatorTimeout = setTimeout(() => {

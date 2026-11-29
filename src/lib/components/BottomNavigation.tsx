@@ -1,7 +1,6 @@
 import { BarChart3, Calendar, CheckCircle, Gamepad, Home, List, Search } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { Dynamic } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, For, Show, untrack } from 'solid-js';
 import { appStore } from '#lib/stores/app.js';
 import { filteredCountsStore } from '#lib/stores/filteredCounts.js';
 import { navigateTo } from '#lib/utils/navigationUtils.js';
@@ -91,31 +90,34 @@ export default function BottomNavigation(props: BottomNavigationProps): JSX.Elem
 		>
 			<ul class="flex h-full items-stretch">
 				<For each={navItems()} keyed={(item) => item.id}>
-					{(item) => (
-						<li class="flex-1">
-							<button
-								type="button"
-								class={[
-									'nav-button flex h-full w-full flex-col items-center justify-center gap-1 px-1 transition-colors outline-none',
-									{ active: item().active },
-								]}
-								onClick={() => handleNavClick(item().id)}
-								onKeyDown={(e) => handleKeyDown(e, item().id)}
-								aria-current={item().active ? 'page' : undefined}
-								aria-label={`${item().label}${item().count !== null ? ` (${item().count})` : ''}`}
-							>
-								<div class="icon-wrapper relative">
-									<Dynamic component={item().icon} size={26} strokeWidth={item().active ? 2.5 : 2} />
-									<Show when={item().count !== null && (item().count ?? 0) > 0}>
-										<span class="count-badge" aria-hidden="true">
-											{item().count}
-										</span>
-									</Show>
-								</div>
-								<span class="label max-w-full truncate">{item().label}</span>
-							</button>
-						</li>
-					)}
+					{(item) => {
+						const IconComponent = untrack(() => item().icon);
+						return (
+							<li class="flex-1">
+								<button
+									type="button"
+									class={[
+										'nav-button flex h-full w-full flex-col items-center justify-center gap-1 px-1 transition-colors outline-none',
+										{ active: item().active },
+									]}
+									onClick={() => handleNavClick(item().id)}
+									onKeyDown={(e) => handleKeyDown(e, item().id)}
+									aria-current={item().active ? 'page' : undefined}
+									aria-label={`${item().label}${item().count !== null ? ` (${item().count})` : ''}`}
+								>
+									<div class="icon-wrapper relative">
+										<IconComponent size={26} />
+										<Show when={item().count !== null && (item().count ?? 0) > 0}>
+											<span class="count-badge" aria-hidden="true">
+												{item().count}
+											</span>
+										</Show>
+									</div>
+									<span class="label max-w-full truncate">{item().label}</span>
+								</button>
+							</li>
+						);
+					}}
 				</For>
 			</ul>
 		</nav>
