@@ -67,6 +67,7 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 	const [hoveredEntry, setHoveredEntry] = createSignal<TimelineEntry | null>(null);
 	const [selectedEntry, setSelectedEntry] = createSignal<TimelineEntry | null>(null);
 	const [isDragging, setIsDragging] = createSignal(false);
+	const [isPanning, setIsPanning] = createSignal(false);
 	const [hasInteracted, setHasInteracted] = createSignal(false);
 	const [isFullscreen, setIsFullscreen] = createSignal(false);
 
@@ -103,10 +104,10 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 	let dragPointerId: number | null = null;
 	let dragStartX = 0;
 	let dragLastX = 0;
-	let dragLastTime = 0;
-	let dragVelocityPxPerMs = 0;
+	let dragSamples: { x: number; t: number }[] = [];
 	let dragMoved = false;
 	let pointerCaptured = false;
+	let cachedStageRect: DOMRect | null = null;
 	const activePointers = new Map<number, { x: number; y: number }>();
 	let pinchLastDistance = 0;
 	let pinchLastMidX = 0;
@@ -202,20 +203,27 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 		}
 	);
 
-	// Initialize viewport to frame the most recent ~12 months (clamped to domain bounds)
+	// Initialize viewport to frame the most recent ~12 months, and keep bounds clamped on stage resize
 	createEffect(
 		() => ({ entries: allEntries(), width: viewportWidth() }),
 		({ entries, width }) => {
-			if (initializedView || entries.length === 0 || width <= 0) return;
-			initializedView = true;
+			if (entries.length === 0 || width <= 0) return;
 			untrack(() => {
 				const d = domain();
-				const spanDays = Math.max(30, (d.maxTime - d.minTime) / DAY_MS);
-				const targetDays = Math.min(spanDays, 365);
-				const initialZoom = Math.min(MAX_PX_PER_DAY, Math.max(minPxPerDay(), width / targetDays));
-				const initialCenter = clampViewportCenter(d.maxTime, d.minTime, d.maxTime, width, initialZoom);
-				setPxPerDay(initialZoom);
-				setCenterTimeMs(initialCenter);
+				if (!initializedView || !hasInteracted()) {
+					initializedView = true;
+					const spanDays = Math.max(30, (d.maxTime - d.minTime) / DAY_MS);
+					const targetDays = Math.min(spanDays, 365);
+					const initialZoom = Math.min(MAX_PX_PER_DAY, Math.max(minPxPerDay(), width / targetDays));
+					const initialCenter = clampViewportCenter(d.maxTime, d.minTime, d.maxTime, width, initialZoom);
+					setPxPerDay(initialZoom);
+					setCenterTimeMs(initialCenter);
+					return;
+				}
+				const clampedZoom = Math.min(MAX_PX_PER_DAY, Math.max(minPxPerDay(), pxPerDay()));
+				const clampedCenter = clampViewportCenter(centerTimeMs(), d.minTime, d.maxTime, width, clampedZoom);
+				if (clampedZoom !== pxPerDay()) setPxPerDay(clampedZoom);
+				if (clampedCenter !== centerTimeMs()) setCenterTimeMs(clampedCenter);
 			});
 		}
 	);
@@ -305,15 +313,15 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 		return viewportWidth() / 2 - ((centerTimeMs() - d.minTime) / DAY_MS) * pxPerDay();
 	});
 
-	// Coarse 240px culling bucket so panning smoothly doesn't re-evaluate <For> on every pixel.
-	const cullAnchorX = createMemo(() => Math.round(worldOffsetX() / 240) * 240);
+	// Coarse 480px culling bucket so panning smoothly doesn't re-evaluate <For> frequently.
+	const cullAnchorX = createMemo(() => Math.round(worldOffsetX() / 480) * 480);
 
 	const ticks = createMemo(() => {
 		const d = domain();
 		const width = viewportWidth();
 		const zoom = pxPerDay();
 		const anchorX = cullAnchorX();
-		const marginPx = Math.max(480, width * 0.65);
+		const marginPx = Math.max(720, width * 0.9);
 		const tickStart = Math.max(d.minTime, d.minTime + ((-marginPx - anchorX) / zoom) * DAY_MS);
 		const tickEnd = Math.min(d.maxTime, d.minTime + ((width + marginPx - anchorX) / zoom) * DAY_MS);
 		return computeTimeTicks(tickStart, tickEnd, zoom);
@@ -333,18 +341,34 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 
 	const visiblePosters = createMemo(() => {
 		const width = viewportWidth();
-		const marginPx = Math.max(480, width * 0.75);
+		const marginPx = Math.max(720, width * 0.9);
 		return cullPostersByWorldOffset(laneAssignedPosters(), cullAnchorX(), width, marginPx);
 	});
 
 	const visibleCount = createMemo(() => {
+		const entries = filteredEntries();
+		const len = entries.length;
+		if (len === 0) return 0;
 		const start = viewStartMs();
 		const end = viewEndMs();
-		let count = 0;
-		for (const entry of filteredEntries()) {
-			if (entry.timestamp >= start && entry.timestamp <= end) count++;
+
+		let lo = 0;
+		let hi = len;
+		while (lo < hi) {
+			const mid = (lo + hi) >>> 1;
+			if (entries[mid].timestamp < start) lo = mid + 1;
+			else hi = mid;
 		}
-		return count;
+		const firstIdx = lo;
+
+		lo = firstIdx;
+		hi = len;
+		while (lo < hi) {
+			const mid = (lo + hi) >>> 1;
+			if (entries[mid].timestamp <= end) lo = mid + 1;
+			else hi = mid;
+		}
+		return lo - firstIdx;
 	});
 
 	const rangeSummary = createMemo(() => {
@@ -379,10 +403,27 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 		return null;
 	});
 
-	function getStagePoint(clientX: number, clientY: number): { x: number; y: number } {
-		const el = stageEl();
-		if (!el) return { x: clientX, y: clientY };
-		return clientToStagePoint(clientX, clientY, el.getBoundingClientRect(), isRotatedFullscreen());
+	function getStagePoint(clientX: number, clientY: number, rectOverride?: DOMRect | null): { x: number; y: number } {
+		const rect = rectOverride ?? stageEl()?.getBoundingClientRect();
+		if (!rect) return { x: clientX, y: clientY };
+		return clientToStagePoint(clientX, clientY, rect, isRotatedFullscreen());
+	}
+
+	function computeReleaseVelocity(now: number): number {
+		if (dragSamples.length < 2) return 0;
+		const newest = dragSamples[dragSamples.length - 1];
+		if (now - newest.t > 80) return 0;
+		let oldest = dragSamples[0];
+		for (let i = dragSamples.length - 2; i >= 0; i--) {
+			if (newest.t - dragSamples[i].t <= 100) {
+				oldest = dragSamples[i];
+			} else {
+				break;
+			}
+		}
+		const dt = newest.t - oldest.t;
+		if (dt < 8) return 0;
+		return (newest.x - oldest.x) / dt;
 	}
 
 	function startInertia(initialVelocityPxPerMs: number): void {
@@ -392,8 +433,12 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 		let lastFrame = performance.now();
 
 		const step = (now: number) => {
-			const dt = Math.min(32, now - lastFrame);
+			const dt = Math.max(0, Math.min(32, now - lastFrame));
 			lastFrame = now;
+			if (dt === 0) {
+				inertiaRafId = requestAnimationFrame(step);
+				return;
+			}
 			const dx = velocity * dt;
 			const d = domain();
 			const width = viewportWidth();
@@ -417,7 +462,8 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 		if (event.button !== 0 && event.pointerType === 'mouse') return;
 		stopAnimations();
 		setHasInteracted(true);
-		const pt = getStagePoint(event.clientX, event.clientY);
+		cachedStageRect = stageEl()?.getBoundingClientRect() ?? null;
+		const pt = getStagePoint(event.clientX, event.clientY, cachedStageRect);
 		activePointers.set(event.pointerId, pt);
 
 		if (activePointers.size === 2) {
@@ -426,7 +472,10 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 			pinchLastMidX = (pts[0].x + pts[1].x) / 2;
 			dragPointerId = null;
 			dragMoved = true;
+			dragSamples = [];
 			setIsDragging(false);
+			setIsPanning(false);
+			setHoveredEntry(null);
 			stageEl()?.setPointerCapture?.(event.pointerId);
 			return;
 		}
@@ -434,15 +483,16 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 		dragPointerId = event.pointerId;
 		dragStartX = pt.x;
 		dragLastX = pt.x;
-		dragLastTime = performance.now();
-		dragVelocityPxPerMs = 0;
+		dragSamples = [{ x: pt.x, t: performance.now() }];
 		dragMoved = false;
 		pointerCaptured = false;
 		setIsDragging(true);
+		setIsPanning(false);
 	}
 
 	function handleStagePointerMove(event: PointerEvent): void {
-		const pt = getStagePoint(event.clientX, event.clientY);
+		if (!activePointers.has(event.pointerId) && dragPointerId !== event.pointerId) return;
+		const pt = getStagePoint(event.clientX, event.clientY, cachedStageRect);
 		if (activePointers.has(event.pointerId)) {
 			activePointers.set(event.pointerId, pt);
 		}
@@ -484,8 +534,12 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 
 		if (dragPointerId !== event.pointerId) return;
 		const dx = pt.x - dragLastX;
+		if (dx === 0) return;
+
 		if (!dragMoved && Math.abs(pt.x - dragStartX) > DRAG_CLICK_THRESHOLD) {
 			dragMoved = true;
+			setIsPanning(true);
+			setHoveredEntry(null);
 			if (!pointerCaptured) {
 				pointerCaptured = true;
 				stageEl()?.setPointerCapture?.(event.pointerId);
@@ -493,10 +547,11 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 		}
 
 		const now = performance.now();
-		const dt = Math.max(1, now - dragLastTime);
-		dragVelocityPxPerMs = dragVelocityPxPerMs * 0.55 + (dx / dt) * 0.45;
+		dragSamples.push({ x: pt.x, t: now });
+		while (dragSamples.length > 2 && now - dragSamples[0].t > 120) {
+			dragSamples.shift();
+		}
 		dragLastX = pt.x;
-		dragLastTime = now;
 
 		const d = domain();
 		const nextCenter = clampViewportCenter(
@@ -518,22 +573,24 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 				dragPointerId = remaining[0];
 				dragLastX = remaining[1].x;
 				dragStartX = remaining[1].x;
-				dragLastTime = performance.now();
-				dragVelocityPxPerMs = 0;
+				dragSamples = [{ x: remaining[1].x, t: performance.now() }];
 			}
 			pinchLastDistance = 0;
 			return;
 		}
 		if (dragPointerId !== event.pointerId) return;
 		dragPointerId = null;
+		cachedStageRect = null;
 		setIsDragging(false);
+		setIsPanning(false);
 		if (pointerCaptured) {
 			pointerCaptured = false;
 			stageEl()?.releasePointerCapture?.(event.pointerId);
 		}
 		if (dragMoved) {
-			startInertia(dragVelocityPxPerMs);
+			startInertia(computeReleaseVelocity(performance.now()));
 		}
+		dragSamples = [];
 	}
 
 	function handleStageWheel(event: WheelEvent): void {
@@ -880,7 +937,7 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 						{/* biome-ignore lint/a11y/useSemanticElements: interactive pan/zoom canvas uses role="region" with keyboard navigation */}
 						<div
 							ref={setStageEl}
-							class={['timeline-stage', { dragging: isDragging() }]}
+							class={['timeline-stage', { dragging: isDragging(), panning: isPanning() }]}
 							role="region"
 							aria-label="Interactive game completion timeline. Drag to pan, scroll or pinch to zoom, or use arrow keys."
 							tabindex="0"
@@ -961,11 +1018,11 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 														}}
 														onClick={(e) => handlePosterClick(e, poster().entry)}
 														onMouseEnter={() => {
-															if (!isMobileViewport()) setHoveredEntry(poster().entry);
+															if (!isMobileViewport() && !isDragging()) setHoveredEntry(poster().entry);
 														}}
 														onMouseLeave={() => setHoveredEntry((cur) => (cur?.id === poster().id ? null : cur))}
 														onFocus={() => {
-															if (!isMobileViewport()) setHoveredEntry(poster().entry);
+															if (!isMobileViewport() && !isDragging()) setHoveredEntry(poster().entry);
 														}}
 														onBlur={() => setHoveredEntry((cur) => (cur?.id === poster().id ? null : cur))}
 														aria-label={`${poster().entry.game.title}, completed ${formatShortDate(poster().entry.game.finishedDate)}`}

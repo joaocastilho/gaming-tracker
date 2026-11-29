@@ -438,8 +438,17 @@
 	min-height: 0;
 }
 
-.timeline-stage.dragging {
+.timeline-stage.dragging,
+.timeline-stage.dragging .timeline-poster {
 	cursor: grabbing;
+}
+
+.timeline-stage.dragging .timeline-poster:hover {
+	transform: none;
+}
+
+.timeline-stage.panning .timeline-posters-layer {
+	pointer-events: none;
 }
 
 .timeline-stage:focus-visible {
@@ -464,7 +473,6 @@
 	top: 0;
 	bottom: 0;
 	left: 0;
-	will-change: transform;
 }
 
 .timeline-tick-line {

@@ -468,7 +468,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 				<Show when={showFilterSection()}>
 					<section class="filter-section hidden md:block" style={{ 'min-height': '44px' }}>
 						<div class="mx-auto px-6" style={{ 'max-width': '1800px' }}>
-							<div class="filter-content mb-6">
+							<div class={['filter-content', isCompletedPage() ? 'mb-2' : 'mb-6']}>
 								<div class="flex flex-col items-center gap-4">
 									<div class="flex flex-wrap items-center justify-center gap-3">
 										<Loading>
@@ -537,7 +537,8 @@ export default function Layout(props: LayoutProps): JSX.Element {
 				<main
 					id="main-content"
 					class={[
-						'bg-[var(--color-background)] px-2 pt-0 pb-6 md:px-6 md:pt-4',
+						'bg-[var(--color-background)] px-2 pt-0 pb-6 md:px-6',
+						isCompletedPage() ? 'md:pt-1' : 'md:pt-4',
 						{ 'search-open-mobile': isSearchOpen() },
 					]}
 				>

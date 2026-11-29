@@ -201,4 +201,79 @@ describe('TimelineView', () => {
 
 		expect(screen.getByText('No completed games with dates yet')).toBeInTheDocument();
 	});
+
+	it('does not jump on the first pointer move after the stage resizes wider than the default width', () => {
+		const resizeCallbacks: ResizeObserverCallback[] = [];
+		const originalRO = globalThis.ResizeObserver;
+		class MockResizeObserver {
+			constructor(cb: ResizeObserverCallback) {
+				resizeCallbacks.push(cb);
+			}
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
+		}
+		globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
+
+		try {
+			const { container } = render(() => <TimelineView games={sampleGames} />);
+			flush();
+
+			const stage = container.querySelector('.timeline-stage') as HTMLElement;
+			const world = container.querySelector('.timeline-world') as HTMLElement;
+
+			// Simulate ResizeObserver reporting real wider stage width (1222px vs 1024px default)
+			for (const cb of resizeCallbacks) {
+				cb([{ contentRect: { width: 1222, height: 512 } } as ResizeObserverEntry], {} as ResizeObserver);
+			}
+			flush();
+
+			const parseTranslateX = (transform: string): number => {
+				const match = transform.match(/translate3d\(([-\d.]+)px/);
+				return match ? Number.parseFloat(match[1]) : Number.NaN;
+			};
+
+			const beforeX = parseTranslateX(world.style.transform);
+
+			fireEvent.pointerDown(stage, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 400, clientY: 250 });
+			fireEvent.pointerMove(stage, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 410, clientY: 250 });
+			flush();
+
+			const afterX = parseTranslateX(world.style.transform);
+			expect(afterX - beforeX).toBeCloseTo(10, 1);
+
+			fireEvent.pointerUp(stage, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 410, clientY: 250 });
+		} finally {
+			globalThis.ResizeObserver = originalRO;
+		}
+	});
+
+	it('clears and suppresses poster hover state while actively dragging the stage', () => {
+		const { container } = render(() => <TimelineView games={sampleGames} />);
+		flush();
+
+		const stage = container.querySelector('.timeline-stage') as HTMLElement;
+		const balatroPoster = screen.getByRole('button', { name: /Balatro/i });
+
+		fireEvent.mouseEnter(balatroPoster);
+		flush();
+		expect(balatroPoster.classList.contains('active')).toBe(true);
+
+		fireEvent.pointerDown(stage, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 400, clientY: 250 });
+		fireEvent.pointerMove(stage, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 430, clientY: 250 });
+		flush();
+
+		expect(stage.classList.contains('panning')).toBe(true);
+		expect(balatroPoster.classList.contains('active')).toBe(false);
+
+		// Hovering another poster mid-drag should not activate it
+		const hadesPoster = screen.getByRole('button', { name: /Hades/i });
+		fireEvent.mouseEnter(hadesPoster);
+		flush();
+		expect(hadesPoster.classList.contains('active')).toBe(false);
+
+		fireEvent.pointerUp(stage, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 430, clientY: 250 });
+		flush();
+		expect(stage.classList.contains('panning')).toBe(false);
+	});
 });
