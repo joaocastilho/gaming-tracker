@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -95,5 +97,14 @@ describe('Homepage Recent Completions two-row count', () => {
 			expect(container.querySelectorAll('.recent-grid .game-card')).toHaveLength(expectedCount);
 			expect(container.querySelector('.section-sub')?.textContent).toBe(`Last ${expectedCount} games finished`);
 		}
+	});
+
+	it('keeps mobile homepage bottom padding tight above the fixed bottom nav', () => {
+		const css = readFileSync(path.resolve(process.cwd(), 'src/pages/HomePage.css'), 'utf8');
+		const mobileBlock = css.match(/@media\s*\(max-width:\s*767px\)\s*\{\s*\.homepage\s*\{([^}]*)\}/)?.[1] ?? '';
+		const basePadding = Number(mobileBlock.match(/padding-bottom:\s*(?:calc\()?(\d+)px/)?.[1]);
+
+		expect(basePadding).toBeGreaterThanOrEqual(56);
+		expect(basePadding).toBeLessThanOrEqual(72);
 	});
 });

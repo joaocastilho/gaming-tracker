@@ -55,4 +55,30 @@ describe('VirtualList Component Rendering', () => {
 		expect(row2After).not.toBeNull();
 		expect(row2After).toBe(row2Before);
 	});
+
+	it('does not recreate inner rendered DOM nodes when scrolling within or across row boundaries', async () => {
+		const { container } = render(() => (
+			<VirtualListTestHelper items={testItems} itemHeight={100} containerHeight={300} overscan={2} />
+		));
+
+		const scrollContainer = container.querySelector('.virtual-list-container') as HTMLElement;
+		const innerBefore = container.querySelector('[data-key="item-2"] .test-item');
+		expect(innerBefore).not.toBeNull();
+
+		// Sub-row scroll (visibleRange unchanged)
+		scrollContainer.scrollTop = 25;
+		await fireEvent.scroll(scrollContainer);
+		vi.advanceTimersByTime(50);
+		flush();
+
+		expect(container.querySelector('[data-key="item-2"] .test-item')).toBe(innerBefore);
+
+		// Cross-row scroll (visibleRange shifts, item-2 stays visible)
+		scrollContainer.scrollTop = 300;
+		await fireEvent.scroll(scrollContainer);
+		vi.advanceTimersByTime(50);
+		flush();
+
+		expect(container.querySelector('[data-key="item-2"] .test-item')).toBe(innerBefore);
+	});
 });

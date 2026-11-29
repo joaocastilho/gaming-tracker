@@ -31,9 +31,8 @@ export default function VirtualList<T>(props: VirtualListProps<T>): JSX.Element 
 	const useWindowScroll = createMemo(() => props.useWindowScroll ?? false);
 	const hasVariableHeights = createMemo(() => typeof props.getItemHeight === 'function');
 
-	function updateContainerPosition(): void {
-		const el = container();
-		if (useWindowScroll() && el) {
+	function updateContainerPosition(el: HTMLDivElement | null, winScroll: boolean): void {
+		if (winScroll && el) {
 			const rect = el.getBoundingClientRect();
 			setContainerTop(rect.top + window.scrollY);
 		}
@@ -57,24 +56,27 @@ export default function VirtualList<T>(props: VirtualListProps<T>): JSX.Element 
 		return (props.items ?? []).length * itemHeight();
 	});
 
-	const visibleRange = createMemo(() => {
-		const list = props.items ?? [];
-		const effectiveHeight = useWindowScroll() ? windowSize.height : containerHeight();
-		const offs = offsets();
-		const top = scrollTop();
-		const over = overscan();
+	const visibleRange = createMemo(
+		() => {
+			const list = props.items ?? [];
+			const effectiveHeight = useWindowScroll() ? windowSize.height : containerHeight();
+			const offs = offsets();
+			const top = scrollTop();
+			const over = overscan();
 
-		if (hasVariableHeights() && offs) {
-			const start = Math.max(0, binarySearchStart(offs, top) - over);
-			const end = Math.min(list.length, binarySearchEnd(offs, top + effectiveHeight, list.length) + over);
+			if (hasVariableHeights() && offs) {
+				const start = Math.max(0, binarySearchStart(offs, top) - over);
+				const end = Math.min(list.length, binarySearchEnd(offs, top + effectiveHeight, list.length) + over);
+				return { start, end };
+			}
+
+			const h = itemHeight();
+			const start = Math.max(0, Math.floor(top / h) - over);
+			const end = Math.min(list.length, Math.ceil((top + effectiveHeight) / h) + over);
 			return { start, end };
-		}
-
-		const h = itemHeight();
-		const start = Math.max(0, Math.floor(top / h) - over);
-		const end = Math.min(list.length, Math.ceil((top + effectiveHeight) / h) + over);
-		return { start, end };
-	});
+		},
+		{ equals: (a, b) => a.start === b.start && a.end === b.end }
+	);
 
 	const visibleItems = createMemo(() => {
 		const range = visibleRange();
@@ -110,7 +112,7 @@ export default function VirtualList<T>(props: VirtualListProps<T>): JSX.Element 
 			if (!winScroll) return;
 
 			const updateDimensions = () => {
-				if (typeof window !== 'undefined') updateContainerPosition();
+				if (typeof window !== 'undefined') updateContainerPosition(el, winScroll);
 			};
 			updateDimensions();
 
@@ -122,7 +124,7 @@ export default function VirtualList<T>(props: VirtualListProps<T>): JSX.Element 
 				if (scheduled) return;
 				scheduled = true;
 				requestAnimationFrame(() => {
-					updateContainerPosition();
+					updateContainerPosition(el, winScroll);
 					scheduled = false;
 				});
 			});
@@ -173,19 +175,20 @@ export default function VirtualList<T>(props: VirtualListProps<T>): JSX.Element 
 				}}
 			>
 				<For each={visibleItems()} keyed={(entry) => entry.key}>
-					{(entry) => (
-						<div
-							class="virtual-item"
-							data-key={String(entry().key)}
-							style={
-								hasVariableHeights() && props.getItemHeight
-									? { height: `${props.getItemHeight(entry().index)}px` }
-									: undefined
-							}
-						>
-							{props.renderItem(entry().item, entry().index < priorityCount())}
-						</div>
-					)}
+					{(entry) => {
+						const item = createMemo(() => entry().item);
+						const index = createMemo(() => entry().index);
+						const isPriority = createMemo(() => index() < priorityCount());
+						const itemStyle = createMemo(() =>
+							hasVariableHeights() && props.getItemHeight ? { height: `${props.getItemHeight(index())}px` } : undefined
+						);
+
+						return (
+							<div class="virtual-item" data-key={String(entry().key)} style={itemStyle()}>
+								{props.renderItem(item(), isPriority())}
+							</div>
+						);
+					}}
 				</For>
 			</div>
 		</div>
