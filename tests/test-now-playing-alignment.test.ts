@@ -60,4 +60,15 @@ describe('Now Playing poster cards', () => {
 		expect(reduced).toContain('.np-badge');
 		expect(reduced).toContain('.np-live-dot');
 	});
+
+	it('uses a 2-column grid on mobile to match recent-completion card widths', () => {
+		const source = readHomeSource();
+		const mobileBlocks = Array.from(source.matchAll(/@media \(max-width: 767px\)\s*\{([\s\S]*?)\n\}/g)).map(
+			(m) => m[1]
+		);
+		const npMobile = mobileBlocks.find((block) => block.includes('.np-grid')) ?? '';
+
+		expect(npMobile).toMatch(/\.np-grid\s*\{[^}]*display:\s*grid/);
+		expect(npMobile).toMatch(/\.np-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*1fr\)/);
+	});
 });

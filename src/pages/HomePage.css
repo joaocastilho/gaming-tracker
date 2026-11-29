@@ -288,25 +288,55 @@
 
 @media (max-width: 767px) {
 	.np-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
 		gap: 12px;
 	}
 
 	.np-card {
-		flex: 1 1 280px;
+		flex: none;
+		width: 100%;
 		max-width: none;
+		border-radius: 14px;
 	}
 
 	.np-live {
-		top: 12px;
-		left: 12px;
+		top: 8px;
+		left: 8px;
+		gap: 5px;
+		padding: 3px 8px 3px 7px;
+		font-size: 0.62rem;
+	}
+
+	.np-live-dot {
+		width: 6px;
+		height: 6px;
 	}
 
 	.np-overlay {
-		padding: 14px 16px 16px;
+		gap: 6px;
+		padding: 10px 10px 12px;
 	}
 
 	.np-title {
-		font-size: 1.2rem;
+		font-size: 0.95rem;
+	}
+
+	.np-meta {
+		gap: 4px;
+	}
+
+	.homepage .chip {
+		padding: 2px 6px;
+		font-size: 0.65rem;
+	}
+
+	.np-playtime {
+		gap: 5px;
+	}
+
+	.np-playtime-value {
+		font-size: 0.78rem;
 	}
 }
 
