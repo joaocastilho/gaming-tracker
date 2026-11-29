@@ -1,4 +1,4 @@
-import { RotateCcw } from '@lucide/solid';
+import { History, LayoutGrid, RotateCcw, Sparkles } from '@lucide/solid';
 import { Link, Meta, Title } from '@solidjs/meta';
 import { useLocation, useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
@@ -27,6 +27,7 @@ import { filteredGamesStore } from '#lib/stores/filteredGamesStore.js';
 import { filtersStore } from '#lib/stores/filters.js';
 import { gamesStore } from '#lib/stores/games.js';
 import { modalStore } from '#lib/stores/modal.js';
+import { runWithoutFlush } from '#lib/stores/signalHelpers.js';
 import { windowSize } from '#lib/stores/window.js';
 import type { Game } from '#lib/types/game.js';
 import { tabEmptyState } from '#lib/utils/emptyState.js';
@@ -48,6 +49,7 @@ import './Layout.css';
 
 const GamesView = lazy(() => import('#lib/views/GamesView.js'));
 const TierListView = lazy(() => import('#lib/views/TierListView.js'));
+const TimelineView = lazy(() => import('#lib/views/TimelineView.js'));
 const FilterDropdown = lazy(() => import('#lib/components/FilterDropdown.js'));
 const RatingsSort = lazy(() => import('#lib/components/RatingsSort.js'));
 const SearchBar = lazy(() => import('#lib/components/SearchBar.js'));
@@ -83,6 +85,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 	const [isFiltersOpen, setIsFiltersOpen] = createSignal(false);
 	const [isSettingsMenuOpen, setIsSettingsMenuOpen] = createSignal(false);
 	const [loginModalOpen, setLoginModalOpen] = createSignal(false);
+	const [completedViewMode, setCompletedViewMode] = createSignal<'grid' | 'timeline'>('grid');
 	const [urlTick, setUrlTick] = createSignal(0);
 
 	onSettled(() => {
@@ -120,6 +123,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 		}
 
 		const handleBeforeInstallPrompt = (e: Event) => {
+			if (window.innerWidth >= 768) return;
 			e.preventDefault();
 			if (isBeforeInstallPromptEvent(e)) {
 				setDeferredPrompt(e);
@@ -153,6 +157,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 	const currentFilteredGames = createMemo(() => filteredGamesStore.games);
 	const isHomePage = createMemo(() => currentPage() === 'home');
 	const isGamesPage = createMemo(() => isGamesRoute(currentPage()));
+	const isCompletedPage = createMemo(() => currentPage() === 'completed');
 	const isPlannedPage = createMemo(() => currentPage() === 'planned');
 	const isTierlistPage = createMemo(() => currentPage() === 'tierlist');
 	const showFilterSection = createMemo(() => isGamesPage());
@@ -202,15 +207,22 @@ export default function Layout(props: LayoutProps): JSX.Element {
 	createEffect(
 		() => pathname(),
 		(path) => {
-			setCurrentPathname(path);
-			let targetTab: TabValue = 'all';
-			if (path === '/') targetTab = 'home';
-			else if (path === '/library') targetTab = 'library';
-			else if (path === '/completed') targetTab = 'completed';
-			else if (path === '/planned') targetTab = 'planned';
-			else if (path === '/tierlist') targetTab = 'tierlist';
-			else if (path === '/stats') targetTab = 'stats';
-			appStore.setActiveTab(targetTab);
+			runWithoutFlush(() =>
+				untrack(() => {
+					setCurrentPathname(path, { flush: false });
+					let targetTab: TabValue = 'all';
+					if (path === '/') targetTab = 'home';
+					else if (path === '/library') targetTab = 'library';
+					else if (path === '/completed') targetTab = 'completed';
+					else if (path === '/planned') targetTab = 'planned';
+					else if (path === '/tierlist') targetTab = 'tierlist';
+					else if (path === '/stats') targetTab = 'stats';
+					appStore.setActiveTab(targetTab);
+					if (path !== '/completed') {
+						setCompletedViewMode('grid');
+					}
+				})
+			);
 		}
 	);
 
@@ -219,7 +231,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 		() => filtersStore.state,
 		() => {
 			if (browser) {
-				untrack(() => filtersStore.writeSearchToURL(getCurrentPageState()));
+				runWithoutFlush(() => untrack(() => filtersStore.writeSearchToURL(getCurrentPageState())));
 			}
 		}
 	);
@@ -229,12 +241,14 @@ export default function Layout(props: LayoutProps): JSX.Element {
 		() => ({ params: liveParams(), path: pathname(), games: gamesStore.games }),
 		({ params, path }) => {
 			if (!browser) return;
-			untrack(() => {
-				filtersStore.readSearchFromURL(params, path);
-				if (filtersStore.isAnyFilterApplied() && windowSize.width >= 768) {
-					filtersStore.setDesktopFiltersExpanded(true);
-				}
-			});
+			runWithoutFlush(() =>
+				untrack(() => {
+					filtersStore.readSearchFromURL(params, path);
+					if (filtersStore.isAnyFilterApplied() && windowSize.width >= 768) {
+						filtersStore.setDesktopFiltersExpanded(true);
+					}
+				})
+			);
 		}
 	);
 
@@ -243,7 +257,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 		() => ({ games: gamesStore.games, params: liveParams() }),
 		({ games, params }) => {
 			if (games.length > 0) {
-				modalStore.readFromURL(params, games);
+				runWithoutFlush(() => untrack(() => modalStore.readFromURL(params, games)));
 			}
 		}
 	);
@@ -531,16 +545,56 @@ export default function Layout(props: LayoutProps): JSX.Element {
 						<Switch fallback={props.children}>
 							<Match when={isHomePage()}>{props.children}</Match>
 							<Match when={isGamesPage()}>
+								<Show when={isCompletedPage() && gamesInitialized() && gamesStore.games.length > 0}>
+									<div class="completed-view-bar">
+										<fieldset class="completed-view-switcher" aria-label="Completed games view mode">
+											<button
+												type="button"
+												class={['completed-view-btn', { active: completedViewMode() === 'grid' }]}
+												aria-pressed={completedViewMode() === 'grid' ? 'true' : 'false'}
+												onClick={() => setCompletedViewMode('grid')}
+											>
+												<LayoutGrid size={16} />
+												<span>Game Grid</span>
+											</button>
+											<button
+												type="button"
+												class={[
+													'completed-view-btn completed-timeline-btn',
+													{ active: completedViewMode() === 'timeline' },
+												]}
+												aria-pressed={completedViewMode() === 'timeline' ? 'true' : 'false'}
+												onClick={() => setCompletedViewMode('timeline')}
+											>
+												<span class="timeline-btn-icon" aria-hidden="true">
+													<History size={15} />
+												</span>
+												<span>Timeline</span>
+												<span class="timeline-btn-spark" aria-hidden="true">
+													<Sparkles size={12} />
+												</span>
+											</button>
+										</fieldset>
+									</div>
+								</Show>
+
 								<Loading>
 									<Switch
 										fallback={
-											<GamesView
-												filteredGames={currentFilteredGames()}
-												onOpenModal={openModalWithFilterContext}
-												onEditGame={(g) => editorModalState.handleEditGame(g)}
-												onDeleteGame={(g) => editorModalState.handleDeleteGame(g)}
-												loading={false}
-											/>
+											<Show
+												when={isCompletedPage() && completedViewMode() === 'timeline'}
+												fallback={
+													<GamesView
+														filteredGames={currentFilteredGames()}
+														onOpenModal={openModalWithFilterContext}
+														onEditGame={(g) => editorModalState.handleEditGame(g)}
+														onDeleteGame={(g) => editorModalState.handleDeleteGame(g)}
+														loading={false}
+													/>
+												}
+											>
+												<TimelineView games={currentFilteredGames()} onOpenModal={openModalWithFilterContext} />
+											</Show>
 										}
 									>
 										<Match when={!gamesInitialized()}>
