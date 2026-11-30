@@ -58,6 +58,7 @@ export default function SearchBar(): JSX.Element {
 
 	function handleKeydown(event: KeyboardEvent): void {
 		if (event.key === 'Enter' && localSearchTerm().trim()) {
+			if (event.isComposing || event.keyCode === 229) return;
 			const path = getCurrentPathname();
 			if (path === '/stats') {
 				void goto(`/library?s=${encodeURIComponent(localSearchTerm().trim())}`);

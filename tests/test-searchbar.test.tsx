@@ -1,9 +1,19 @@
-import { render, screen } from '@solidjs/testing-library';
+import { fireEvent, render, screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import MobileSearch from '#lib/components/layout/MobileSearch.js';
 import SearchBar from '#lib/components/SearchBar.js';
 
 const mocks = vi.hoisted(() => ({
 	searchTerm: '',
+	pathname: '/stats',
+	goto: vi.fn(),
+}));
+
+vi.mock('#lib/utils/routerBridge.js', () => ({
+	getCurrentPathname: () => mocks.pathname,
+	getCurrentPageState: () => ({}),
+	goto: (...args: unknown[]) => mocks.goto(...args),
 }));
 
 vi.mock('#lib/stores/filters.js', () => ({
@@ -95,6 +105,36 @@ describe('SearchBar Component', () => {
 			render(() => <SearchBar />);
 			const input = screen.getByLabelText('Search games') as HTMLInputElement;
 			expect(input.getAttribute('spellcheck')).toBe('false');
+		});
+
+		it('does not navigate on Enter while IME composition is active in SearchBar', () => {
+			mocks.searchTerm = 'ゼルダ';
+			mocks.pathname = '/stats';
+			render(() => <SearchBar />);
+			flush();
+
+			const input = screen.getByLabelText('Search games');
+			fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+			fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+			expect(mocks.goto).not.toHaveBeenCalled();
+
+			fireEvent.keyDown(input, { key: 'Enter', isComposing: false, keyCode: 13 });
+			expect(mocks.goto).toHaveBeenCalledWith(`/library?s=${encodeURIComponent('ゼルダ')}`);
+		});
+
+		it('does not navigate on Enter while IME composition is active in MobileSearch', () => {
+			mocks.searchTerm = 'ゼルダ';
+			mocks.pathname = '/';
+			render(() => <MobileSearch isOpen={true} onClose={vi.fn()} />);
+			flush();
+
+			const input = screen.getByLabelText('Search games');
+			fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+			fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+			expect(mocks.goto).not.toHaveBeenCalled();
+
+			fireEvent.keyDown(input, { key: 'Enter', isComposing: false, keyCode: 13 });
+			expect(mocks.goto).toHaveBeenCalledWith(`/library?s=${encodeURIComponent('ゼルダ')}`);
 		});
 	});
 });

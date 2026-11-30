@@ -90,6 +90,7 @@ export default function MobileSearch(props: MobileSearchProps): JSX.Element {
 							onInput={handleMobileSearchInput}
 							onKeyDown={(e) => {
 								if (e.key === 'Enter' && localSearchTerm().trim()) {
+									if (e.isComposing || e.keyCode === 229) return;
 									const path = getCurrentPathname();
 									if (path === '/' || path === '/stats') {
 										void goto(`/library?s=${encodeURIComponent(localSearchTerm().trim())}`);
