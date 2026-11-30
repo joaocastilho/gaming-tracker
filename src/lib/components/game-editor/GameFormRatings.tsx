@@ -22,10 +22,11 @@ export default function GameFormRatings(props: GameFormRatingsProps): JSX.Elemen
 			<div class="sliders-stack">
 				<div class="rating-slider">
 					<div class="label-row">
-						<span>Presentation</span>
+						<label for="rating-presentation">Presentation</label>
 						<span class="val">{formatRating(props.working.ratingPresentation)}</span>
 					</div>
 					<input
+						id="rating-presentation"
 						type="range"
 						min={0}
 						max={10}
@@ -37,10 +38,11 @@ export default function GameFormRatings(props: GameFormRatingsProps): JSX.Elemen
 
 				<div class="rating-slider">
 					<div class="label-row">
-						<span>Story</span>
+						<label for="rating-story">Story</label>
 						<span class="val">{formatRating(props.working.ratingStory)}</span>
 					</div>
 					<input
+						id="rating-story"
 						type="range"
 						min={0}
 						max={10}
@@ -52,10 +54,11 @@ export default function GameFormRatings(props: GameFormRatingsProps): JSX.Elemen
 
 				<div class="rating-slider">
 					<div class="label-row">
-						<span>Gameplay</span>
+						<label for="rating-gameplay">Gameplay</label>
 						<span class="val">{formatRating(props.working.ratingGameplay)}</span>
 					</div>
 					<input
+						id="rating-gameplay"
 						type="range"
 						min={0}
 						max={10}

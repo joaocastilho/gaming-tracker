@@ -39,7 +39,7 @@
 	align-items: center;
 }
 
-.ratings-section .label-row span:first-child {
+.ratings-section .label-row label {
 	color: #94a3b8;
 	font-size: 0.85rem;
 }
