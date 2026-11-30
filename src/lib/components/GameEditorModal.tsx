@@ -406,7 +406,9 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 				<h2 id="editor-title">{props.mode === 'create' ? 'Add Game' : 'Edit Game'}</h2>
 
 				<Show when={error()}>
-					<div class="error">{error()}</div>
+					<div class="error" role="alert">
+						{error()}
+					</div>
 				</Show>
 
 				<Show when={working()} fallback={<div class="loading">Loading...</div>}>

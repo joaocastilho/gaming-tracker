@@ -137,7 +137,9 @@ export default function LoginModal(props: LoginModalProps): JSX.Element {
 					</label>
 
 					<Show when={editorStore.loginError}>
-						<div class="error">{editorStore.loginError}</div>
+						<div class="error" role="alert">
+							{editorStore.loginError}
+						</div>
 					</Show>
 
 					<div class="actions">

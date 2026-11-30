@@ -48,7 +48,9 @@ export default function GameFormCover(props: GameFormCoverProps): JSX.Element {
 			</div>
 
 			<Show when={props.coverError}>
-				<div class="error-text">{props.coverError}</div>
+				<div class="error-text" role="alert">
+					{props.coverError}
+				</div>
 			</Show>
 
 			<Show when={props.coverPreview}>
