@@ -1,5 +1,6 @@
 /* Critical CSS - Above-the-fold and base styles */
 :root {
+	color-scheme: dark;
 	--color-background: #07080a;
 	--color-background-rgb: 7, 8, 10;
 	--color-surface: rgba(13, 17, 23, 0.85);
@@ -11,6 +12,7 @@
 }
 
 .light {
+	color-scheme: light;
 	--color-background: #eae6df;
 	--color-surface: #fbfaf7;
 	--color-text-primary: #1c1917;

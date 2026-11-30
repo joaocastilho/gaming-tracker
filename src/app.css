@@ -36,6 +36,7 @@ body {
    DARK MODE - Midnight Glass Theme
    ============================================ */
 :root {
+	color-scheme: dark;
 	/* Base Background Colors - Deep space with depth */
 	--color-background: #07080a;
 	--color-background-rgb: 7, 8, 10;
@@ -252,6 +253,7 @@ body {
    LIGHT MODE - Clean Slate Theme
    ============================================ */
 .light {
+	color-scheme: light;
 	/* Base Background Colors - Warm stone neutrals, deliberately a step below
 	   pure white so cards read as raised panels instead of glaring. */
 	--color-background: #eae6df;
