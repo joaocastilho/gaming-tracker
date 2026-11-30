@@ -16,7 +16,21 @@ export interface FilterDropdownProps {
 export default function FilterDropdown(props: FilterDropdownProps): JSX.Element {
 	const [isOpen, setIsOpen] = createSignal(false);
 	const [dropdownEl, setDropdownEl] = createSignal<HTMLDivElement | null>(null);
+	const [triggerEl, setTriggerEl] = createSignal<HTMLButtonElement | null>(null);
 	const selected = createMemo(() => props.selectedOptions ?? []);
+
+	function getOptionButtons(): HTMLButtonElement[] {
+		const el = dropdownEl();
+		if (!el) return [];
+		return Array.from(el.querySelectorAll<HTMLButtonElement>('[role="option"]'));
+	}
+
+	function focusOptionAt(index: number): void {
+		const options = getOptionButtons();
+		if (options.length === 0) return;
+		const wrapped = ((index % options.length) + options.length) % options.length;
+		options[wrapped]?.focus();
+	}
 
 	createEffect(
 		() => ({ open: isOpen(), el: dropdownEl() }),
@@ -72,12 +86,45 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 			setIsOpen((o) => !o);
 		} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
+			const targetIndex = event.key === 'ArrowDown' ? 0 : -1;
+			if (!isOpen()) {
+				setIsOpen(true);
+				queueMicrotask(() => focusOptionAt(targetIndex));
+			} else {
+				focusOptionAt(targetIndex);
+			}
+		}
+	}
+
+	function handleListboxKeydown(event: KeyboardEvent): void {
+		const options = getOptionButtons();
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			setIsOpen(false);
+			triggerEl()?.focus();
+			return;
+		}
+		if (options.length === 0) return;
+		const currentIndex = options.indexOf(document.activeElement as HTMLButtonElement);
+		if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+			event.preventDefault();
+			focusOptionAt(currentIndex + 1);
+		} else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+			event.preventDefault();
+			focusOptionAt(currentIndex <= 0 ? options.length - 1 : currentIndex - 1);
+		} else if (event.key === 'Home') {
+			event.preventDefault();
+			focusOptionAt(0);
+		} else if (event.key === 'End') {
+			event.preventDefault();
+			focusOptionAt(options.length - 1);
 		}
 	}
 
 	return (
 		<div class="filter-dropdown" ref={setDropdownEl}>
 			<button
+				ref={setTriggerEl}
 				type="button"
 				class={[
 					'filter-button flex items-center gap-2 rounded-md py-2 text-sm transition-colors',
@@ -117,7 +164,12 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 			</button>
 
 			<Show when={isOpen()}>
-				<div class="filter-options-dropdown" role="listbox" aria-label={props.label.toLowerCase()}>
+				<div
+					class="filter-options-dropdown"
+					role="listbox"
+					aria-label={props.label.toLowerCase()}
+					onKeyDown={handleListboxKeydown}
+				>
 					<div class="filter-options-section">
 						<div class="filter-options-grid">
 							<For each={props.options}>

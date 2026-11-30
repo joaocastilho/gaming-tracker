@@ -103,7 +103,7 @@ export default function GamesView(props: GamesViewProps): JSX.Element {
 											game={game}
 											size="small"
 											showTierBadge={true}
-											isAboveFold={isPriority && i() < 4}
+											isAboveFold={isPriority && i() < 2}
 											onOpenModal={props.onOpenModal}
 											onEditGame={props.onEditGame}
 											onDeleteGame={props.onDeleteGame}

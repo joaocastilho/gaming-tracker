@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createEffect, createSignal, Show } from 'solid-js';
 import { editorStore } from '#lib/stores/editor.js';
 import { gamesStore } from '#lib/stores/games.js';
 import type { Game } from '#lib/types/game.js';
@@ -14,7 +14,38 @@ export interface DeleteConfirmModalProps {
 	onCancel?: () => void;
 }
 
+function isOutsideDialog(event: MouseEvent, dialog: HTMLDialogElement): boolean {
+	const r = dialog.getBoundingClientRect();
+	if (r.width === 0 && r.height === 0) return event.target === dialog;
+	return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+}
+
 export default function DeleteConfirmModal(props: DeleteConfirmModalProps): JSX.Element {
+	const [dialogEl, setDialogEl] = createSignal<HTMLDialogElement | null>(null);
+	let pressedOutside = false;
+
+	createEffect(
+		() => ({ el: dialogEl(), open: Boolean(props.open && props.game) }),
+		({ el, open }) => {
+			if (!el) return;
+			if (open) {
+				if (!el.open) {
+					if (typeof el.showModal === 'function') {
+						el.showModal();
+					} else {
+						el.setAttribute('open', '');
+					}
+				}
+			} else if (el.open) {
+				if (typeof el.close === 'function') {
+					el.close();
+				} else {
+					el.removeAttribute('open');
+				}
+			}
+		}
+	);
+
 	async function handleConfirm(): Promise<void> {
 		if (props.game) {
 			editorStore.deletePendingGame(props.game.id);
@@ -31,14 +62,28 @@ export default function DeleteConfirmModal(props: DeleteConfirmModalProps): JSX.
 		props.onCancel?.();
 	}
 
-	function handleBackdropClick(event: MouseEvent): void {
-		if (event.target === event.currentTarget) {
+	function handleDialogCancel(event: Event): void {
+		event.preventDefault();
+		handleCancel();
+	}
+
+	function handlePointerDown(event: PointerEvent): void {
+		const el = dialogEl();
+		if (!el || 'closedBy' in HTMLDialogElement.prototype) return;
+		pressedOutside = isOutsideDialog(event, el);
+	}
+
+	function handlePointerUp(event: PointerEvent): void {
+		const el = dialogEl();
+		if (!el || 'closedBy' in HTMLDialogElement.prototype) return;
+		if (pressedOutside && isOutsideDialog(event, el)) {
 			handleCancel();
 		}
+		pressedOutside = false;
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
-		if (event.key === 'Escape') {
+		if (event.key === 'Escape' && typeof dialogEl()?.showModal !== 'function') {
 			event.preventDefault();
 			handleCancel();
 		}
@@ -47,38 +92,32 @@ export default function DeleteConfirmModal(props: DeleteConfirmModalProps): JSX.
 	return (
 		<Show when={props.open && props.game}>
 			{(game) => (
-				// biome-ignore lint/a11y/noStaticElementInteractions: modal backdrop dismisses on outside click
-				<div
-					class="delete-backdrop"
-					role="presentation"
-					onClick={handleBackdropClick}
+				<dialog
+					ref={setDialogEl}
+					class="delete-modal"
+					aria-labelledby="delete-title"
+					aria-describedby="delete-description"
+					{...({ closedby: 'any' } as Record<string, string>)}
+					onCancel={handleDialogCancel}
+					onPointerDown={handlePointerDown}
+					onPointerUp={handlePointerUp}
 					onKeyDown={handleKeydown}
-					tabindex="-1"
 				>
-					<div
-						class="delete-modal"
-						role="alertdialog"
-						aria-modal="true"
-						aria-labelledby="delete-title"
-						aria-describedby="delete-description"
-						tabindex="-1"
-					>
-						<h2 id="delete-title">Delete Game?</h2>
-						<p id="delete-description">
-							Are you sure you want to delete <strong>{game().title}</strong>? This action will be applied when you save
-							your changes.
-						</p>
+					<h1 id="delete-title">Delete Game?</h1>
+					<p id="delete-description">
+						Are you sure you want to delete <strong>{game().title}</strong>? This action will be applied when you save
+						your changes.
+					</p>
 
-						<div class="actions">
-							<button type="button" class="secondary" onClick={handleCancel}>
-								Cancel
-							</button>
-							<button type="button" class="danger" onClick={() => void handleConfirm()}>
-								Delete
-							</button>
-						</div>
+					<div class="actions">
+						<button type="button" class="secondary" autofocus onClick={handleCancel}>
+							Cancel
+						</button>
+						<button type="button" class="danger" onClick={() => void handleConfirm()}>
+							Delete
+						</button>
 					</div>
-				</div>
+				</dialog>
 			)}
 		</Show>
 	);

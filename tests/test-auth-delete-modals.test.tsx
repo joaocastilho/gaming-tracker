@@ -15,7 +15,7 @@ describe('DeleteConfirmModal', () => {
 		cleanup();
 	});
 
-	it('renders alertdialog with game title and calls onCancel on Escape or backdrop click', () => {
+	it('renders native dialog with game title, autofocuses Cancel, and calls onCancel on cancel/Escape or outside dismiss', () => {
 		const game = createCompletedGame({ id: 'g1', title: 'Elden Ring' });
 		const onOpenChange = vi.fn();
 		const onCancel = vi.fn();
@@ -23,20 +23,20 @@ describe('DeleteConfirmModal', () => {
 		render(() => <DeleteConfirmModal game={game} open={true} onOpenChange={onOpenChange} onCancel={onCancel} />);
 		flush();
 
-		const dialog = screen.getByRole('alertdialog');
-		expect(dialog.getAttribute('aria-modal')).toBe('true');
+		const dialog = screen.getByRole('dialog');
+		expect(dialog.tagName).toBe('DIALOG');
+		expect(dialog.hasAttribute('role')).toBe(false);
+		expect(dialog.hasAttribute('aria-modal')).toBe(false);
+		expect(screen.getByRole('button', { name: 'Cancel' }).hasAttribute('autofocus')).toBe(true);
 		expect(screen.getByText('Elden Ring')).toBeTruthy();
 
-		const backdrop = document.querySelector('.delete-backdrop');
-		expect(backdrop).toBeTruthy();
-		if (backdrop) {
-			fireEvent.keyDown(backdrop, { key: 'Escape' });
-			expect(onOpenChange).toHaveBeenCalledWith(false);
-			expect(onCancel).toHaveBeenCalledTimes(1);
+		fireEvent(dialog, new Event('cancel', { cancelable: true }));
+		expect(onOpenChange).toHaveBeenCalledWith(false);
+		expect(onCancel).toHaveBeenCalledTimes(1);
 
-			fireEvent.click(backdrop);
-			expect(onCancel).toHaveBeenCalledTimes(2);
-		}
+		fireEvent.pointerDown(dialog, { clientX: 0, clientY: 0 });
+		fireEvent.pointerUp(dialog, { clientX: 0, clientY: 0 });
+		expect(onCancel).toHaveBeenCalledTimes(2);
 	});
 
 	it('deletes pending game and calls onConfirm when Delete is clicked', async () => {
@@ -78,10 +78,13 @@ describe('LoginModal', () => {
 		flush();
 
 		const dialog = screen.getByRole('dialog');
-		expect(dialog.getAttribute('aria-modal')).toBe('true');
+		expect(dialog.tagName).toBe('DIALOG');
+		expect(dialog.hasAttribute('role')).toBe(false);
+		expect(dialog.hasAttribute('aria-modal')).toBe(false);
+		expect(screen.getByPlaceholderText('Username').hasAttribute('autofocus')).toBe(true);
 		expect(screen.getByText('Owner Login')).toBeTruthy();
 
-		fireEvent.keyDown(dialog, { key: 'Escape' });
+		fireEvent(dialog, new Event('cancel', { cancelable: true }));
 		expect(onOpenChange).toHaveBeenCalledWith(false);
 
 		fireEvent.input(screen.getByPlaceholderText('Username'), { target: { value: 'admin' } });

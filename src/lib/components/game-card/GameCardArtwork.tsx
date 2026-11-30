@@ -133,8 +133,8 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 					sizes={generateSizes('gallery')}
 					alt={props.game.title}
 					class="cover-image"
-					loading="eager"
-					fetchpriority={props.isAboveFold ? 'high' : 'auto'}
+					loading={props.isAboveFold ? 'eager' : 'lazy'}
+					fetchpriority={props.isAboveFold ? 'high' : undefined}
 					decoding="async"
 					width={300}
 					height={450}

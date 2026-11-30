@@ -123,4 +123,17 @@ describe('GameCardArtwork Component', () => {
 			Object.defineProperty(HTMLImageElement.prototype, 'complete', originalProperty);
 		}
 	});
+
+	it('applies fetchpriority="high" with eager loading only when above the fold, and lazy loads without fetchpriority="auto" otherwise', () => {
+		const { unmount } = render(() => <GameCardArtwork game={mockGame} isAboveFold={true} />);
+		const aboveFoldImg = screen.getByRole('img');
+		expect(aboveFoldImg).toHaveAttribute('fetchpriority', 'high');
+		expect(aboveFoldImg).toHaveAttribute('loading', 'eager');
+		unmount();
+
+		render(() => <GameCardArtwork game={mockGame} isAboveFold={false} />);
+		const belowFoldImg = screen.getByRole('img');
+		expect(belowFoldImg).not.toHaveAttribute('fetchpriority');
+		expect(belowFoldImg).toHaveAttribute('loading', 'lazy');
+	});
 });

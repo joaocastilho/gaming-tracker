@@ -92,6 +92,43 @@ describe('FilterDropdown', () => {
 
 		expect(screen.getByText('No tiers available')).toBeTruthy();
 	});
+
+	it('supports arrow, Home, End, and Escape keyboard navigation across listbox options', async () => {
+		render(() => (
+			<FilterDropdown
+				type="platforms"
+				label="Platforms"
+				options={['PC', 'PS5', 'Switch']}
+				selectedOptions={filtersStore.selectedPlatforms}
+			/>
+		));
+		flush();
+
+		const trigger = screen.getByRole('button', { name: 'Filter by platforms' });
+		fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+		flush();
+		await Promise.resolve();
+
+		const pc = screen.getByRole('option', { name: 'PC' });
+		const ps5 = screen.getByRole('option', { name: 'PS5' });
+		const sw = screen.getByRole('option', { name: 'Switch' });
+
+		expect(document.activeElement).toBe(pc);
+
+		fireEvent.keyDown(pc, { key: 'ArrowDown' });
+		expect(document.activeElement).toBe(ps5);
+
+		fireEvent.keyDown(ps5, { key: 'End' });
+		expect(document.activeElement).toBe(sw);
+
+		fireEvent.keyDown(sw, { key: 'Home' });
+		expect(document.activeElement).toBe(pc);
+
+		fireEvent.keyDown(pc, { key: 'Escape' });
+		flush();
+		expect(screen.queryByRole('listbox')).toBeNull();
+		expect(document.activeElement).toBe(trigger);
+	});
 });
 
 describe('FilterToggle', () => {
