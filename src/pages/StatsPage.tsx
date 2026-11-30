@@ -635,7 +635,10 @@ export default function StatsPage(): JSX.Element {
 												class="rating-cover"
 												src={coverSource(game.coverImage)}
 												alt=""
+												width={26}
+												height={37}
 												loading="lazy"
+												decoding="async"
 												onError={handleCoverError}
 											/>
 											<span class="rating-game">{game.title}</span>
@@ -660,7 +663,10 @@ export default function StatsPage(): JSX.Element {
 												class="rating-cover"
 												src={coverSource(game.coverImage)}
 												alt=""
+												width={26}
+												height={37}
 												loading="lazy"
+												decoding="async"
 												onError={handleCoverError}
 											/>
 											<span class="rating-game">{game.title}</span>
@@ -685,7 +691,10 @@ export default function StatsPage(): JSX.Element {
 												class="rating-cover"
 												src={coverSource(game.coverImage)}
 												alt=""
+												width={26}
+												height={37}
 												loading="lazy"
+												decoding="async"
 												onError={handleCoverError}
 											/>
 											<span class="rating-game">{game.title}</span>
@@ -710,7 +719,10 @@ export default function StatsPage(): JSX.Element {
 												class="rating-cover"
 												src={coverSource(game.coverImage)}
 												alt=""
+												width={26}
+												height={37}
 												loading="lazy"
+												decoding="async"
 												onError={handleCoverError}
 											/>
 											<span class="rating-game">{game.title}</span>

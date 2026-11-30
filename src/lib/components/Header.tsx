@@ -117,7 +117,7 @@ export default function Header(props: HeaderProps): JSX.Element {
 	return (
 		<header class="header-root mb-0 px-4 py-1 md:mb-3 md:px-6">
 			<div class="header-inner container mx-auto">
-				<nav class="tabs-nav">
+				<nav class="tabs-nav" aria-label="Primary navigation">
 					<ul class="tabs-list">
 						<For each={navItems()} keyed={(item) => item.id}>
 							{(item) => {

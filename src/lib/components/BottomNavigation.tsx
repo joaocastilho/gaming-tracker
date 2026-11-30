@@ -97,7 +97,7 @@ export default function BottomNavigation(props: BottomNavigationProps): JSX.Elem
 								<button
 									type="button"
 									class={[
-										'nav-button flex h-full w-full flex-col items-center justify-center gap-1 px-1 transition-colors outline-none',
+										'nav-button flex h-full w-full flex-col items-center justify-center gap-1 px-1 transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-accent)]',
 										{ active: item().active },
 									]}
 									onClick={() => handleNavClick(item().id)}

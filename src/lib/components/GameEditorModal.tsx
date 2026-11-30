@@ -470,9 +470,11 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 													min={0}
 													placeholder="0"
 													required
-													aria-labelledby="playtime-label"
+													aria-label={w().status === 'Completed' ? 'Hours played (hours)' : 'Time to beat (hours)'}
 												/>
-												<span class="unit">h</span>
+												<span class="unit" aria-hidden="true">
+													h
+												</span>
 											</div>
 											<div class="input-group">
 												<input
@@ -487,9 +489,11 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 													max={59}
 													placeholder="0"
 													required
-													aria-labelledby="playtime-label"
+													aria-label={w().status === 'Completed' ? 'Hours played (minutes)' : 'Time to beat (minutes)'}
 												/>
-												<span class="unit">m</span>
+												<span class="unit" aria-hidden="true">
+													m
+												</span>
 											</div>
 										</div>
 									</div>
