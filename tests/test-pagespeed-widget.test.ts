@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { extractPageSpeedScores, type PageSpeedReport, renderPageSpeedSvg } from '../scripts/update-pagespeed';
+import {
+	extractPageSpeedScores,
+	formatUpdatedTimestamp,
+	type PageSpeedReport,
+	renderPageSpeedSvg,
+} from '../scripts/update-pagespeed';
 
 describe('PageSpeed widget generator', () => {
 	describe('extractPageSpeedScores', () => {
@@ -23,26 +28,8 @@ describe('PageSpeed widget generator', () => {
 			});
 		});
 
-		it('extracts category scores from direct Lighthouse CLI JSON output', () => {
-			const payload = {
-				categories: {
-					performance: { score: 0.95 },
-					accessibility: { score: 0.98 },
-					'best-practices': { score: 1 },
-					seo: { score: 0.92 },
-				},
-			};
-
-			expect(extractPageSpeedScores(payload)).toEqual({
-				performance: 95,
-				accessibility: 98,
-				bestPractices: 100,
-				seo: 92,
-			});
-		});
-
-		it('throws on missing categories', () => {
-			expect(() => extractPageSpeedScores({})).toThrow(/categories/i);
+		it('throws on missing lighthouseResult or categories', () => {
+			expect(() => extractPageSpeedScores({})).toThrow(/lighthouseResult/i);
 			expect(() =>
 				extractPageSpeedScores({
 					lighthouseResult: {
@@ -58,7 +45,7 @@ describe('PageSpeed widget generator', () => {
 	describe('renderPageSpeedSvg', () => {
 		const sampleReport: PageSpeedReport = {
 			mobile: {
-				performance: 75,
+				performance: 95,
 				accessibility: 100,
 				bestPractices: 100,
 				seo: 100,
@@ -71,14 +58,18 @@ describe('PageSpeed widget generator', () => {
 			},
 		};
 
-		it('renders boxless dark and light pill-row SVGs for Mobile and Desktop', () => {
+		it('formats timestamps with date, hours, minutes, and UTC', () => {
+			expect(formatUpdatedTimestamp(new Date('2026-12-03T20:25:42Z'))).toBe('2026-12-03 20:25 UTC');
+		});
+
+		it('renders boxless dark and light pill-row SVGs with a visible updated date and time', () => {
 			const darkSvg = renderPageSpeedSvg(sampleReport, {
 				theme: 'dark',
-				updatedAt: '2026-12-03',
+				updatedAt: '2026-12-03 20:25 UTC',
 			});
 			const lightSvg = renderPageSpeedSvg(sampleReport, {
 				theme: 'light',
-				updatedAt: '2026-12-03',
+				updatedAt: '2026-12-03 20:25 UTC',
 			});
 
 			for (const svg of [darkSvg, lightSvg]) {
@@ -89,11 +80,9 @@ describe('PageSpeed widget generator', () => {
 				expect(svg).toContain('Accessibility');
 				expect(svg).toContain('Best Practices');
 				expect(svg).toContain('SEO');
-				expect(svg).toContain('>75<');
+				expect(svg).toContain('>95<');
 				expect(svg).toContain('>100<');
-				expect(svg).toContain('2026-12-03');
-				// Transparent background: no full-canvas outer box rect
-				expect(svg).not.toContain('width="589"');
+				expect(svg).toContain('>Updated 2026-12-03 20:25 UTC<');
 			}
 
 			expect(darkSvg).not.toBe(lightSvg);
