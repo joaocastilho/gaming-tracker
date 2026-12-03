@@ -16,16 +16,6 @@ export interface PageSpeedReport {
 
 export type PageSpeedStrategy = 'mobile' | 'desktop';
 export type SvgTheme = 'dark' | 'light';
-export type ShieldsColor = 'brightgreen' | 'orange' | 'red';
-
-export interface ShieldsEndpointBadge {
-	schemaVersion: 1;
-	label: string;
-	message: string;
-	color: ShieldsColor;
-	namedLogo: string;
-	logoColor: string;
-}
 
 export interface RenderSvgOptions {
 	theme: SvgTheme;
@@ -33,66 +23,42 @@ export interface RenderSvgOptions {
 }
 
 interface Palette {
-	cardBg: string;
-	cardBorder: string;
-	divider: string;
 	title: string;
-	muted: string;
-	label: string;
 	pillBg: string;
 	pillBorder: string;
-	pillText: string;
-	goodStroke: string;
+	label: string;
+	goodDot: string;
 	goodText: string;
-	goodFill: string;
-	warnStroke: string;
+	warnDot: string;
 	warnText: string;
-	warnFill: string;
-	badStroke: string;
+	badDot: string;
 	badText: string;
-	badFill: string;
 }
 
 const PALETTES: Record<SvgTheme, Palette> = {
 	dark: {
-		cardBg: '#0d1117',
-		cardBorder: '#30363d',
-		divider: '#21262d',
 		title: '#e6edf3',
-		muted: '#8b949e',
-		label: '#c9d1d9',
 		pillBg: '#161b22',
 		pillBorder: '#30363d',
-		pillText: '#e6edf3',
-		goodStroke: '#0cce6b',
+		label: '#c9d1d9',
+		goodDot: '#0cce6b',
 		goodText: '#0cce6b',
-		goodFill: '#0cce6b',
-		warnStroke: '#ffa400',
+		warnDot: '#ffa400',
 		warnText: '#ffa400',
-		warnFill: '#ffa400',
-		badStroke: '#ff4e42',
+		badDot: '#ff4e42',
 		badText: '#ff4e42',
-		badFill: '#ff4e42',
 	},
 	light: {
-		cardBg: '#ffffff',
-		cardBorder: '#d0d7de',
-		divider: '#d8dee4',
 		title: '#1f2328',
-		muted: '#656d76',
-		label: '#24292f',
 		pillBg: '#f6f8fa',
 		pillBorder: '#d0d7de',
-		pillText: '#1f2328',
-		goodStroke: '#008800',
+		label: '#24292f',
+		goodDot: '#008800',
 		goodText: '#006600',
-		goodFill: '#0cce6b',
-		warnStroke: '#c76b00',
+		warnDot: '#c76b00',
 		warnText: '#9e5400',
-		warnFill: '#ffa400',
-		badStroke: '#cc0000',
+		badDot: '#cc0000',
 		badText: '#b30000',
-		badFill: '#ff4e42',
 	},
 };
 
@@ -124,24 +90,6 @@ export function extractPageSpeedScores(payload: unknown): PageSpeedScores {
 	};
 }
 
-export function scoreToShieldsColor(score: number): ShieldsColor {
-	if (score >= 90) return 'brightgreen';
-	if (score >= 50) return 'orange';
-	return 'red';
-}
-
-export function buildShieldsBadge(label: string, score: number): ShieldsEndpointBadge {
-	const clamped = Math.max(0, Math.min(100, Math.round(score)));
-	return {
-		schemaVersion: 1,
-		label,
-		message: `${clamped}/100`,
-		color: scoreToShieldsColor(clamped),
-		namedLogo: 'lighthouse',
-		logoColor: 'white',
-	};
-}
-
 function escapeXml(value: string): string {
 	return value
 		.replace(/&/g, '&amp;')
@@ -151,77 +99,60 @@ function escapeXml(value: string): string {
 		.replace(/'/g, '&apos;');
 }
 
-function ringColors(score: number, palette: Palette): { stroke: string; text: string; fill: string } {
-	if (score >= 90) return { stroke: palette.goodStroke, text: palette.goodText, fill: palette.goodFill };
-	if (score >= 50) return { stroke: palette.warnStroke, text: palette.warnText, fill: palette.warnFill };
-	return { stroke: palette.badStroke, text: palette.badText, fill: palette.badFill };
+function scoreColors(score: number, palette: Palette): { dot: string; text: string } {
+	if (score >= 90) return { dot: palette.goodDot, text: palette.goodText };
+	if (score >= 50) return { dot: palette.warnDot, text: palette.warnText };
+	return { dot: palette.badDot, text: palette.badText };
 }
 
-function renderStrategyRow(
+function renderPillRow(
 	strategyLabel: 'Mobile' | 'Desktop',
 	scores: PageSpeedScores,
-	ringY: number,
+	y: number,
 	palette: Palette,
 	fontFamily: string
 ): string {
-	const radius = 22;
-	const circumference = 2 * Math.PI * radius;
-	const labelY = ringY + 40;
-	const pillY = ringY - 12;
-
-	const metrics: Array<{ label: string; score: number; cx: number }> = [
-		{ label: 'Performance', score: scores.performance, cx: 158 },
-		{ label: 'Accessibility', score: scores.accessibility, cx: 268 },
-		{ label: 'Best Practices', score: scores.bestPractices, cx: 378 },
-		{ label: 'SEO', score: scores.seo, cx: 488 },
+	const items: Array<{ label: string; score: number; x: number; width: number }> = [
+		{ label: 'Performance', score: scores.performance, x: 68, width: 128 },
+		{ label: 'Accessibility', score: scores.accessibility, x: 204, width: 134 },
+		{ label: 'Best Practices', score: scores.bestPractices, x: 346, width: 142 },
+		{ label: 'SEO', score: scores.seo, x: 496, width: 86 },
 	];
 
-	const pill = [
-		`  <g aria-label="${strategyLabel} audit">`,
-		`    <rect x="18" y="${pillY}" width="74" height="24" rx="12" fill="${palette.pillBg}" stroke="${palette.pillBorder}" />`,
-		`    <text x="55" y="${ringY + 4}" text-anchor="middle" fill="${palette.pillText}" font-family="${fontFamily}" font-size="11.5" font-weight="600">${strategyLabel}</text>`,
-		'  </g>',
-	].join('\n');
-
-	const gauges = metrics
-		.map(({ label, score, cx }) => {
+	const pills = items
+		.map(({ label, score, x, width }) => {
 			const clamped = Math.max(0, Math.min(100, Math.round(score)));
-			const { stroke, text, fill } = ringColors(clamped, palette);
-			const dashOffset = (circumference * (1 - clamped / 100)).toFixed(2);
-			const dashArray = circumference.toFixed(2);
+			const { dot, text } = scoreColors(clamped, palette);
 
 			return [
 				`  <g aria-label="${strategyLabel} ${escapeXml(label)}: ${clamped} out of 100">`,
-				`    <circle cx="${cx}" cy="${ringY}" r="${radius}" fill="${fill}" fill-opacity="0.10" stroke="${stroke}" stroke-opacity="0.22" stroke-width="4" />`,
-				`    <circle cx="${cx}" cy="${ringY}" r="${radius}" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 ${cx} ${ringY})" />`,
-				`    <text x="${cx}" y="${ringY + 5}" text-anchor="middle" fill="${text}" font-family="${fontFamily}" font-size="14.5" font-weight="700">${clamped}</text>`,
-				`    <text x="${cx}" y="${labelY}" text-anchor="middle" fill="${palette.label}" font-family="${fontFamily}" font-size="11.5" font-weight="500">${escapeXml(label)}</text>`,
+				`    <rect x="${x}" y="${y}" width="${width}" height="24" rx="12" fill="${palette.pillBg}" stroke="${palette.pillBorder}" />`,
+				`    <circle cx="${x + 12}" cy="${y + 12}" r="4" fill="${dot}" />`,
+				`    <text x="${x + 22}" y="${y + 16}" fill="${palette.label}" font-family="${fontFamily}" font-size="11.5" font-weight="500">${escapeXml(label)}</text>`,
+				`    <text x="${x + width - 10}" y="${y + 16}" text-anchor="end" fill="${text}" font-family="${fontFamily}" font-size="11.5" font-weight="700">${clamped}</text>`,
 				'  </g>',
 			].join('\n');
 		})
 		.join('\n');
 
-	return `${pill}\n${gauges}`;
+	return [
+		`  <text x="0" y="${y + 16}" fill="${palette.title}" font-family="${fontFamily}" font-size="12" font-weight="600">${strategyLabel}</text>`,
+		pills,
+	].join('\n');
 }
 
 export function renderPageSpeedSvg(report: PageSpeedReport, options: RenderSvgOptions): string {
 	const palette = PALETTES[options.theme];
-	const updatedLabel = `Updated ${escapeXml(options.updatedAt)}`;
 	const fontFamily = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 
-	const mobileRow = renderStrategyRow('Mobile', report.mobile, 78, palette, fontFamily);
-	const desktopRow = renderStrategyRow('Desktop', report.desktop, 178, palette, fontFamily);
+	const mobileRow = renderPillRow('Mobile', report.mobile, 3, palette, fontFamily);
+	const desktopRow = renderPillRow('Desktop', report.desktop, 35, palette, fontFamily);
 
 	return [
-		`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="240" viewBox="0 0 560 240" role="img" aria-labelledby="psi-title psi-desc">`,
-		`  <title id="psi-title">Google PageSpeed Insights (Mobile &amp; Desktop)</title>`,
+		`<svg xmlns="http://www.w3.org/2000/svg" width="584" height="62" viewBox="0 0 584 62" role="img" aria-labelledby="psi-title psi-desc">`,
+		`  <title id="psi-title">Google PageSpeed Insights — Updated ${escapeXml(options.updatedAt)}</title>`,
 		`  <desc id="psi-desc">Mobile: Performance ${report.mobile.performance}, Accessibility ${report.mobile.accessibility}, Best Practices ${report.mobile.bestPractices}, SEO ${report.mobile.seo}. Desktop: Performance ${report.desktop.performance}, Accessibility ${report.desktop.accessibility}, Best Practices ${report.desktop.bestPractices}, SEO ${report.desktop.seo}.</desc>`,
-		`  <rect x="0.5" y="0.5" width="559" height="239" rx="10" fill="${palette.cardBg}" stroke="${palette.cardBorder}" />`,
-		`  <line x1="1" y1="38" x2="559" y2="38" stroke="${palette.divider}" />`,
-		`  <text x="18" y="24" fill="${palette.title}" font-family="${fontFamily}" font-size="12.5" font-weight="600">Google PageSpeed Insights</text>`,
-		`  <text x="542" y="24" text-anchor="end" fill="${palette.muted}" font-family="${fontFamily}" font-size="11.5" font-weight="400">${updatedLabel}</text>`,
 		mobileRow,
-		`  <line x1="18" y1="138" x2="542" y2="138" stroke="${palette.divider}" />`,
 		desktopRow,
 		'</svg>',
 		'',
@@ -319,21 +250,7 @@ export async function writePageSpeedAssets(
 ): Promise<void> {
 	await mkdir(outDir, { recursive: true });
 
-	const badges: Array<[string, ShieldsEndpointBadge]> = [
-		['mobile-performance.json', buildShieldsBadge('Performance', report.mobile.performance)],
-		['mobile-accessibility.json', buildShieldsBadge('Accessibility', report.mobile.accessibility)],
-		['mobile-best-practices.json', buildShieldsBadge('Best Practices', report.mobile.bestPractices)],
-		['mobile-seo.json', buildShieldsBadge('SEO', report.mobile.seo)],
-		['desktop-performance.json', buildShieldsBadge('Performance', report.desktop.performance)],
-		['desktop-accessibility.json', buildShieldsBadge('Accessibility', report.desktop.accessibility)],
-		['desktop-best-practices.json', buildShieldsBadge('Best Practices', report.desktop.bestPractices)],
-		['desktop-seo.json', buildShieldsBadge('SEO', report.desktop.seo)],
-	];
-
 	await Promise.all([
-		...badges.map(([filename, data]) =>
-			writeFile(join(outDir, filename), `${JSON.stringify(data, null, 2)}\n`, 'utf8')
-		),
 		writeFile(
 			join(outDir, 'pagespeed-dark.svg'),
 			renderPageSpeedSvg(report, { theme: 'dark', updatedAt: meta.updatedAt }),

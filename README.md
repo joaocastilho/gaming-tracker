@@ -7,9 +7,15 @@ A personal project for tracking my own video game collection. Includes tier list
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh/)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-F38020?logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+[![PageSpeed Insights](https://img.shields.io/badge/PageSpeed_Insights-4285F4?logo=pagespeedinsights&logoColor=white)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev)
 
-**Mobile:** [![Mobile Performance](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/mobile-performance.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev) [![Mobile Accessibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/mobile-accessibility.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev) [![Mobile Best Practices](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/mobile-best-practices.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev) [![Mobile SEO](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/mobile-seo.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev)  
-**Desktop:** [![Desktop Performance](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/desktop-performance.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev) [![Desktop Accessibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/desktop-accessibility.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev) [![Desktop Best Practices](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/desktop-best-practices.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev) [![Desktop SEO](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/desktop-seo.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev)
+<a href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-light.svg" />
+    <img alt="Google PageSpeed Insights scores (Mobile and Desktop)" src="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg" />
+  </picture>
+</a>
 
 ## Features
 
@@ -90,14 +96,6 @@ The worker source is `src/service-worker.source.js`; the build minifies it to `/
 Updates apply on the next natural page load — no forced reloads mid-session. In dev the worker is never registered, and any stale dev registration is removed automatically.
 
 ### ⚡ Performance Optimizations
-
-<a href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-light.svg" />
-    <img alt="Google PageSpeed Insights scores (Performance, Accessibility, Best Practices, SEO)" src="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg" />
-  </picture>
-</a>
 
 - **Zero Layout Shift (CLS):** Use of `contain: layout` and strict height reservations.
 - **Virtualized Gallery:** Windowed rendering keeps scrolling smooth with 1000+ games.
