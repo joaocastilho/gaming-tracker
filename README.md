@@ -82,7 +82,7 @@ Manually assigned tiers to games based on overall assessment:
 
 ### 🌐 PWA Service Worker
 
-The worker source is `src/service-worker.source.js`; the build minifies it to `/service-worker.js`. Registration is production-only.
+The worker source is `src/service-worker.source.ts`; the build transpiles and minifies it to `/service-worker.js`. Registration is production-only.
 
 | Resource                | Strategy                           | Rationale                                                                                                                    |
 | ----------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -99,16 +99,16 @@ Updates apply on the next natural page load — no forced reloads mid-session. I
 
 | Category             | Technology                                     | Version   |
 | -------------------- | ---------------------------------------------- | --------- |
-| **UI Library**       | [SolidJS](https://www.solidjs.com/)            | `v2.0.3`  |
+| **UI Library**       | [SolidJS](https://www.solidjs.com/)            | `v2.0.4`  |
 | **Router**           | [Solid Router](https://docs.solidjs.com/)      | `v2.0.1`  |
 | **Styling**          | [Tailwind CSS](https://tailwindcss.com/)       | `v4.3.5`  |
-| **Linter / Format**  | [Biome](https://biomejs.dev/)                  | `v2.6.8`  |
-| **Build Tool**       | [Vite](https://vite.dev/)                      | `v8.3.8`  |
+| **Linter / Format**  | [Biome](https://biomejs.dev/)                  | `v2.6.10` |
+| **Build Tool**       | [Vite](https://vite.dev/)                      | `v8.4.1`  |
 | **TypeScript**       | [TypeScript](https://www.typescriptlang.org/)  | `v7.0.2`  |
 | **Test Runner**      | [Vitest](https://vitest.dev/)                  | `v5.1.0`  |
 | **Text Measurement** | [Pretext](https://github.com/chenglou/pretext) | `v1.0.0`  |
-| **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.77.0` |
+| **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.87.0` |
 | **Runtime**          | [Bun](https://bun.sh/)                         | `v1.4+`   |
-| **Charts**           | [Chart.js](https://www.chartjs.org/)           | `v4.6.1`  |
+| **Charts**           | [Chart.js](https://www.chartjs.org/)           | `v4.6.2`  |
 | **IndexedDB**        | [Dexie](https://dexie.org/)                    | `v4.4.7`  |
 | **Validation**       | [Zod](https://zod.dev/)                        | `v4.6.7`  |
