@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	buildShieldsBadge,
 	extractPageSpeedScores,
-	type PageSpeedScores,
+	type PageSpeedReport,
 	renderPageSpeedSvg,
 	scoreToShieldsColor,
 } from '../scripts/update-pagespeed';
@@ -29,8 +29,26 @@ describe('PageSpeed widget generator', () => {
 			});
 		});
 
-		it('clamps out-of-range scores and throws on missing categories', () => {
-			expect(() => extractPageSpeedScores({})).toThrow(/lighthouseResult/i);
+		it('extracts category scores from direct Lighthouse CLI JSON output', () => {
+			const payload = {
+				categories: {
+					performance: { score: 0.95 },
+					accessibility: { score: 0.98 },
+					'best-practices': { score: 1 },
+					seo: { score: 0.92 },
+				},
+			};
+
+			expect(extractPageSpeedScores(payload)).toEqual({
+				performance: 95,
+				accessibility: 98,
+				bestPractices: 100,
+				seo: 92,
+			});
+		});
+
+		it('throws on missing categories', () => {
+			expect(() => extractPageSpeedScores({})).toThrow(/categories/i);
 			expect(() =>
 				extractPageSpeedScores({
 					lighthouseResult: {
@@ -69,22 +87,28 @@ describe('PageSpeed widget generator', () => {
 	});
 
 	describe('renderPageSpeedSvg', () => {
-		const sampleScores: PageSpeedScores = {
-			performance: 98,
-			accessibility: 100,
-			bestPractices: 100,
-			seo: 92,
+		const sampleReport: PageSpeedReport = {
+			mobile: {
+				performance: 94,
+				accessibility: 100,
+				bestPractices: 100,
+				seo: 92,
+			},
+			desktop: {
+				performance: 100,
+				accessibility: 100,
+				bestPractices: 100,
+				seo: 92,
+			},
 		};
 
-		it('renders labeled dark and light SVGs with all four categories and scores', () => {
-			const darkSvg = renderPageSpeedSvg(sampleScores, {
+		it('renders labeled dark and light SVGs with both Mobile and Desktop rows', () => {
+			const darkSvg = renderPageSpeedSvg(sampleReport, {
 				theme: 'dark',
-				strategy: 'mobile',
 				updatedAt: '2026-12-03',
 			});
-			const lightSvg = renderPageSpeedSvg(sampleScores, {
+			const lightSvg = renderPageSpeedSvg(sampleReport, {
 				theme: 'light',
-				strategy: 'mobile',
 				updatedAt: '2026-12-03',
 			});
 
@@ -92,12 +116,13 @@ describe('PageSpeed widget generator', () => {
 				expect(svg).toContain('<svg');
 				expect(svg).toContain('Google PageSpeed Insights');
 				expect(svg).toContain('Mobile');
+				expect(svg).toContain('Desktop');
 				expect(svg).toContain('Updated 2026-12-03');
 				expect(svg).toContain('Performance');
 				expect(svg).toContain('Accessibility');
 				expect(svg).toContain('Best Practices');
 				expect(svg).toContain('SEO');
-				expect(svg).toContain('>98<');
+				expect(svg).toContain('>94<');
 				expect(svg).toContain('>100<');
 				expect(svg).toContain('>92<');
 			}
@@ -108,19 +133,25 @@ describe('PageSpeed widget generator', () => {
 		it('uses warning and error ring colors for lower scores', () => {
 			const svg = renderPageSpeedSvg(
 				{
-					performance: 72,
-					accessibility: 42,
-					bestPractices: 95,
-					seo: 100,
+					mobile: {
+						performance: 72,
+						accessibility: 42,
+						bestPractices: 95,
+						seo: 100,
+					},
+					desktop: {
+						performance: 99,
+						accessibility: 100,
+						bestPractices: 100,
+						seo: 100,
+					},
 				},
 				{
 					theme: 'dark',
-					strategy: 'desktop',
 					updatedAt: '2026-12-03',
 				}
 			);
 
-			expect(svg).toContain('Desktop');
 			expect(svg).toContain('#ffa400');
 			expect(svg).toContain('#ff4e42');
 			expect(svg).toContain('#0cce6b');

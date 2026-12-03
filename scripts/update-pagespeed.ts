@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 export interface PageSpeedScores {
@@ -6,6 +7,11 @@ export interface PageSpeedScores {
 	accessibility: number;
 	bestPractices: number;
 	seo: number;
+}
+
+export interface PageSpeedReport {
+	mobile: PageSpeedScores;
+	desktop: PageSpeedScores;
 }
 
 export type PageSpeedStrategy = 'mobile' | 'desktop';
@@ -23,7 +29,6 @@ export interface ShieldsEndpointBadge {
 
 export interface RenderSvgOptions {
 	theme: SvgTheme;
-	strategy: PageSpeedStrategy;
 	updatedAt: string;
 }
 
@@ -34,6 +39,9 @@ interface Palette {
 	title: string;
 	muted: string;
 	label: string;
+	pillBg: string;
+	pillBorder: string;
+	pillText: string;
 	goodStroke: string;
 	goodText: string;
 	goodFill: string;
@@ -53,6 +61,9 @@ const PALETTES: Record<SvgTheme, Palette> = {
 		title: '#e6edf3',
 		muted: '#8b949e',
 		label: '#c9d1d9',
+		pillBg: '#161b22',
+		pillBorder: '#30363d',
+		pillText: '#e6edf3',
 		goodStroke: '#0cce6b',
 		goodText: '#0cce6b',
 		goodFill: '#0cce6b',
@@ -70,6 +81,9 @@ const PALETTES: Record<SvgTheme, Palette> = {
 		title: '#1f2328',
 		muted: '#656d76',
 		label: '#24292f',
+		pillBg: '#f6f8fa',
+		pillBorder: '#d0d7de',
+		pillText: '#1f2328',
 		goodStroke: '#008800',
 		goodText: '#006600',
 		goodFill: '#0cce6b',
@@ -95,15 +109,18 @@ function readCategoryScore(categories: Record<string, unknown>, key: string): nu
 }
 
 export function extractPageSpeedScores(payload: unknown): PageSpeedScores {
-	if (!isRecord(payload) || !isRecord(payload.lighthouseResult) || !isRecord(payload.lighthouseResult.categories)) {
-		throw new Error('Invalid PageSpeed Insights response: missing lighthouseResult.categories');
+	if (!isRecord(payload)) {
+		throw new Error('Invalid PageSpeed payload: expected object with categories');
 	}
-	const { categories } = payload.lighthouseResult;
+	const rawCategories = isRecord(payload.lighthouseResult) ? payload.lighthouseResult.categories : payload.categories;
+	if (!isRecord(rawCategories)) {
+		throw new Error('Invalid PageSpeed payload: missing categories');
+	}
 	return {
-		performance: readCategoryScore(categories, 'performance'),
-		accessibility: readCategoryScore(categories, 'accessibility'),
-		bestPractices: readCategoryScore(categories, 'best-practices'),
-		seo: readCategoryScore(categories, 'seo'),
+		performance: readCategoryScore(rawCategories, 'performance'),
+		accessibility: readCategoryScore(rawCategories, 'accessibility'),
+		bestPractices: readCategoryScore(rawCategories, 'best-practices'),
+		seo: readCategoryScore(rawCategories, 'seo'),
 	};
 }
 
@@ -140,23 +157,31 @@ function ringColors(score: number, palette: Palette): { stroke: string; text: st
 	return { stroke: palette.badStroke, text: palette.badText, fill: palette.badFill };
 }
 
-export function renderPageSpeedSvg(scores: PageSpeedScores, options: RenderSvgOptions): string {
-	const palette = PALETTES[options.theme];
-	const strategyLabel = options.strategy === 'desktop' ? 'Desktop' : 'Mobile';
-	const updatedLabel = `Updated ${escapeXml(options.updatedAt)}`;
-	const fontFamily = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-
-	const radius = 26;
+function renderStrategyRow(
+	strategyLabel: 'Mobile' | 'Desktop',
+	scores: PageSpeedScores,
+	ringY: number,
+	palette: Palette,
+	fontFamily: string
+): string {
+	const radius = 22;
 	const circumference = 2 * Math.PI * radius;
-	const ringY = 86;
-	const labelY = 134;
+	const labelY = ringY + 40;
+	const pillY = ringY - 12;
 
 	const metrics: Array<{ label: string; score: number; cx: number }> = [
-		{ label: 'Performance', score: scores.performance, cx: 76 },
-		{ label: 'Accessibility', score: scores.accessibility, cx: 198 },
-		{ label: 'Best Practices', score: scores.bestPractices, cx: 322 },
-		{ label: 'SEO', score: scores.seo, cx: 444 },
+		{ label: 'Performance', score: scores.performance, cx: 158 },
+		{ label: 'Accessibility', score: scores.accessibility, cx: 268 },
+		{ label: 'Best Practices', score: scores.bestPractices, cx: 378 },
+		{ label: 'SEO', score: scores.seo, cx: 488 },
 	];
+
+	const pill = [
+		`  <g aria-label="${strategyLabel} audit">`,
+		`    <rect x="18" y="${pillY}" width="74" height="24" rx="12" fill="${palette.pillBg}" stroke="${palette.pillBorder}" />`,
+		`    <text x="55" y="${ringY + 4}" text-anchor="middle" fill="${palette.pillText}" font-family="${fontFamily}" font-size="11.5" font-weight="600">${strategyLabel}</text>`,
+		'  </g>',
+	].join('\n');
 
 	const gauges = metrics
 		.map(({ label, score, cx }) => {
@@ -166,43 +191,54 @@ export function renderPageSpeedSvg(scores: PageSpeedScores, options: RenderSvgOp
 			const dashArray = circumference.toFixed(2);
 
 			return [
-				`  <g aria-label="${escapeXml(label)}: ${clamped} out of 100">`,
-				`    <circle cx="${cx}" cy="${ringY}" r="${radius}" fill="${fill}" fill-opacity="0.10" stroke="${stroke}" stroke-opacity="0.22" stroke-width="4.5" />`,
-				`    <circle cx="${cx}" cy="${ringY}" r="${radius}" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 ${cx} ${ringY})" />`,
-				`    <text x="${cx}" y="${ringY + 6}" text-anchor="middle" fill="${text}" font-family="${fontFamily}" font-size="17" font-weight="700">${clamped}</text>`,
-				`    <text x="${cx}" y="${labelY}" text-anchor="middle" fill="${palette.label}" font-family="${fontFamily}" font-size="12" font-weight="500">${escapeXml(label)}</text>`,
+				`  <g aria-label="${strategyLabel} ${escapeXml(label)}: ${clamped} out of 100">`,
+				`    <circle cx="${cx}" cy="${ringY}" r="${radius}" fill="${fill}" fill-opacity="0.10" stroke="${stroke}" stroke-opacity="0.22" stroke-width="4" />`,
+				`    <circle cx="${cx}" cy="${ringY}" r="${radius}" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 ${cx} ${ringY})" />`,
+				`    <text x="${cx}" y="${ringY + 5}" text-anchor="middle" fill="${text}" font-family="${fontFamily}" font-size="14.5" font-weight="700">${clamped}</text>`,
+				`    <text x="${cx}" y="${labelY}" text-anchor="middle" fill="${palette.label}" font-family="${fontFamily}" font-size="11.5" font-weight="500">${escapeXml(label)}</text>`,
 				'  </g>',
 			].join('\n');
 		})
 		.join('\n');
 
+	return `${pill}\n${gauges}`;
+}
+
+export function renderPageSpeedSvg(report: PageSpeedReport, options: RenderSvgOptions): string {
+	const palette = PALETTES[options.theme];
+	const updatedLabel = `Updated ${escapeXml(options.updatedAt)}`;
+	const fontFamily = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+
+	const mobileRow = renderStrategyRow('Mobile', report.mobile, 78, palette, fontFamily);
+	const desktopRow = renderStrategyRow('Desktop', report.desktop, 178, palette, fontFamily);
+
 	return [
-		`<svg xmlns="http://www.w3.org/2000/svg" width="520" height="156" viewBox="0 0 520 156" role="img" aria-labelledby="psi-title psi-desc">`,
-		`  <title id="psi-title">Google PageSpeed Insights (${strategyLabel})</title>`,
-		`  <desc id="psi-desc">Performance ${scores.performance}, Accessibility ${scores.accessibility}, Best Practices ${scores.bestPractices}, SEO ${scores.seo}</desc>`,
-		`  <rect x="0.5" y="0.5" width="519" height="155" rx="10" fill="${palette.cardBg}" stroke="${palette.cardBorder}" />`,
-		`  <line x1="1" y1="38" x2="519" y2="38" stroke="${palette.divider}" />`,
-		`  <text x="18" y="24" fill="${palette.title}" font-family="${fontFamily}" font-size="12.5" font-weight="600">Google PageSpeed Insights · ${strategyLabel}</text>`,
-		`  <text x="502" y="24" text-anchor="end" fill="${palette.muted}" font-family="${fontFamily}" font-size="11.5" font-weight="400">${updatedLabel}</text>`,
-		gauges,
+		`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="240" viewBox="0 0 560 240" role="img" aria-labelledby="psi-title psi-desc">`,
+		`  <title id="psi-title">Google PageSpeed Insights (Mobile &amp; Desktop)</title>`,
+		`  <desc id="psi-desc">Mobile: Performance ${report.mobile.performance}, Accessibility ${report.mobile.accessibility}, Best Practices ${report.mobile.bestPractices}, SEO ${report.mobile.seo}. Desktop: Performance ${report.desktop.performance}, Accessibility ${report.desktop.accessibility}, Best Practices ${report.desktop.bestPractices}, SEO ${report.desktop.seo}.</desc>`,
+		`  <rect x="0.5" y="0.5" width="559" height="239" rx="10" fill="${palette.cardBg}" stroke="${palette.cardBorder}" />`,
+		`  <line x1="1" y1="38" x2="559" y2="38" stroke="${palette.divider}" />`,
+		`  <text x="18" y="24" fill="${palette.title}" font-family="${fontFamily}" font-size="12.5" font-weight="600">Google PageSpeed Insights</text>`,
+		`  <text x="542" y="24" text-anchor="end" fill="${palette.muted}" font-family="${fontFamily}" font-size="11.5" font-weight="400">${updatedLabel}</text>`,
+		mobileRow,
+		`  <line x1="18" y1="138" x2="542" y2="138" stroke="${palette.divider}" />`,
+		desktopRow,
 		'</svg>',
 		'',
 	].join('\n');
 }
 
-async function fetchPageSpeedScores(
+async function fetchViaPageSpeedApi(
 	targetUrl: string,
 	strategy: PageSpeedStrategy,
-	apiKey?: string
+	apiKey: string
 ): Promise<PageSpeedScores> {
 	const endpoint = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
 	endpoint.searchParams.set('url', targetUrl);
 	endpoint.searchParams.set('strategy', strategy);
+	endpoint.searchParams.set('key', apiKey);
 	for (const category of ['performance', 'accessibility', 'best-practices', 'seo']) {
 		endpoint.searchParams.append('category', category);
-	}
-	if (apiKey) {
-		endpoint.searchParams.set('key', apiKey);
 	}
 
 	const maxAttempts = 3;
@@ -215,7 +251,7 @@ async function fetchPageSpeedScores(
 			});
 			if (!response.ok) {
 				const body = await response.text().catch(() => '');
-				throw new Error(`PageSpeed API returned ${response.status}: ${body.slice(0, 300)}`);
+				throw new Error(`PageSpeed API (${strategy}) returned ${response.status}: ${body.slice(0, 300)}`);
 			}
 			const json: unknown = await response.json();
 			return extractPageSpeedScores(json);
@@ -230,18 +266,68 @@ async function fetchPageSpeedScores(
 	throw lastError instanceof Error ? lastError : new Error(String(lastError));
 }
 
+async function runViaLighthouseCli(targetUrl: string, strategy: PageSpeedStrategy): Promise<PageSpeedScores> {
+	const outputPath = join(tmpdir(), `lighthouse-${strategy}-${Date.now()}.json`);
+	const args = [
+		'bunx',
+		'--yes',
+		'lighthouse',
+		targetUrl,
+		'--only-categories=performance,accessibility,best-practices,seo',
+		'--output=json',
+		`--output-path=${outputPath}`,
+		'--quiet',
+		'--chrome-flags=--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage',
+	];
+	if (strategy === 'desktop') {
+		args.push('--preset=desktop');
+	}
+
+	try {
+		const proc = Bun.spawn(args, {
+			stdout: 'pipe',
+			stderr: 'pipe',
+		});
+		const exitCode = await proc.exited;
+		if (exitCode !== 0) {
+			const stderr = await new Response(proc.stderr).text();
+			throw new Error(`Lighthouse (${strategy}) exited with ${exitCode}: ${stderr.slice(0, 400)}`);
+		}
+		const raw = await readFile(outputPath, 'utf8');
+		const json: unknown = JSON.parse(raw);
+		return extractPageSpeedScores(json);
+	} finally {
+		await rm(outputPath, { force: true }).catch(() => {});
+	}
+}
+
+async function collectScores(
+	targetUrl: string,
+	strategy: PageSpeedStrategy,
+	apiKey?: string
+): Promise<PageSpeedScores> {
+	if (apiKey) {
+		return fetchViaPageSpeedApi(targetUrl, strategy, apiKey);
+	}
+	return runViaLighthouseCli(targetUrl, strategy);
+}
+
 export async function writePageSpeedAssets(
 	outDir: string,
-	scores: PageSpeedScores,
-	meta: { url: string; strategy: PageSpeedStrategy; updatedAt: string }
+	report: PageSpeedReport,
+	meta: { url: string; updatedAt: string; source: 'pagespeed-api' | 'lighthouse-cli' }
 ): Promise<void> {
 	await mkdir(outDir, { recursive: true });
 
 	const badges: Array<[string, ShieldsEndpointBadge]> = [
-		['performance.json', buildShieldsBadge('Performance', scores.performance)],
-		['accessibility.json', buildShieldsBadge('Accessibility', scores.accessibility)],
-		['best-practices.json', buildShieldsBadge('Best Practices', scores.bestPractices)],
-		['seo.json', buildShieldsBadge('SEO', scores.seo)],
+		['mobile-performance.json', buildShieldsBadge('Performance', report.mobile.performance)],
+		['mobile-accessibility.json', buildShieldsBadge('Accessibility', report.mobile.accessibility)],
+		['mobile-best-practices.json', buildShieldsBadge('Best Practices', report.mobile.bestPractices)],
+		['mobile-seo.json', buildShieldsBadge('SEO', report.mobile.seo)],
+		['desktop-performance.json', buildShieldsBadge('Performance', report.desktop.performance)],
+		['desktop-accessibility.json', buildShieldsBadge('Accessibility', report.desktop.accessibility)],
+		['desktop-best-practices.json', buildShieldsBadge('Best Practices', report.desktop.bestPractices)],
+		['desktop-seo.json', buildShieldsBadge('SEO', report.desktop.seo)],
 	];
 
 	await Promise.all([
@@ -250,31 +336,35 @@ export async function writePageSpeedAssets(
 		),
 		writeFile(
 			join(outDir, 'pagespeed-dark.svg'),
-			renderPageSpeedSvg(scores, { theme: 'dark', strategy: meta.strategy, updatedAt: meta.updatedAt }),
+			renderPageSpeedSvg(report, { theme: 'dark', updatedAt: meta.updatedAt }),
 			'utf8'
 		),
 		writeFile(
 			join(outDir, 'pagespeed-light.svg'),
-			renderPageSpeedSvg(scores, { theme: 'light', strategy: meta.strategy, updatedAt: meta.updatedAt }),
+			renderPageSpeedSvg(report, { theme: 'light', updatedAt: meta.updatedAt }),
 			'utf8'
 		),
-		writeFile(join(outDir, 'scores.json'), `${JSON.stringify({ ...meta, scores }, null, 2)}\n`, 'utf8'),
+		writeFile(join(outDir, 'scores.json'), `${JSON.stringify({ ...meta, ...report }, null, 2)}\n`, 'utf8'),
 	]);
 }
 
 async function main(): Promise<void> {
 	const url = process.env.PAGESPEED_URL?.trim() || 'https://gaming-tracker.pages.dev';
-	const rawStrategy = process.env.PAGESPEED_STRATEGY?.trim().toLowerCase();
-	const strategy: PageSpeedStrategy = rawStrategy === 'desktop' ? 'desktop' : 'mobile';
 	const outDir = process.env.PAGESPEED_OUT_DIR?.trim() || '.pagespeed-out';
 	const apiKey = process.env.PAGESPEED_API_KEY?.trim() || undefined;
 	const updatedAt = new Date().toISOString().slice(0, 10);
+	const source = apiKey ? 'pagespeed-api' : 'lighthouse-cli';
 
-	const scores = await fetchPageSpeedScores(url, strategy, apiKey);
-	await writePageSpeedAssets(outDir, scores, { url, strategy, updatedAt });
+	const mobile = await collectScores(url, 'mobile', apiKey);
+	const desktop = await collectScores(url, 'desktop', apiKey);
+	const report: PageSpeedReport = { mobile, desktop };
+
+	await writePageSpeedAssets(outDir, report, { url, updatedAt, source });
 
 	process.stdout.write(
-		`PageSpeed (${strategy}) for ${url}: Performance=${scores.performance}, Accessibility=${scores.accessibility}, Best Practices=${scores.bestPractices}, SEO=${scores.seo}\n`
+		`PageSpeed (${source}) for ${url}\n` +
+			`  Mobile:  Performance=${mobile.performance}, Accessibility=${mobile.accessibility}, Best Practices=${mobile.bestPractices}, SEO=${mobile.seo}\n` +
+			`  Desktop: Performance=${desktop.performance}, Accessibility=${desktop.accessibility}, Best Practices=${desktop.bestPractices}, SEO=${desktop.seo}\n`
 	);
 }
 

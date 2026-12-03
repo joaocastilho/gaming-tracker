@@ -1,21 +1,14 @@
 name: Update PageSpeed Insights
 
 on:
-  deployment_status:
+  check_run:
+    types: [completed]
   workflow_dispatch:
     inputs:
       url:
         description: "URL to audit (defaults to production URL)"
         required: false
         type: string
-      strategy:
-        description: "Audit strategy"
-        required: false
-        default: "mobile"
-        type: choice
-        options:
-          - mobile
-          - desktop
 
 concurrency:
   group: pagespeed-badges
@@ -28,11 +21,10 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (
-        github.event.deployment_status.state == 'success' &&
-        (
-          github.event.deployment.environment == 'Production' ||
-          github.event.deployment.environment == 'production'
-        )
+        github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
+        github.event.check_run.name == 'Cloudflare Pages' &&
+        github.event.check_run.conclusion == 'success' &&
+        github.event.check_run.check_suite.head_branch == 'main'
       )
 
     permissions:
@@ -48,13 +40,12 @@ jobs:
           bun-version: canary
 
       - name: Wait for Cloudflare Pages edge propagation
-        if: github.event_name == 'deployment_status'
+        if: github.event_name == 'check_run'
         run: sleep 15
 
-      - name: Run PageSpeed Insights & generate widgets
+      - name: Run PageSpeed Insights (Mobile & Desktop) & generate widgets
         env:
           PAGESPEED_URL: ${{ inputs.url || vars.PAGESPEED_URL || 'https://gaming-tracker.pages.dev' }}
-          PAGESPEED_STRATEGY: ${{ inputs.strategy || 'mobile' }}
           PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
           PAGESPEED_OUT_DIR: .pagespeed-out
         run: bun run scripts/update-pagespeed.ts
