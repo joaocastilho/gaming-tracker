@@ -1,0 +1,73 @@
+name: Update PageSpeed Insights
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "URL to audit (defaults to production URL)"
+        required: false
+        type: string
+      strategy:
+        description: "Audit strategy"
+        required: false
+        default: "mobile"
+        type: choice
+        options:
+          - mobile
+          - desktop
+
+concurrency:
+  group: pagespeed-badges
+  cancel-in-progress: true
+
+jobs:
+  pagespeed:
+    name: Run PageSpeed Insights & Publish Badges
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.deployment_status.state == 'success' &&
+        (
+          github.event.deployment.environment == 'Production' ||
+          github.event.deployment.environment == 'production'
+        )
+      )
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: canary
+
+      - name: Wait for Cloudflare Pages edge propagation
+        if: github.event_name == 'deployment_status'
+        run: sleep 15
+
+      - name: Run PageSpeed Insights & generate widgets
+        env:
+          PAGESPEED_URL: ${{ inputs.url || vars.PAGESPEED_URL || 'https://gaming-tracker.pages.dev' }}
+          PAGESPEED_STRATEGY: ${{ inputs.strategy || 'mobile' }}
+          PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+          PAGESPEED_OUT_DIR: .pagespeed-out
+        run: bun run scripts/update-pagespeed.ts
+
+      - name: Publish badges to orphan branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd .pagespeed-out
+          git init -b badges
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "chore(pagespeed): update PageSpeed Insights widgets"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin badges

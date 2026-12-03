@@ -8,6 +8,11 @@ A personal project for tracking my own video game collection. Includes tier list
 [![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh/)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-F38020?logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 
+[![PageSpeed Performance](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/performance.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev)
+[![PageSpeed Accessibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/accessibility.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev)
+[![PageSpeed Best Practices](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/best-practices.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev)
+[![PageSpeed SEO](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/seo.json)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev)
+
 ## Features
 
 ### 🎯 Game Tracking
@@ -87,6 +92,14 @@ The worker source is `src/service-worker.source.js`; the build minifies it to `/
 Updates apply on the next natural page load — no forced reloads mid-session. In dev the worker is never registered, and any stale dev registration is removed automatically.
 
 ### ⚡ Performance Optimizations
+
+<a href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-light.svg" />
+    <img alt="Google PageSpeed Insights scores (Performance, Accessibility, Best Practices, SEO)" src="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg" />
+  </picture>
+</a>
 
 - **Zero Layout Shift (CLS):** Use of `contain: layout` and strict height reservations.
 - **Virtualized Gallery:** Windowed rendering keeps scrolling smooth with 1000+ games.
