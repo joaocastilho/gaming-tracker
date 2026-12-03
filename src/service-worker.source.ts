@@ -1,10 +1,46 @@
+export {};
+
+interface SwExtendableEvent extends Event {
+	waitUntil(promise: Promise<unknown>): void;
+}
+
+interface SwFetchEvent extends SwExtendableEvent {
+	readonly request: Request;
+	respondWith(response: Response | Promise<Response>): void;
+}
+
+interface SwSyncEvent extends SwExtendableEvent {
+	readonly tag: string;
+}
+
+interface SwClients {
+	claim(): Promise<void>;
+}
+
+interface ServiceWorkerScope {
+	readonly clients: SwClients;
+	skipWaiting(): Promise<void>;
+	addEventListener(type: 'install' | 'activate', listener: (event: SwExtendableEvent) => void): void;
+	addEventListener(type: 'fetch', listener: (event: SwFetchEvent) => void): void;
+	addEventListener(type: 'sync', listener: (event: SwSyncEvent) => void): void;
+}
+
+interface QueuedSyncBody {
+	url: string;
+	method: string;
+	headers?: Record<string, string>;
+	body?: unknown;
+}
+
+declare const self: ServiceWorkerScope;
+
 const CACHE_VERSION = 'v9';
 const CACHE_NAME = `gaming-tracker-${CACHE_VERSION}`;
 const STATIC_CACHE_NAME = `gaming-tracker-static-${CACHE_VERSION}`;
 const IMAGE_CACHE_NAME = `gaming-tracker-images-${CACHE_VERSION}`;
 const OFFLINE_QUEUE_NAME = 'gaming-tracker-offline-queue';
 
-const STATIC_ASSETS = [
+const STATIC_ASSETS: readonly string[] = [
 	'/',
 	'/library',
 	'/completed',
@@ -20,8 +56,13 @@ const STATIC_ASSETS = [
 	'/covers/placeholder_cover-detail.webp',
 ];
 
+function isQueuedSyncBody(value: unknown): value is QueuedSyncBody {
+	if (typeof value !== 'object' || value === null) return false;
+	return 'url' in value && typeof value.url === 'string' && 'method' in value && typeof value.method === 'string';
+}
+
 // Install event - cache static assets with optimized strategy
-self.addEventListener('install', (event) => {
+self.addEventListener('install', (event: SwExtendableEvent) => {
 	event.waitUntil(
 		caches.open(STATIC_CACHE_NAME).then((cache) => {
 			// Cache essential assets for immediate availability
@@ -32,12 +73,11 @@ self.addEventListener('install', (event) => {
 							// Only cache successful responses
 							if (response && response.status === 200) {
 								return cache.put(url, response);
-							} else {
-								console.warn(`Failed to cache ${url}: HTTP ${response.status}`);
-								return null;
 							}
+							console.warn(`Failed to cache ${url}: HTTP ${response.status}`);
+							return null;
 						})
-						.catch((err) => {
+						.catch((err: unknown) => {
 							console.warn(`Failed to fetch ${url}:`, err);
 							// Don't fail the entire install if one asset fails
 							return null;
@@ -53,11 +93,11 @@ self.addEventListener('install', (event) => {
 		})
 	);
 	// Skip waiting for immediate activation on new deployments
-	self.skipWaiting();
+	void self.skipWaiting();
 });
 
 // Activate event - clean up old caches and claim clients
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', (event: SwExtendableEvent) => {
 	event.waitUntil(
 		caches
 			.keys()
@@ -88,17 +128,17 @@ self.addEventListener('activate', (event) => {
 });
 
 // Helper: Check if request is a navigation request
-function isNavigationRequest(request) {
+function isNavigationRequest(request: Request): boolean {
 	return request.mode === 'navigate' || request.destination === 'document';
 }
 
 // Helper: Check if request is for content-hashed build assets
-function isHashedAsset(url) {
+function isHashedAsset(url: URL): boolean {
 	return url.pathname.startsWith('/assets/');
 }
 
 // Fetch event - optimized caching strategies for different resource types
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', (event: SwFetchEvent) => {
 	const { request } = event;
 	const url = new URL(request.url);
 
@@ -171,7 +211,7 @@ self.addEventListener('fetch', (event) => {
 
 					return fetch(request).then((response) => {
 						if (response && response.status === 200) {
-							cache.put(request, response.clone());
+							void cache.put(request, response.clone());
 						}
 						return response;
 					});
@@ -203,7 +243,7 @@ self.addEventListener('fetch', (event) => {
 					return fetch(request)
 						.then((response) => {
 							if (response && response.status === 200) {
-								cache.put(request, response.clone());
+								void cache.put(request, response.clone());
 							}
 							return response;
 						})
@@ -265,7 +305,7 @@ self.addEventListener('fetch', (event) => {
 						fetch(request)
 							.then((response) => {
 								if (response && response.status === 200) {
-									cache.put(request, response.clone());
+									void cache.put(request, response.clone());
 								}
 							})
 							.catch(() => {
@@ -278,12 +318,19 @@ self.addEventListener('fetch', (event) => {
 					return fetch(request)
 						.then((response) => {
 							if (response && response.status === 200) {
-								cache.put(request, response.clone());
+								void cache.put(request, response.clone());
 							}
 							return response;
 						})
-						.catch(() => {
-							return caches.match(request);
+						.catch(async () => {
+							const fallback = await caches.match(request);
+							return (
+								fallback ||
+								new Response('Offline - Asset unavailable', {
+									status: 503,
+									statusText: 'Service Unavailable',
+								})
+							);
 						});
 				});
 			})
@@ -298,9 +345,7 @@ self.addEventListener('fetch', (event) => {
 				// Cache successful responses for non-static resources
 				if (response && response.status === 200) {
 					const responseClone = response.clone();
-					caches.open(CACHE_NAME).then((cache) => {
-						cache.put(request, responseClone);
-					});
+					void caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
 				}
 				return response;
 			})
@@ -320,13 +365,13 @@ self.addEventListener('fetch', (event) => {
 });
 
 // Background Sync for offline mutations
-self.addEventListener('sync', (event) => {
+self.addEventListener('sync', (event: SwSyncEvent) => {
 	if (event.tag === 'sync-games') {
 		event.waitUntil(syncOfflineQueue());
 	}
 });
 
-async function syncOfflineQueue() {
+async function syncOfflineQueue(): Promise<void> {
 	try {
 		const cache = await caches.open(OFFLINE_QUEUE_NAME);
 		const requests = await cache.keys();
@@ -334,13 +379,14 @@ async function syncOfflineQueue() {
 		for (const request of requests) {
 			const data = await cache.match(request);
 			if (data) {
-				const body = await data.json();
+				const rawBody: unknown = await data.json();
+				if (!isQueuedSyncBody(rawBody)) continue;
 
 				try {
-					const response = await fetch(body.url, {
-						method: body.method,
-						headers: body.headers,
-						body: body.method !== 'GET' ? JSON.stringify(body.body) : undefined,
+					const response = await fetch(rawBody.url, {
+						method: rawBody.method,
+						headers: rawBody.headers,
+						body: rawBody.method !== 'GET' ? JSON.stringify(rawBody.body) : undefined,
 					});
 
 					if (response.ok) {
@@ -351,7 +397,7 @@ async function syncOfflineQueue() {
 				}
 			}
 		}
-	} catch (e) {
+	} catch (e: unknown) {
 		console.error('Background sync failed:', e);
 	}
 }

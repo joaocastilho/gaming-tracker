@@ -3,18 +3,22 @@ import path from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import solid from '@solidjs/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
-import { minifySync } from 'rolldown/experimental';
+import { minifySync, transformSync } from 'rolldown/experimental';
 import { defineConfig, type Plugin } from 'vite';
 import { devApiPlugin } from './scripts/devApiPlugin.js';
 
-// Emit src/service-worker.source.js as minified /service-worker.js in the client build.
+// Emit src/service-worker.source.ts as minified classic /service-worker.js in the client build.
 function emitServiceWorker(): Plugin {
 	return {
 		name: 'emit-service-worker',
 		generateBundle() {
 			if (this.environment?.name && this.environment.name !== 'client') return;
-			const source = fs.readFileSync(path.resolve('src/service-worker.source.js'), 'utf-8');
-			const minified = minifySync('service-worker.js', source).code;
+			const source = fs.readFileSync(path.resolve('src/service-worker.source.ts'), 'utf-8');
+			const transformed = transformSync('service-worker.source.ts', source).code.replace(
+				/^export\s*\{\s*\};?\s*$/gm,
+				''
+			);
+			const minified = minifySync('service-worker.js', transformed).code;
 			this.emitFile({ type: 'asset', fileName: 'service-worker.js', source: minified });
 		},
 	};
