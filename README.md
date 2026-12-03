@@ -11,9 +11,9 @@ A personal project for tracking my own video game collection. Includes tier list
 
 <a href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fgaming-tracker.pages.dev">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-light.svg" />
-    <img alt="Google PageSpeed Insights scores (Mobile and Desktop)" src="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg?v=2" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-light.svg?v=2" />
+    <img alt="Google PageSpeed Insights scores (Mobile and Desktop)" src="https://raw.githubusercontent.com/joaocastilho/gaming-tracker/badges/pagespeed-dark.svg?v=2" />
   </picture>
 </a>
 
@@ -94,17 +94,6 @@ The worker source is `src/service-worker.source.js`; the build minifies it to `/
 | Other same-origin GETs  | Network-first + cache fallback     | Keeps non-versioned responses usable offline                                                                                 |
 
 Updates apply on the next natural page load — no forced reloads mid-session. In dev the worker is never registered, and any stale dev registration is removed automatically.
-
-### ⚡ Performance Optimizations
-
-- **Zero Layout Shift (CLS):** Use of `contain: layout` and strict height reservations.
-- **Virtualized Gallery:** Windowed rendering keeps scrolling smooth with 1000+ games.
-- **Single-Pass Filtering:** Search and all active filters evaluate in one array pass against a precomputed search key, and the sorted master list is cached per tab/sort configuration.
-- **Deduped Preloads:** Detail-cover preloads fire at most once per image, on card hover/focus and modal navigation.
-- **Lazy Loading:** Modals, charts, filters, and secondary UI components are dynamically imported with `lazy()`; text measurement (`@chenglou/pretext`) is deferred to idle time.
-- **Font Self-hosting:** Self-hosted Inter font with `preload` to eliminate render-blocking external requests.
-- **Deferred Data:** Cold visits fetch `games.json` directly (keeping Dexie off the critical path); repeat visits hydrate from IndexedDB and refresh in the background.
-- **Chunk Splitting:** Rolldown `codeSplitting` groups keep Solid, charts, Dexie, text measurement, icons, and editor validation in dedicated chunks.
 
 ## 🛠️ Tech Stack
 
