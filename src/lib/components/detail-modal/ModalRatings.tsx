@@ -37,7 +37,7 @@ export default function ModalRatings(props: ModalRatingsProps): JSX.Element {
 			<Switch fallback={<span class={['status-badge planned-badge', { compact }]}>PLANNED</span>}>
 				<Match when={props.game.status === 'Completed'}>
 					<span class={['status-badge score-badge', { compact, 'is-empty': props.game.score === null }]}>
-						<Award size={compact ? 18 : 26} aria-hidden="true" />
+						<Award size={compact ? 18 : 22} aria-hidden="true" />
 						<span class="score-num">{props.game.score ?? '-'}</span>
 						<Show when={props.game.score !== null}>
 							<span class="score-max">/20</span>
@@ -66,15 +66,12 @@ export default function ModalRatings(props: ModalRatingsProps): JSX.Element {
 	}
 
 	return (
-		<div class="ratings-wrapper mt-6 md:mt-0 md:flex md:flex-1 md:flex-col">
-			<div class="landscape-hidden-title mb-4 flex items-center gap-3 md:mt-auto md:mb-4">
-				<h3
-					class="text-base font-bold tracking-[0.2em] uppercase md:text-lg"
-					style={{ color: 'var(--color-text-tertiary)' }}
-				>
+		<div class="ratings-wrapper mt-4 md:mt-0 md:flex md:flex-1 md:flex-col">
+			<div class="landscape-hidden-title mb-3 flex items-center gap-3 md:mt-auto md:mb-3">
+				<h3 class="text-sm font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
 					Ratings
 				</h3>
-				<div class="h-[1px] flex-1 opacity-50" style={{ 'background-color': 'var(--color-border)' }} />
+				<div class="h-[1px] flex-1" style={{ 'background-color': 'var(--color-border-subtle)' }} />
 			</div>
 
 			<div class="ratings-row">
@@ -91,7 +88,7 @@ export default function ModalRatings(props: ModalRatingsProps): JSX.Element {
 							>
 								<dt class="rating-label">{rating().label}</dt>
 								<dd class="rating-value">
-									<Dynamic component={rating().icon} size={20} class="rating-icon" aria-hidden="true" />
+									<Dynamic component={rating().icon} size={18} class="rating-icon" aria-hidden="true" />
 									<span class="rating-number" aria-hidden="true">
 										{rating().value ?? '-'}
 									</span>

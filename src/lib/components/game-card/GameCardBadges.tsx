@@ -64,7 +64,6 @@ export default function GameCardBadges(props: GameCardBadgesProps): JSX.Element 
 				</button>
 			</div>
 			<div class="year-right">
-				<span class="game-year">{props.game.year}</span>
 				<Show when={props.game.coOp === 'Yes'}>
 					<button
 						type="button"
@@ -75,9 +74,10 @@ export default function GameCardBadges(props: GameCardBadgesProps): JSX.Element 
 						title="Co-op Available"
 						disabled={windowSize.isMobile}
 					>
-						<Users size={16} class="text-blue-500" />
+						<Users size={14} />
 					</button>
 				</Show>
+				<span class="game-year">{props.game.year}</span>
 			</div>
 		</div>
 	);

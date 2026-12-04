@@ -3,11 +3,11 @@
 	top: 0;
 	left: 0;
 	right: 0;
-	z-index: 40;
+	z-index: 50;
 	background-color: var(--color-background);
+	border-bottom: 1px solid var(--color-border);
 	padding: 6px 16px 6px;
 	padding-top: calc(6px + env(safe-area-inset-top, 0px));
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 .mobile-search-bar-container {
@@ -21,11 +21,14 @@
 	display: flex;
 	align-items: center;
 	width: 100%;
-	border-radius: 12px;
-	padding: 12px 16px;
+	border-radius: 10px;
+	height: 40px;
+	padding: 0 12px;
 	background: var(--color-surface);
 	border: 1px solid var(--color-border);
-	transition: all var(--transition-fast);
+	transition:
+		border-color var(--transition-fast),
+		box-shadow var(--transition-fast);
 	gap: 8px;
 }
 
@@ -35,7 +38,9 @@
 }
 
 .mobile-search-icon {
-	font-size: 1.1rem;
+	display: inline-flex;
+	align-items: center;
+	color: var(--color-text-tertiary);
 	flex-shrink: 0;
 }
 
@@ -46,12 +51,12 @@
 	outline: none;
 	color: var(--color-text-primary);
 	font-size: 1rem;
-	line-height: 1.5;
+	line-height: 1.4;
 	min-width: 0;
 }
 
 .mobile-search-input::placeholder {
-	color: var(--color-text-muted);
+	color: var(--color-text-tertiary);
 }
 
 .mobile-clear-button {
@@ -65,47 +70,26 @@
 	color: var(--color-text-secondary);
 	cursor: pointer;
 	border-radius: 6px;
-	transition: all var(--transition-fast);
+	transition:
+		background-color var(--transition-fast),
+		color var(--transition-fast);
 	flex-shrink: 0;
-	font-size: 0.9rem;
-}
-
-.mobile-clear-button:hover {
-	background: rgba(99, 102, 241, 0.04);
-	color: var(--color-text-primary);
-}
-
-.light .mobile-clear-button:hover {
-	background: var(--color-hover);
 }
 
 .mobile-close-button {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 6px 12px;
+	padding: 5px 10px;
 	border: none;
-	background: rgba(99, 102, 241, 0.06);
-	color: var(--color-accent);
+	background: var(--color-active);
+	color: var(--color-accent-text);
 	cursor: pointer;
 	border-radius: 6px;
 	transition:
-		background-color 0.2s ease,
-		color 0.2s ease;
+		background-color var(--transition-fast),
+		color var(--transition-fast);
 	flex-shrink: 0;
-	font-size: 0.85rem;
-	font-weight: 500;
-}
-
-.light .mobile-close-button {
-	background: rgba(59, 130, 246, 0.08);
-	color: var(--color-accent);
-}
-
-.mobile-close-button:hover {
-	background-color: rgba(99, 102, 241, 0.1);
-}
-
-.light .mobile-close-button:hover {
-	background-color: rgba(59, 130, 246, 0.12);
+	font-size: var(--text-sm);
+	font-weight: 600;
 }

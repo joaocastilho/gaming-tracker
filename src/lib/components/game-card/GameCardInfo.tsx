@@ -23,11 +23,11 @@ export default function GameCardInfo(props: GameCardInfoProps): JSX.Element {
 		<>
 			<div class="time-date-row">
 				<div class="time-item" title={props.game.status === 'Completed' ? 'Hours Played' : 'Time to Beat'}>
-					<Timer />
+					<Timer size={13} />
 					<span>{formatSmartTime(props.game.playtime)}</span>
 				</div>
 				<div class="date-item" title={props.game.status === 'Completed' ? 'Completed On' : 'Expected Completion'}>
-					<CalendarDays />
+					<CalendarDays size={13} />
 					<span class="desktop-text">
 						{props.game.status === 'Completed' && props.game.finishedDate
 							? formatShortDate(props.game.finishedDate)
@@ -45,25 +45,28 @@ export default function GameCardInfo(props: GameCardInfoProps): JSX.Element {
 				<div class="ratings-compact">
 					<div
 						class={['rating-item', { placeholder: !hasPresentation() }]}
+						data-tone="presentation"
 						title={hasPresentation() ? `Presentation: ${props.game.ratingPresentation}/10` : 'Presentation'}
 					>
-						<Presentation size={32} class={hasPresentation() ? 'text-rose-500' : 'text-muted'} />
+						<Presentation size={14} class="rating-mini-icon" />
 						<span class="rating-value">{hasPresentation() ? props.game.ratingPresentation : '-'}</span>
 					</div>
 
 					<div
 						class={['rating-item', { placeholder: !hasStory() }]}
+						data-tone="story"
 						title={hasStory() ? `Story: ${props.game.ratingStory}/10` : 'Story'}
 					>
-						<NotebookPen size={32} class={hasStory() ? 'text-sky-500' : 'text-muted'} />
+						<NotebookPen size={14} class="rating-mini-icon" />
 						<span class="rating-value">{hasStory() ? props.game.ratingStory : '-'}</span>
 					</div>
 
 					<div
 						class={['rating-item', { placeholder: !hasGameplay() }]}
+						data-tone="gameplay"
 						title={hasGameplay() ? `Gameplay: ${props.game.ratingGameplay}/10` : 'Gameplay'}
 					>
-						<Gamepad2 size={32} class={hasGameplay() ? 'text-emerald-500' : 'text-muted'} />
+						<Gamepad2 size={14} class="rating-mini-icon" />
 						<span class="rating-value">{hasGameplay() ? props.game.ratingGameplay : '-'}</span>
 					</div>
 				</div>
@@ -77,7 +80,7 @@ export default function GameCardInfo(props: GameCardInfoProps): JSX.Element {
 				>
 					<Match when={props.game.status === 'Completed' && props.game.score !== null}>
 						<div class="status-indicator score-badge">
-							<Award />
+							<Award size={14} />
 							<div class="score-text-wrapper">
 								<span class="desktop-text">
 									<span class="score-value">{props.game.score}</span>

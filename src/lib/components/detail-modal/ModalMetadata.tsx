@@ -13,62 +13,59 @@ export interface ModalMetadataProps {
 export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 	return (
 		<>
-			<div class="metadata-badge-row mb-6 flex items-center justify-start md:mb-4">
-				<div class="flex flex-wrap gap-2">
+			<div class="metadata-badge-row mb-5 flex items-center justify-center md:mb-5 md:justify-start">
+				<div class="flex flex-wrap items-center gap-2">
 					<span
 						class={[
-							'badge rounded-md px-3 py-1.5 text-sm font-medium md:text-sm',
+							'badge rounded-md border px-2.5 py-1 text-xs font-medium md:text-sm',
 							getPlatformClasses(props.game.platform),
 						]}
 					>
 						{props.game.platform}
 					</span>
 					<span
-						class={['badge rounded-md px-3 py-1.5 text-sm font-medium md:text-sm', getGenreClasses(props.game.genre)]}
+						class={[
+							'badge rounded-md border px-2.5 py-1 text-xs font-medium md:text-sm',
+							getGenreClasses(props.game.genre),
+						]}
 					>
 						{props.game.genre}
 					</span>
 					<Show when={props.game.coOp === 'Yes'}>
-						<div
-							class="flex items-center justify-center rounded-md bg-blue-500/10 px-2 text-blue-500 dark:text-blue-400"
+						<span
+							class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium md:text-sm"
+							style={{
+								'background-color': 'var(--color-surface-elevated)',
+								'border-color': 'var(--color-border)',
+								color: 'var(--color-text-secondary)',
+							}}
 							title="Co-op Available"
 						>
-							<Users size={18} />
-						</div>
+							<Users size={14} />
+							<span>Co-op</span>
+						</span>
 					</Show>
 				</div>
 			</div>
 
-			<div class="metadata-grid mb-4 grid grid-cols-2 gap-4 md:mb-6 md:gap-4">
+			<div
+				class="metadata-grid mb-5 grid grid-cols-3 gap-3 border-y py-3.5 md:mb-6 md:gap-5"
+				style={{ 'border-color': 'var(--color-border)' }}
+			>
 				<div class="metadata-item">
-					<div
-						class="metadata-label mb-1.5 text-base font-bold tracking-wider uppercase opacity-70"
-						style={{ color: 'var(--color-text-tertiary)' }}
-					>
-						Finished Date
+					<div class="metadata-label mb-1 text-xs font-medium" style={{ color: 'var(--color-text-tertiary)' }}>
+						Finished date
 					</div>
 					<div
-						class="metadata-value flex items-center gap-2 text-base font-semibold md:text-lg"
-						style={{ color: 'var(--color-text-primary)' }}
+						class="metadata-value flex items-center gap-1.5 text-sm font-semibold md:text-base"
+						style={{
+							color: 'var(--color-text-primary)',
+							'font-family': 'var(--font-display)',
+							'font-variant-numeric': 'tabular-nums',
+						}}
 					>
-						<Flag size={16} class="landscape-icon hidden" />
-						{props.game.finishedDate ? formatDate(props.game.finishedDate) : '-'}
-					</div>
-				</div>
-
-				<div class="metadata-item flex flex-col items-end">
-					<div
-						class="metadata-label mb-1.5 text-base font-bold tracking-wider uppercase opacity-70"
-						style={{ color: 'var(--color-text-tertiary)' }}
-					>
-						Year
-					</div>
-					<div
-						class="metadata-value flex items-center gap-2 text-base font-semibold md:text-lg"
-						style={{ color: 'var(--color-text-primary)' }}
-					>
-						<Calendar size={16} class="landscape-icon hidden" />
-						{props.game.year}
+						<Flag size={15} class="landscape-icon hidden" />
+						{props.game.finishedDate ? formatDate(props.game.finishedDate) : '—'}
 					</div>
 				</div>
 
@@ -76,38 +73,57 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 					when={props.game.status === 'Completed'}
 					fallback={
 						<div class="metadata-item">
-							<div
-								class="metadata-label mb-1.5 text-base font-bold tracking-wider uppercase opacity-70"
-								style={{ color: 'var(--color-text-tertiary)' }}
-							>
-								Time to Beat
+							<div class="metadata-label mb-1 text-xs font-medium" style={{ color: 'var(--color-text-tertiary)' }}>
+								Time to beat
 							</div>
 							<div
-								class="metadata-value flex items-center gap-2 text-base font-semibold md:text-lg"
-								style={{ color: 'var(--color-text-primary)' }}
+								class="metadata-value flex items-center gap-1.5 text-sm font-semibold md:text-base"
+								style={{
+									color: 'var(--color-text-primary)',
+									'font-family': 'var(--font-display)',
+									'font-variant-numeric': 'tabular-nums',
+								}}
 							>
-								<Clock size={16} class="landscape-icon hidden" />
-								{props.game.playtime || '-'}
+								<Clock size={15} class="landscape-icon hidden" />
+								{props.game.playtime || '—'}
 							</div>
 						</div>
 					}
 				>
 					<div class="metadata-item">
-						<div
-							class="metadata-label mb-1.5 text-base font-bold tracking-wider uppercase opacity-70"
-							style={{ color: 'var(--color-text-tertiary)' }}
-						>
-							Hours Played
+						<div class="metadata-label mb-1 text-xs font-medium" style={{ color: 'var(--color-text-tertiary)' }}>
+							Hours played
 						</div>
 						<div
-							class="metadata-value flex items-center gap-2 text-base font-semibold md:text-lg"
-							style={{ color: 'var(--color-text-primary)' }}
+							class="metadata-value flex items-center gap-1.5 text-sm font-semibold md:text-base"
+							style={{
+								color: 'var(--color-text-primary)',
+								'font-family': 'var(--font-display)',
+								'font-variant-numeric': 'tabular-nums',
+							}}
 						>
-							<Clock size={16} class="landscape-icon hidden" />
+							<Clock size={15} class="landscape-icon hidden" />
 							{props.game.playtime}
 						</div>
 					</div>
 				</Show>
+
+				<div class="metadata-item flex flex-col items-end">
+					<div class="metadata-label mb-1 text-xs font-medium" style={{ color: 'var(--color-text-tertiary)' }}>
+						Release year
+					</div>
+					<div
+						class="metadata-value flex items-center gap-1.5 text-sm font-semibold md:text-base"
+						style={{
+							color: 'var(--color-text-primary)',
+							'font-family': 'var(--font-display)',
+							'font-variant-numeric': 'tabular-nums',
+						}}
+					>
+						<Calendar size={15} class="landscape-icon hidden" />
+						{props.game.year}
+					</div>
+				</div>
 			</div>
 		</>
 	);

@@ -44,7 +44,7 @@ describe('Now Playing poster cards', () => {
 		expect(shade).toContain('var(--color-surface-solid)');
 	});
 
-	it('carries the playing status tokens on the live badge and card edge', () => {
+	it('carries the playing status tokens on the status label and card edge', () => {
 		const source = readHomeSource();
 		const live = cssRule(source, '.np-live');
 		const card = cssRule(source, '.np-card');
@@ -53,12 +53,12 @@ describe('Now Playing poster cards', () => {
 		expect(card).toContain('var(--color-status-playing-border)');
 	});
 
-	it('respects reduced motion for the looping animations', () => {
+	it('respects reduced motion for card transitions', () => {
 		const source = readHomeSource();
 		const reduced = source.match(/@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
 
-		expect(reduced).toContain('.np-badge');
-		expect(reduced).toContain('.np-live-dot');
+		expect(reduced).toContain('.np-card');
+		expect(reduced).toContain('.np-cover');
 	});
 
 	it('uses a 2-column grid on mobile to match recent-completion card widths', () => {

@@ -35,7 +35,7 @@ export default function RatingsSort(): JSX.Element {
 	}
 
 	return (
-		<div class="ratings-sort">
+		<fieldset class="ratings-sort" aria-label="Sort games">
 			<button
 				type="button"
 				class={['sort-button', { active: activeKey() === 'alphabetical' }]}
@@ -43,11 +43,11 @@ export default function RatingsSort(): JSX.Element {
 				aria-pressed={activeKey() === 'alphabetical' ? 'true' : 'false'}
 				aria-label="Sort Alphabetically"
 			>
-				<AArrowDown class="sort-icon text-gray-500" aria-hidden="true" />
+				<AArrowDown size={14} class="sort-icon" aria-hidden="true" />
 				<span class="sort-field-label">Alphabetical</span>
 				<Show when={activeKey() === 'alphabetical'}>
-					<Show when={activeDirection() === 'asc'} fallback={<ArrowUp size={14} class="sort-direction-icon" />}>
-						<ArrowDown size={14} class="sort-direction-icon" />
+					<Show when={activeDirection() === 'asc'} fallback={<ArrowUp size={13} class="sort-direction-icon" />}>
+						<ArrowDown size={13} class="sort-direction-icon" />
 					</Show>
 				</Show>
 			</button>
@@ -60,11 +60,11 @@ export default function RatingsSort(): JSX.Element {
 					aria-pressed={activeKey() === 'presentation' ? 'true' : 'false'}
 					aria-label="Sort by Presentation"
 				>
-					<Presentation class="sort-icon text-rose-500" aria-hidden="true" />
+					<Presentation size={14} class="sort-icon" aria-hidden="true" />
 					<span class="sort-field-label">Presentation</span>
 					<Show when={activeKey() === 'presentation'}>
-						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={14} class="sort-direction-icon" />}>
-							<ArrowUp size={14} class="sort-direction-icon" />
+						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={13} class="sort-direction-icon" />}>
+							<ArrowUp size={13} class="sort-direction-icon" />
 						</Show>
 					</Show>
 				</button>
@@ -76,11 +76,11 @@ export default function RatingsSort(): JSX.Element {
 					aria-pressed={activeKey() === 'story' ? 'true' : 'false'}
 					aria-label="Sort by Story"
 				>
-					<NotebookPen class="sort-icon text-sky-500" aria-hidden="true" />
+					<NotebookPen size={14} class="sort-icon" aria-hidden="true" />
 					<span class="sort-field-label">Story</span>
 					<Show when={activeKey() === 'story'}>
-						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={14} class="sort-direction-icon" />}>
-							<ArrowUp size={14} class="sort-direction-icon" />
+						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={13} class="sort-direction-icon" />}>
+							<ArrowUp size={13} class="sort-direction-icon" />
 						</Show>
 					</Show>
 				</button>
@@ -92,11 +92,11 @@ export default function RatingsSort(): JSX.Element {
 					aria-pressed={activeKey() === 'gameplay' ? 'true' : 'false'}
 					aria-label="Sort by Gameplay"
 				>
-					<Gamepad2 class="sort-icon text-emerald-500" aria-hidden="true" />
+					<Gamepad2 size={14} class="sort-icon" aria-hidden="true" />
 					<span class="sort-field-label">Gameplay</span>
 					<Show when={activeKey() === 'gameplay'}>
-						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={14} class="sort-direction-icon" />}>
-							<ArrowUp size={14} class="sort-direction-icon" />
+						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={13} class="sort-direction-icon" />}>
+							<ArrowUp size={13} class="sort-direction-icon" />
 						</Show>
 					</Show>
 				</button>
@@ -108,11 +108,11 @@ export default function RatingsSort(): JSX.Element {
 					aria-pressed={activeKey() === 'score' ? 'true' : 'false'}
 					aria-label="Sort by Score"
 				>
-					<Award class="sort-icon text-yellow-400" aria-hidden="true" />
+					<Award size={14} class="sort-icon" aria-hidden="true" />
 					<span class="sort-field-label">Score</span>
 					<Show when={activeKey() === 'score'}>
-						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={14} class="sort-direction-icon" />}>
-							<ArrowUp size={14} class="sort-direction-icon" />
+						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={13} class="sort-direction-icon" />}>
+							<ArrowUp size={13} class="sort-direction-icon" />
 						</Show>
 					</Show>
 				</button>
@@ -124,11 +124,11 @@ export default function RatingsSort(): JSX.Element {
 					aria-pressed={activeKey() === 'finishedDate' ? 'true' : 'false'}
 					aria-label="Sort by Finishing Date"
 				>
-					<Calendar class="sort-icon text-green-500" aria-hidden="true" />
-					<span class="sort-field-label">Finished Date</span>
+					<Calendar size={14} class="sort-icon" aria-hidden="true" />
+					<span class="sort-field-label">Finished date</span>
 					<Show when={activeKey() === 'finishedDate'}>
-						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={14} class="sort-direction-icon" />}>
-							<ArrowUp size={14} class="sort-direction-icon" />
+						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={13} class="sort-direction-icon" />}>
+							<ArrowUp size={13} class="sort-direction-icon" />
 						</Show>
 					</Show>
 				</button>
@@ -146,21 +146,21 @@ export default function RatingsSort(): JSX.Element {
 						when={currentTab() === 'completed'}
 						fallback={
 							<>
-								<Timer class="sort-icon text-orange-500" aria-hidden="true" />
-								<span class="sort-field-label">Time to Beat</span>
+								<Timer size={14} class="sort-icon" aria-hidden="true" />
+								<span class="sort-field-label">Time to beat</span>
 							</>
 						}
 					>
-						<Clock class="sort-icon text-purple-500" aria-hidden="true" />
-						<span class="sort-field-label">Hours Played</span>
+						<Clock size={14} class="sort-icon" aria-hidden="true" />
+						<span class="sort-field-label">Hours played</span>
 					</Show>
 					<Show when={activeKey() === 'playtime'}>
-						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={14} class="sort-direction-icon" />}>
-							<ArrowUp size={14} class="sort-direction-icon" />
+						<Show when={activeDirection() === 'asc'} fallback={<ArrowDown size={13} class="sort-direction-icon" />}>
+							<ArrowUp size={13} class="sort-direction-icon" />
 						</Show>
 					</Show>
 				</button>
 			</Show>
-		</div>
+		</fieldset>
 	);
 }

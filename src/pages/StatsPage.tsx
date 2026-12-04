@@ -1,19 +1,4 @@
-import {
-	BarChart3,
-	Calendar,
-	Clock,
-	Disc3,
-	Gamepad2,
-	Hourglass,
-	Library,
-	NotebookPen,
-	Play,
-	Presentation,
-	Star,
-	Timer,
-	TrendingUp,
-	Trophy,
-} from '@lucide/solid';
+import { Gamepad2, Hourglass, NotebookPen, Presentation, Star, TrendingUp } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
 import Chart from '#lib/components/Chart.js';
@@ -93,7 +78,7 @@ export default function StatsPage(): JSX.Element {
 	const playtimeThisYear = createMemo(() => formatMinutes(minutesInYear(yearAggregates(), currentYear())));
 
 	const genreStats = createMemo(() => computeGenreStats(completedGames()));
-	const scoreChart = createMemo(() => buildScoreChart(completedGames()));
+	const scoreChart = createMemo(() => buildScoreChart(completedGames(), appStore.theme));
 	const ratedCount = createMemo(
 		() => completedGames().filter((game) => game.score != null && game.score >= 0 && game.score <= 20).length
 	);
@@ -126,9 +111,9 @@ export default function StatsPage(): JSX.Element {
 		};
 	});
 
-	const tierChart = createMemo(() => buildTierChart(completedGames()));
+	const tierChart = createMemo(() => buildTierChart(completedGames(), appStore.theme));
 	const genreChart = createMemo(() => buildGenreChart(completedGames(), appStore.theme));
-	const playtimeChart = createMemo(() => buildPlaytimeChart(completedGames()));
+	const playtimeChart = createMemo(() => buildPlaytimeChart(completedGames(), appStore.theme));
 	const yearChart = createMemo(() => buildYearChart(completedGames(), appStore.theme));
 	const yearCount = createMemo(() => yearChart().data.labels?.length ?? 0);
 
@@ -162,14 +147,10 @@ export default function StatsPage(): JSX.Element {
 			<div class="stats-content">
 				<header class="stats-intro">
 					<div class="stats-intro-copy">
-						<div class="stats-eyebrow">
-							<Disc3 size={14} /> Collection insights
-						</div>
-						<h1>Your gaming, in numbers.</h1>
-						<p>A clear look at what you play, how much you play, and how your library is changing.</p>
+						<h1>Collection statistics</h1>
+						<p>Playtime, completion pace, genre balance, and personal ratings across your archive.</p>
 					</div>
 					<div class="library-total" role="status" aria-label={`${backlogStats().total.count} games in your library`}>
-						<span class="library-total-label">Library</span>
 						<strong>{backlogStats().total.count}</strong>
 						<span class="library-total-caption">tracked games</span>
 					</div>
@@ -177,109 +158,61 @@ export default function StatsPage(): JSX.Element {
 
 				<section class="stats-grid" aria-label="Library summary">
 					<article class="stat-card stat-card--playtime">
-						<div class="stat-card-head">
-							<div class="stat-icon" aria-hidden="true">
-								<Clock size={17} />
-							</div>
-							<div>
-								<p class="stat-label">Total played</p>
-								<p class="stat-context">Across {completedCount()} completed games</p>
-							</div>
-						</div>
+						<p class="stat-label">Total played</p>
 						<div class="stat-value">{totalPlaytimeFormatted()}</div>
-						<div class="stat-pills">
-							<span class="stat-pill">
-								<Timer size={12} /> {formatMinutes(avgPlaytimeMinutes())} avg
-							</span>
-							<span class="stat-pill">{formatMinutes(medianPlaytimeMinutes())} median</span>
-						</div>
+						<p class="stat-meta">
+							{formatMinutes(avgPlaytimeMinutes())} average · {formatMinutes(medianPlaytimeMinutes())} median across{' '}
+							{completedCount()} games
+						</p>
 					</article>
 
 					<article class="stat-card stat-card--progress">
-						<div class="stat-card-head">
-							<div class="stat-icon" aria-hidden="true">
-								<Trophy size={17} />
-							</div>
-							<div>
-								<p class="stat-label">Completed</p>
-								<p class="stat-context">{backlogStats().completed.pctCount.toFixed(1)}% of your library</p>
-							</div>
-						</div>
+						<p class="stat-label">Completed</p>
 						<div class="stat-value">
 							{completedCount()}
 							<span class="stat-value-suffix">/{backlogStats().total.count}</span>
 						</div>
-						<div class="stat-pills">
-							<span class="stat-pill">{playingCount()} playing</span>
-							<span class="stat-pill">{plannedCount()} planned</span>
-						</div>
+						<p class="stat-meta">
+							{backlogStats().completed.pctCount.toFixed(1)}% cleared · {playingCount()} playing · {plannedCount()}{' '}
+							planned
+						</p>
 					</article>
 
 					<article class="stat-card stat-card--score">
-						<div class="stat-card-head">
-							<div class="stat-icon" aria-hidden="true">
-								<Star size={17} />
-							</div>
-							<div>
-								<p class="stat-label">Average score</p>
-								<p class="stat-context">Your personal ratings</p>
-							</div>
-						</div>
+						<p class="stat-label">Average score</p>
 						<div class="stat-value">
 							{avgScore()}
 							<span class="stat-value-suffix">/20</span>
 						</div>
-						<div class="stat-pills">
-							<Show when={topGenreByAvg()} fallback={<span class="stat-pill">{ratedCount()} rated</span>}>
-								{(top) => (
-									<span class="stat-pill">
-										Top: {top().name} · {top().averageScore}
-									</span>
-								)}
+						<p class="stat-meta">
+							<Show when={topGenreByAvg()} fallback={`${ratedCount()} rated games`}>
+								{(top) => `Top genre: ${top().name} (${top().averageScore}/20)`}
 							</Show>
-						</div>
+						</p>
 					</article>
 
 					<article class="stat-card stat-card--year">
-						<div class="stat-card-head">
-							<div class="stat-icon" aria-hidden="true">
-								<Calendar size={17} />
-							</div>
-							<div>
-								<p class="stat-label">{currentYear()} playtime</p>
-								<p class="stat-context">{gamesThisYearCount()} games finished</p>
-							</div>
-						</div>
+						<p class="stat-label">{currentYear()} playtime</p>
 						<div class="stat-value">{playtimeThisYear()}</div>
-						<div class="stat-pills">
+						<p class="stat-meta">
+							{gamesThisYearCount()} finished this year
 							<Show when={yearAggregates().totalYears > 0}>
-								<span class="stat-pill">
-									{yearAggregates().firstYear}–{yearAggregates().lastYear}
-								</span>
-								<span class="stat-pill">Peak: {yearAggregates().bestYear}</span>
+								{` · Peak ${yearAggregates().bestYear} (${yearAggregates().firstYear}-${yearAggregates().lastYear})`}
 							</Show>
-						</div>
+						</p>
 					</article>
 				</section>
 
 				<section class="backlog-card" aria-labelledby="backlog-title">
 					<div class="backlog-header">
-						<div class="backlog-title-wrap">
-							<div class="backlog-icon" aria-hidden="true">
-								<Hourglass size={16} />
-							</div>
-							<div class="backlog-heading">
-								<h3 id="backlog-title" class="backlog-title">
-									Backlog Journey
-								</h3>
-								<p class="backlog-sub">
-									Hours converting from planned to played —{' '}
-									<span class="backlog-highlight-playing">
-										<Play size={10} /> playing
-									</span>{' '}
-									is backlog in progress
-								</p>
-							</div>
+						<div class="backlog-heading">
+							<h2 id="backlog-title" class="backlog-title">
+								Backlog journey
+							</h2>
+							<p class="backlog-sub">
+								Hours moving from planned to completed, with{' '}
+								<span class="backlog-highlight-playing">active sessions</span> tracked in progress.
+							</p>
 						</div>
 						<div class="journey-progress-summary">
 							<div
@@ -320,9 +253,7 @@ export default function StatsPage(): JSX.Element {
 
 					<div class="backlog-unified">
 						<div class="backlog-metric-head">
-							<span class="backlog-metric-label">
-								<Library size={11} /> Library progress
-							</span>
+							<span class="backlog-metric-label">Library hours</span>
 							<span class="backlog-metric-total">
 								{formatMinutes(backlogStats().total.minutes)} total · {backlogStats().total.count} games
 								<Show when={playingCount() > 0}>
@@ -345,7 +276,7 @@ export default function StatsPage(): JSX.Element {
 								<div
 									class="backlog-seg seg-completed"
 									style={{ width: `${backlogHoursPctCompleted()}%` }}
-									title={`Completed — ${formatMinutes(backlogStats().completed.minutes)} · ${backlogStats().completed.count} games (${backlogStats().completed.pctHours.toFixed(1)}% of hours)`}
+									title={`Completed: ${formatMinutes(backlogStats().completed.minutes)} · ${backlogStats().completed.count} games (${backlogStats().completed.pctHours.toFixed(1)}% of hours)`}
 								>
 									<Show
 										when={backlogHoursPctCompleted() >= 10}
@@ -366,7 +297,7 @@ export default function StatsPage(): JSX.Element {
 								<div
 									class="backlog-seg seg-playing"
 									style={{ width: `${displayHoursPctPlaying()}%` }}
-									title={`Playing — ${formatMinutes(backlogStats().playing.minutes)} · ${backlogStats().playing.count} games (${backlogStats().playing.pctHours.toFixed(1)}% of hours)`}
+									title={`Playing: ${formatMinutes(backlogStats().playing.minutes)} · ${backlogStats().playing.count} games (${backlogStats().playing.pctHours.toFixed(1)}% of hours)`}
 								>
 									<Show
 										when={displayHoursPctPlaying() >= 10}
@@ -387,7 +318,7 @@ export default function StatsPage(): JSX.Element {
 								<div
 									class="backlog-seg seg-planned"
 									style={{ width: `${displayHoursPctPlanned()}%` }}
-									title={`Planned — ${formatMinutes(backlogStats().planned.minutes)} · ${backlogStats().planned.count} games (${backlogStats().planned.pctHours.toFixed(1)}% of hours)`}
+									title={`Planned: ${formatMinutes(backlogStats().planned.minutes)} · ${backlogStats().planned.count} games (${backlogStats().planned.pctHours.toFixed(1)}% of hours)`}
 								>
 									<Show
 										when={backlogHoursPctPlanned() >= 10}
@@ -442,15 +373,15 @@ export default function StatsPage(): JSX.Element {
 
 					<div class="backlog-footer">
 						<span class="backlog-footer-main">
-							<Hourglass size={12} />
+							<Hourglass size={14} />
 							{backlogRemainingLabel()} · {backlogStats().backlog.count} games remaining
 						</span>
 						<span class="backlog-footer-sep" aria-hidden="true">
 							·
 						</span>
 						<span class="backlog-footer-secondary">
-							{backlogStats().completed.count} of {backlogStats().total.count} games cleared ·{' '}
-							{backlogStats().completed.pctCount.toFixed(1)}% of games
+							{backlogStats().completed.count} of {backlogStats().total.count} games cleared (
+							{backlogStats().completed.pctCount.toFixed(1)}%)
 						</span>
 						<Show when={backlogEta()}>
 							{(eta) => (
@@ -459,7 +390,7 @@ export default function StatsPage(): JSX.Element {
 										·
 									</span>
 									<span class="backlog-footer-eta" title={`Based on avg ${eta().avgPerYear}/year last 3 years`}>
-										<TrendingUp size={12} /> ~{eta().label} at {eta().avgPerYear}/yr
+										<TrendingUp size={13} /> ~{eta().label} at {eta().avgPerYear}/yr
 									</span>
 								</>
 							)}
@@ -469,80 +400,57 @@ export default function StatsPage(): JSX.Element {
 
 				<section class="analysis-section" aria-labelledby="analysis-title">
 					<div class="section-header">
-						<div>
-							<span class="section-eyebrow">Collection patterns</span>
-							<h2 id="analysis-title">How your library breaks down</h2>
-						</div>
-						<p>Compare ratings, genres, playtime, and completion habits across your collection.</p>
+						<h2 id="analysis-title">Library breakdown</h2>
+						<p>Ratings, genres, playtime ranges, and completion rhythm over time.</p>
 					</div>
 
 					<div class="charts-grid">
 						<article class="chart-card">
 							<div class="chart-header">
-								<div class="chart-heading">
-									<div class="chart-icon tier-icon" aria-hidden="true">
-										<Trophy size={16} />
-									</div>
-									<div>
-										<h3 class="chart-title">Tier distribution</h3>
-										<p class="chart-sub">How your completed games fall across each tier</p>
-									</div>
+								<div>
+									<h3 class="chart-title">Tier distribution</h3>
+									<p class="chart-sub">Completed games across each tier</p>
 								</div>
-								<span class="chart-badge">{completedCount()} games</span>
+								<span class="chart-metric">{completedCount()} games</span>
 							</div>
 							<div class="chart-body">
-								<Chart type="bar" data={tierChart().data} options={tierChart().options} height={360} />
+								<Chart type="bar" data={tierChart().data} options={tierChart().options} height={340} />
 							</div>
 						</article>
 
 						<article class="chart-card">
 							<div class="chart-header">
-								<div class="chart-heading">
-									<div class="chart-icon genre-icon" aria-hidden="true">
-										<Disc3 size={16} />
-									</div>
-									<div>
-										<h3 class="chart-title">Genre breakdown</h3>
-										<p class="chart-sub">Every completed genre, ranked by game count</p>
-									</div>
+								<div>
+									<h3 class="chart-title">Genre breakdown</h3>
+									<p class="chart-sub">Completed genres ranked by count</p>
 								</div>
-								<span class="chart-badge">{genreStats().length} genres</span>
+								<span class="chart-metric">{genreStats().length} genres</span>
 							</div>
 							<div class="chart-body">
-								<Chart type="bar" data={genreChart().data} options={genreChart().options} height={360} />
+								<Chart type="bar" data={genreChart().data} options={genreChart().options} height={340} />
 							</div>
 						</article>
 
 						<article class="chart-card chart-card--wide">
 							<div class="chart-header">
-								<div class="chart-heading">
-									<div class="chart-icon playtime-icon" aria-hidden="true">
-										<Timer size={16} />
-									</div>
-									<div>
-										<h3 class="chart-title">Playtime distribution</h3>
-										<p class="chart-sub">The game-length ranges that define your year</p>
-									</div>
+								<div>
+									<h3 class="chart-title">Playtime distribution</h3>
+									<p class="chart-sub">Completion counts by game length</p>
 								</div>
-								<span class="chart-badge">{formatMinutes(medianPlaytimeMinutes())} median</span>
+								<span class="chart-metric">{formatMinutes(medianPlaytimeMinutes())} median</span>
 							</div>
 							<div class="chart-body">
-								<Chart type="bar" data={playtimeChart().data} options={playtimeChart().options} height={360} />
+								<Chart type="bar" data={playtimeChart().data} options={playtimeChart().options} height={340} />
 							</div>
 						</article>
 
 						<article class="chart-card chart-card--year">
 							<div class="chart-header">
-								<div class="chart-heading">
-									<div class="chart-icon year-icon" aria-hidden="true">
-										<TrendingUp size={16} />
-									</div>
-									<div>
-										<h3 class="chart-title">Year over year</h3>
-										<p class="chart-sub">Annual completions with your cumulative total</p>
-									</div>
+								<div>
+									<h3 class="chart-title">Year over year</h3>
+									<p class="chart-sub">Annual completions and cumulative total</p>
 								</div>
-								<span class="chart-badge">Peak {yearAggregates().bestYear || '—'}</span>
+								<span class="chart-metric">Peak {yearAggregates().bestYear || '—'}</span>
 							</div>
 							<div class="chart-body chart-body-year">
 								<div class="year-scroll">
@@ -555,16 +463,11 @@ export default function StatsPage(): JSX.Element {
 
 						<article class="chart-card">
 							<div class="chart-header">
-								<div class="chart-heading">
-									<div class="chart-icon rating-icon" aria-hidden="true">
-										<BarChart3 size={16} />
-									</div>
-									<div>
-										<h3 class="chart-title">Rating distribution</h3>
-										<p class="chart-sub">See how your personal scores cluster</p>
-									</div>
+								<div>
+									<h3 class="chart-title">Rating distribution</h3>
+									<p class="chart-sub">How personal scores cluster</p>
 								</div>
-								<span class="chart-badge">{ratedCount()} rated</span>
+								<span class="chart-metric">{ratedCount()} rated</span>
 							</div>
 							<div class="chart-body">
 								<Chart type="bar" data={scoreChart().data} options={scoreChart().options} height={300} />
@@ -573,16 +476,11 @@ export default function StatsPage(): JSX.Element {
 
 						<article class="chart-card chart-card--months">
 							<div class="chart-header">
-								<div class="chart-heading">
-									<div class="chart-icon months-icon" aria-hidden="true">
-										<Calendar size={16} />
-									</div>
-									<div>
-										<h3 class="chart-title">Monthly breakdown</h3>
-										<p class="chart-sub">A completion heatmap for every month on record</p>
-									</div>
+								<div>
+									<h3 class="chart-title">Monthly breakdown</h3>
+									<p class="chart-sub">Completion heatmap for every month on record</p>
 								</div>
-								<span class="chart-badge">Peak {maxMonthly() > 0 ? `${maxMonthly()}/mo` : '—'}</span>
+								<span class="chart-metric">Peak {maxMonthly() > 0 ? `${maxMonthly()}/mo` : '—'}</span>
 							</div>
 							<div class="monthly-table-scroll">
 								<div class="monthly-table">
@@ -614,18 +512,15 @@ export default function StatsPage(): JSX.Element {
 
 				<section class="ratings-section" aria-labelledby="ratings-title">
 					<div class="section-header">
-						<div>
-							<span class="section-eyebrow">Personal bests</span>
-							<h2 id="ratings-title">Top rated games</h2>
-						</div>
-						<p>Your ten highest-rated titles across each scoring category.</p>
+						<h2 id="ratings-title">Top rated games</h2>
+						<p>Your ten highest-rated titles across each scoring dimension.</p>
 					</div>
 					<div class="ratings-categories">
 						<div class="rating-category">
-							<h4 class="rating-cat-title" style={{ 'border-bottom-color': '#f43f5e' }}>
-								<Presentation size={16} style={{ color: '#f43f5e' }} />
+							<h3 class="rating-cat-title" data-tone="presentation">
+								<Presentation size={15} />
 								Presentation
-							</h4>
+							</h3>
 							<div class="rating-list">
 								<For each={topRated().presentation}>
 									{(game, i) => (
@@ -650,10 +545,10 @@ export default function StatsPage(): JSX.Element {
 						</div>
 
 						<div class="rating-category">
-							<h4 class="rating-cat-title" style={{ 'border-bottom-color': '#0ea5e9' }}>
-								<NotebookPen size={16} style={{ color: '#0ea5e9' }} />
+							<h3 class="rating-cat-title" data-tone="story">
+								<NotebookPen size={15} />
 								Story
-							</h4>
+							</h3>
 							<div class="rating-list">
 								<For each={topRated().story}>
 									{(game, i) => (
@@ -678,10 +573,10 @@ export default function StatsPage(): JSX.Element {
 						</div>
 
 						<div class="rating-category">
-							<h4 class="rating-cat-title" style={{ 'border-bottom-color': '#10b981' }}>
-								<Gamepad2 size={16} style={{ color: '#10b981' }} />
+							<h3 class="rating-cat-title" data-tone="gameplay">
+								<Gamepad2 size={15} />
 								Gameplay
-							</h4>
+							</h3>
 							<div class="rating-list">
 								<For each={topRated().gameplay}>
 									{(game, i) => (
@@ -706,10 +601,10 @@ export default function StatsPage(): JSX.Element {
 						</div>
 
 						<div class="rating-category">
-							<h4 class="rating-cat-title" style={{ 'border-bottom-color': '#f59e0b' }}>
-								<Star size={16} style={{ color: '#f59e0b' }} />
+							<h3 class="rating-cat-title" data-tone="total">
+								<Star size={15} />
 								Score
-							</h4>
+							</h3>
 							<div class="rating-list">
 								<For each={topRated().score}>
 									{(game, i) => (

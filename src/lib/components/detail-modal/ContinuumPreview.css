@@ -21,15 +21,16 @@
 }
 
 .preview-score {
-	color: var(--color-status-score-text);
+	color: #fbbf24;
+	font-variant-numeric: tabular-nums;
 }
 
 .preview-score[data-status="Playing"] {
-	color: var(--color-status-playing-text);
+	color: #34d399;
 }
 
 .preview-score[data-status="Planned"] {
-	color: var(--color-status-planned-text);
+	color: #cbd5e1;
 }
 
 @media (prefers-reduced-motion: reduce) {

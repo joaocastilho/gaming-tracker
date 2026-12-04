@@ -115,8 +115,24 @@ export default function Header(props: HeaderProps): JSX.Element {
 	}
 
 	return (
-		<header class="header-root mb-0 px-4 py-1 md:mb-3 md:px-6">
-			<div class="header-inner container mx-auto">
+		<header class="header-root">
+			<div class="header-inner">
+				<a
+					href="/"
+					class="brand-masthead"
+					onClick={(event) => {
+						event.preventDefault();
+						void goto('/');
+					}}
+				>
+					<svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+						<rect x="2" y="3" width="5" height="18" rx="1.5" fill="var(--color-accent)" />
+						<rect x="9.5" y="3" width="5" height="18" rx="1.5" fill="currentColor" opacity="0.88" />
+						<path d="M17 4.5L22 6.5V19.5L17 17.5V4.5Z" fill="currentColor" opacity="0.42" />
+					</svg>
+					<span class="brand-wordmark">Gaming Tracker</span>
+				</a>
+
 				<nav class="tabs-nav" aria-label="Primary navigation">
 					<ul class="tabs-list">
 						<For each={navItems()} keyed={(item) => item.id}>
@@ -130,7 +146,7 @@ export default function Header(props: HeaderProps): JSX.Element {
 											aria-current={item().active ? 'page' : undefined}
 											onClick={() => void handleNavClick(item().id)}
 										>
-											<IconComponent size={20} />
+											<IconComponent size={16} />
 											<span class="label">{item().label}</span>
 											<Show when={item().count !== null}>
 												<span class="count-badge" aria-hidden="true">
@@ -155,8 +171,8 @@ export default function Header(props: HeaderProps): JSX.Element {
 							onClick={() => props.onAddGame?.()}
 							title="Add new game"
 						>
-							<Plus size={16} />
-							<span class="button-label">Add Game</span>
+							<Plus size={15} />
+							<span class="button-label">Add game</span>
 						</button>
 					</Show>
 
@@ -168,7 +184,7 @@ export default function Header(props: HeaderProps): JSX.Element {
 							title="Discard all pending changes"
 							disabled={editorStore.savePending}
 						>
-							<X size={16} />
+							<X size={15} />
 						</button>
 
 						<button
@@ -178,7 +194,7 @@ export default function Header(props: HeaderProps): JSX.Element {
 							disabled={editorStore.savePending}
 							title="Apply all pending changes"
 						>
-							<Save size={16} />
+							<Save size={15} />
 							<span class="button-label">{editorStore.savePending ? 'Saving...' : 'Apply'}</span>
 							<span class="pending-badge">{editorStore.pendingChangesCount}</span>
 						</button>
@@ -193,8 +209,8 @@ export default function Header(props: HeaderProps): JSX.Element {
 							aria-label={filtersStore.isDesktopSearchOpen ? 'Hide search' : 'Show search'}
 							title={filtersStore.isDesktopSearchOpen ? `Hide search (${shortcutKey})` : `Show search (${shortcutKey})`}
 						>
-							<Search size={18} />
-							<span class="filter-shortcut hidden md:inline" aria-hidden="true">
+							<Search size={15} />
+							<span class="filter-shortcut hidden lg:inline" aria-hidden="true">
 								{shortcutKey}
 							</span>
 						</button>
@@ -209,7 +225,7 @@ export default function Header(props: HeaderProps): JSX.Element {
 								onClick={() => props.onOpenLogin?.()}
 								title="Login"
 							>
-								<LogIn size={16} />
+								<LogIn size={15} />
 							</button>
 						}
 					>
@@ -219,7 +235,7 @@ export default function Header(props: HeaderProps): JSX.Element {
 							onClick={() => void editorStore.logout()}
 							title="Logout"
 						>
-							<LogOut size={16} />
+							<LogOut size={15} />
 						</button>
 					</Show>
 

@@ -1,9 +1,9 @@
 export const FONT_CONFIG = {
-	cardTitle: '700 1rem Inter, system-ui, sans-serif',
-	cardSubtitle: '500 0.75rem Inter, system-ui, sans-serif',
-	badge: '500 0.75rem Inter, system-ui, sans-serif',
-	modalTitle: '600 1.125rem Inter, system-ui, sans-serif',
-	modalBody: '400 0.9rem Inter, system-ui, sans-serif',
+	cardTitle: '600 1rem "Space Grotesk", Inter, system-ui, sans-serif',
+	cardSubtitle: '500 0.8125rem Inter, system-ui, sans-serif',
+	badge: '500 0.8125rem Inter, system-ui, sans-serif',
+	modalTitle: '700 1.125rem "Space Grotesk", Inter, system-ui, sans-serif',
+	modalBody: '400 0.9375rem Inter, system-ui, sans-serif',
 } as const;
 
 export const BREAKPOINTS = {

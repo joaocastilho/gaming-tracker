@@ -24,14 +24,6 @@ const PLACEHOLDER_SRC = '/covers/placeholder_cover.webp';
 const OFFLINE_FALLBACK_DATA_URI =
 	'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"%3E%3Crect fill="%231a1a2e" width="300" height="450"/%3E%3Ctext x="150" y="225" text-anchor="middle" fill="%23666" font-family="sans-serif" font-size="14"%3EOffline%3C/text%3E%3C/svg%3E';
 
-function getCompletionDay(dateStr: string | null): string {
-	if (!dateStr) return '';
-	const parts = dateStr.split('/');
-	if (parts.length !== 3) return '';
-	const day = parseInt(parts[0], 10);
-	return Number.isNaN(day) ? '' : String(day);
-}
-
 export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Element {
 	const [imgEl, setImgEl] = createSignal<HTMLImageElement | null>(null);
 	const isOffline = createMemo(() => !offlineStore.isOnline);
@@ -45,9 +37,7 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 	});
 
 	const srcset = createMemo(() => (!isOffline() ? generateSrcset(effectiveImageSrc()) : undefined));
-	const completionDay = createMemo(() =>
-		props.game.status === 'Completed' && props.game.finishedDate ? getCompletionDay(props.game.finishedDate) : ''
-	);
+	const tierLetter = createMemo(() => (props.game.tier ? props.game.tier.charAt(0) : ''));
 
 	createEffect(
 		() => ({ node: imgEl(), coverImage: props.game.coverImage }),
@@ -153,15 +143,9 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 					title={`Tier: ${getTierDisplayName(props.game.tier ?? '')}`}
 				>
 					<span class="tier-text" aria-hidden="true">
-						{getTierDisplayName(props.game.tier ?? '')}
+						{tierLetter()}
 					</span>
 				</button>
-			</Show>
-
-			<Show when={completionDay()}>
-				<div class="completion-badge" aria-hidden="true">
-					<span class="completion-day">{completionDay()}</span>
-				</div>
 			</Show>
 
 			<Show when={editorStore.editorMode}>
@@ -176,7 +160,7 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 						title="Edit game"
 						aria-label={`Edit ${props.game.title}`}
 					>
-						<Pencil size={16} />
+						<Pencil size={15} />
 					</button>
 					<button
 						type="button"
@@ -188,7 +172,7 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 						title="Delete game"
 						aria-label={`Delete ${props.game.title}`}
 					>
-						<Trash2 size={16} />
+						<Trash2 size={15} />
 					</button>
 				</div>
 			</Show>

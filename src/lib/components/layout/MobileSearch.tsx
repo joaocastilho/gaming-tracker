@@ -1,3 +1,4 @@
+import { Search, X } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show, untrack } from 'solid-js';
 import { filtersStore } from '#lib/stores/filters.js';
@@ -79,7 +80,7 @@ export default function MobileSearch(props: MobileSearchProps): JSX.Element {
 				<div class="mobile-search-bar-container">
 					<div class="mobile-search-bar">
 						<span class="mobile-search-icon" aria-hidden="true">
-							🔍
+							<Search size={17} />
 						</span>
 						<input
 							ref={setSearchInput}
@@ -107,7 +108,7 @@ export default function MobileSearch(props: MobileSearchProps): JSX.Element {
 						/>
 						<Show when={localSearchTerm()}>
 							<button type="button" class="mobile-clear-button" onClick={clearMobileSearch} aria-label="Clear search">
-								✕
+								<X size={14} />
 							</button>
 						</Show>
 						<button type="button" class="mobile-close-button" onClick={() => props.onClose()} aria-label="Close search">

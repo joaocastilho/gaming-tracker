@@ -2,8 +2,8 @@ import type { ChartData, ChartOptions, TooltipItem } from 'chart.js';
 import type {} from 'chartjs-plugin-datalabels';
 
 import type { Game } from '#lib/types/game.js';
-import { getGenreChartColor, type ColorTheme } from '#lib/utils/colorConstants.js';
-import { parsePlaytimeToMinutes, formatMinutes } from '#lib/utils/playtimeUtils.js';
+import { type ColorTheme, getGenreChartColor } from '#lib/utils/colorConstants.js';
+import { formatMinutes, parsePlaytimeToMinutes } from '#lib/utils/playtimeUtils.js';
 import { computeGenreStats, computeScoreDistribution } from '#lib/utils/statsUtils.js';
 import { TIER_BAR_COLORS, TIER_BG_COLORS, TIER_LETTERS, TIER_ORDER } from '#lib/utils/tierUtils.js';
 
@@ -15,22 +15,22 @@ const PLAYTIME_BUCKETS = [
 	{ label: '40h+', min: 2401, max: Infinity },
 ] as const;
 
-const PLAYTIME_COLORS = ['#06b6d4', '#22c55e', '#6366f1', '#f59e0b', '#ef4444'];
+const PLAYTIME_COLORS = ['#14b8a6', '#10b981', '#ff5533', '#f59e0b', '#e11d48'];
 const PLAYTIME_BGS = [
-	'rgba(6,182,212,0.22)',
-	'rgba(34,197,94,0.22)',
-	'rgba(99,102,241,0.22)',
+	'rgba(20,184,166,0.22)',
+	'rgba(16,185,129,0.22)',
+	'rgba(255,85,51,0.22)',
 	'rgba(245,158,11,0.22)',
-	'rgba(239,68,68,0.22)',
+	'rgba(225,29,72,0.22)',
 ];
 
-const SCORE_COLORS = ['#64748b', '#06b6d4', '#6366f1', '#8b5cf6', '#f59e0b'];
+const SCORE_COLORS = ['#64748b', '#14b8a6', '#f59e0b', '#ff7357', '#ff5533'];
 const SCORE_BGS = [
-	'rgba(100,116,139,0.18)',
-	'rgba(6,182,212,0.2)',
-	'rgba(99,102,241,0.2)',
-	'rgba(139,92,246,0.2)',
+	'rgba(100,116,139,0.2)',
+	'rgba(20,184,166,0.2)',
 	'rgba(245,158,11,0.22)',
+	'rgba(255,115,87,0.22)',
+	'rgba(255,85,51,0.24)',
 ];
 
 export interface ChartConfig {
@@ -38,7 +38,15 @@ export interface ChartConfig {
 	options: ChartOptions<'bar'>;
 }
 
-export function buildTierChart(games: Game[]): ChartConfig {
+function labelColor(theme: ColorTheme): string {
+	return theme === 'dark' ? '#f3f5f8' : '#0f131a';
+}
+
+function tickColor(theme: ColorTheme): string {
+	return theme === 'dark' ? '#9fa8b8' : '#475061';
+}
+
+export function buildTierChart(games: Game[], theme: ColorTheme = 'dark'): ChartConfig {
 	const completed = games.filter((game) => game.status === 'Completed');
 	const counts: number[] = TIER_ORDER.map((tier) => completed.filter((game) => game.tier === tier).length);
 	return {
@@ -51,7 +59,7 @@ export function buildTierChart(games: Game[]): ChartConfig {
 					backgroundColor: TIER_BG_COLORS,
 					borderColor: TIER_BAR_COLORS,
 					borderWidth: 2,
-					borderRadius: 4,
+					borderRadius: 5,
 					clip: false as const,
 				},
 			],
@@ -62,10 +70,11 @@ export function buildTierChart(games: Game[]): ChartConfig {
 			plugins: {
 				legend: { display: false },
 				datalabels: {
-					font: { weight: 'bold' as const, size: 15 },
+					color: labelColor(theme),
+					font: { weight: 'bold' as const, size: 14 },
 					anchor: 'end' as const,
 					align: 'end' as const,
-					offset: 4,
+					offset: 6,
 					formatter: (value: number) => value || '',
 				},
 				tooltip: {
@@ -77,7 +86,10 @@ export function buildTierChart(games: Game[]): ChartConfig {
 			layout: { padding: { right: 40 } },
 			scales: {
 				x: { grid: { display: false }, ticks: { display: false }, beginAtZero: true },
-				y: { grid: { display: false }, ticks: { font: { size: 15, weight: 'bold' as const } } },
+				y: {
+					grid: { display: false },
+					ticks: { color: labelColor(theme), font: { size: 14, weight: 'bold' as const } },
+				},
 			},
 		},
 	};
@@ -96,7 +108,7 @@ export function buildGenreChart(games: Game[], theme: ColorTheme): ChartConfig {
 					backgroundColor: colors.map((color) => `${color}44`),
 					borderColor: colors,
 					borderWidth: 2,
-					borderRadius: 6,
+					borderRadius: 5,
 					clip: false as const,
 				},
 			],
@@ -106,10 +118,11 @@ export function buildGenreChart(games: Game[], theme: ColorTheme): ChartConfig {
 			plugins: {
 				legend: { display: false },
 				datalabels: {
+					color: labelColor(theme),
 					font: { weight: 'bold' as const, size: 13 },
 					anchor: 'end' as const,
 					align: 'end' as const,
-					offset: 5,
+					offset: 6,
 					formatter: (value: number) => value || '',
 				},
 				tooltip: {
@@ -130,6 +143,7 @@ export function buildGenreChart(games: Game[], theme: ColorTheme): ChartConfig {
 					grid: { display: false },
 					ticks: {
 						autoSkip: false,
+						color: tickColor(theme),
 						font: { size: 12 },
 						padding: 8,
 					},
@@ -139,7 +153,7 @@ export function buildGenreChart(games: Game[], theme: ColorTheme): ChartConfig {
 	};
 }
 
-export function buildPlaytimeChart(games: Game[]): ChartConfig {
+export function buildPlaytimeChart(games: Game[], theme: ColorTheme = 'dark'): ChartConfig {
 	const completed = games.filter((game) => game.status === 'Completed');
 	const playtimeCounts = PLAYTIME_BUCKETS.map(
 		(b) => completed.filter((g) => playtimeOf(g) >= b.min && playtimeOf(g) <= b.max).length
@@ -158,7 +172,7 @@ export function buildPlaytimeChart(games: Game[]): ChartConfig {
 					backgroundColor: PLAYTIME_BGS,
 					borderColor: PLAYTIME_COLORS,
 					borderWidth: 2,
-					borderRadius: 4,
+					borderRadius: 5,
 				},
 			],
 		},
@@ -166,10 +180,11 @@ export function buildPlaytimeChart(games: Game[]): ChartConfig {
 			plugins: {
 				legend: { display: false },
 				datalabels: {
-					color: '#ffffff',
-					font: { weight: 'bold' as const, size: 14 },
-					anchor: 'center' as const,
-					align: 'center' as const,
+					color: labelColor(theme),
+					font: { weight: 'bold' as const, size: 13 },
+					anchor: 'end' as const,
+					align: 'end' as const,
+					offset: 4,
 					formatter: (value: number) => value || '',
 				},
 				tooltip: {
@@ -184,15 +199,19 @@ export function buildPlaytimeChart(games: Game[]): ChartConfig {
 					},
 				},
 			},
+			layout: { padding: { top: 22 } },
 			scales: {
-				x: { grid: { display: false }, ticks: { font: { size: 13 } } },
+				x: {
+					grid: { display: false },
+					ticks: { color: tickColor(theme), font: { size: 12, weight: 'bold' as const } },
+				},
 				y: { grid: { display: false }, ticks: { display: false }, beginAtZero: true },
 			},
 		},
 	};
 }
 
-export function buildScoreChart(games: Game[]): ChartConfig {
+export function buildScoreChart(games: Game[], theme: ColorTheme = 'dark'): ChartConfig {
 	const scoreDistribution = computeScoreDistribution(games);
 	return {
 		data: {
@@ -204,7 +223,7 @@ export function buildScoreChart(games: Game[]): ChartConfig {
 					backgroundColor: SCORE_BGS,
 					borderColor: SCORE_COLORS,
 					borderWidth: 2,
-					borderRadius: 7,
+					borderRadius: 6,
 					clip: false as const,
 				},
 			],
@@ -213,10 +232,11 @@ export function buildScoreChart(games: Game[]): ChartConfig {
 			plugins: {
 				legend: { display: false },
 				datalabels: {
-					color: '#ffffff',
+					color: labelColor(theme),
 					font: { weight: 'bold' as const, size: 13 },
-					anchor: 'center' as const,
-					align: 'center' as const,
+					anchor: 'end' as const,
+					align: 'end' as const,
+					offset: 4,
 					formatter: (value: number) => value || '',
 				},
 				tooltip: {
@@ -229,9 +249,12 @@ export function buildScoreChart(games: Game[]): ChartConfig {
 					},
 				},
 			},
-			layout: { padding: { top: 18 } },
+			layout: { padding: { top: 22 } },
 			scales: {
-				x: { grid: { display: false }, ticks: { font: { size: 12, weight: 'bold' as const } } },
+				x: {
+					grid: { display: false },
+					ticks: { color: tickColor(theme), font: { size: 12, weight: 'bold' as const } },
+				},
 				y: { grid: { display: false }, ticks: { display: false }, beginAtZero: true },
 			},
 		},
@@ -262,27 +285,27 @@ export function buildYearChart(games: Game[], theme: ColorTheme): ChartConfig {
 					type: 'bar' as const,
 					label: 'Games',
 					data: counts,
-					backgroundColor: theme === 'dark' ? 'rgba(99,102,241,0.62)' : 'rgba(99,102,241,0.52)',
-					borderColor: theme === 'dark' ? 'rgba(99,102,241,0.95)' : 'rgba(99,102,241,0.85)',
+					backgroundColor: theme === 'dark' ? 'rgba(255,85,51,0.52)' : 'rgba(214,54,25,0.48)',
+					borderColor: theme === 'dark' ? '#ff5533' : '#d63619',
 					borderWidth: 1.5,
-					borderRadius: 6,
+					borderRadius: 5,
 					clip: false as const,
 					order: 2,
 					yAxisID: 'y',
-					barPercentage: 0.75,
+					barPercentage: 0.72,
 					categoryPercentage: 0.85,
-					maxBarThickness: 72,
+					maxBarThickness: 64,
 				},
 				{
 					type: 'line' as const,
 					label: 'Cumulative',
 					data: cumulData,
-					borderColor: theme === 'dark' ? '#f59e0b' : '#92400e',
+					borderColor: theme === 'dark' ? '#14b8a6' : '#0f766e',
 					backgroundColor: 'transparent',
 					borderWidth: 2,
 					pointRadius: 3,
-					pointBackgroundColor: theme === 'dark' ? '#fbbf24' : '#92400e',
-					pointBorderColor: theme === 'dark' ? '#1a1c23' : '#fbfaf7',
+					pointBackgroundColor: theme === 'dark' ? '#2dd4bf' : '#0f766e',
+					pointBorderColor: theme === 'dark' ? '#12151b' : '#ffffff',
 					pointBorderWidth: 1.5,
 					tension: 0.35,
 					yAxisID: 'y1',
@@ -296,14 +319,17 @@ export function buildYearChart(games: Game[], theme: ColorTheme): ChartConfig {
 				legend: {
 					display: true,
 					position: 'bottom' as const,
-					labels: { boxWidth: 14, font: { size: 11 }, padding: 12, usePointStyle: true },
+					labels: {
+						color: tickColor(theme),
+						boxWidth: 12,
+						font: { size: 12 },
+						padding: 12,
+						usePointStyle: true,
+					},
 				},
 				datalabels: {
 					display: (ctx: { datasetIndex: number }) => ctx.datasetIndex === 0,
-					// Labels sit ABOVE the bars (not inside) so long "count · hours"
-					// strings can never overflow a narrow bar. Count only — hours live
-					// in the tooltip.
-					color: theme === 'dark' ? '#e5e7eb' : '#1c1917',
+					color: labelColor(theme),
 					font: { weight: 'bold' as const, size: 11 },
 					anchor: 'end' as const,
 					align: 'end' as const,
@@ -332,7 +358,7 @@ export function buildYearChart(games: Game[], theme: ColorTheme): ChartConfig {
 					grid: { display: false },
 					ticks: {
 						font: { size: 11 },
-						color: theme === 'dark' ? '#a0a8b8' : '#57534e',
+						color: tickColor(theme),
 						maxRotation: 45,
 						minRotation: 0,
 						autoSkip: false,
@@ -341,13 +367,13 @@ export function buildYearChart(games: Game[], theme: ColorTheme): ChartConfig {
 				y: {
 					grid: {
 						display: true,
-						color: theme === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(62,52,40,0.09)',
+						color: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.07)',
 						drawTicks: false,
 					},
 					ticks: {
 						display: true,
-						font: { size: 10 },
-						color: theme === 'dark' ? '#717684' : '#6b665d',
+						font: { size: 11 },
+						color: tickColor(theme),
 						maxTicksLimit: 5,
 						precision: 0,
 					},

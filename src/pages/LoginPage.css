@@ -12,14 +12,16 @@
 }
 
 .login-page h1 {
+	font-family: var(--font-display);
 	font-size: 2rem;
 	font-weight: 700;
+	letter-spacing: -0.035em;
 	margin-bottom: 0.5rem;
 	color: var(--color-text-primary);
 }
 
 .login-page p {
-	font-size: 1rem;
+	font-size: var(--text-body);
 	color: var(--color-text-secondary);
 	margin: 0;
 }
@@ -27,8 +29,7 @@
 .login-page .version {
 	display: block;
 	margin-top: 1.5rem;
-	font-size: 0.75rem;
-	color: var(--color-text-tertiary, #6b7280);
-	font-family: monospace;
-	opacity: 0.7;
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+	color: var(--color-text-tertiary);
 }

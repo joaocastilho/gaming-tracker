@@ -25,12 +25,6 @@ export default function GameCard(props: GameCardProps): JSX.Element {
 	const showTierBadge = createMemo(() => props.showTierBadge !== false);
 	const displayedGames = createMemo(() => props.displayedGames ?? []);
 
-	const bgColor = createMemo(() => {
-		if (props.game.status === 'Completed') return 'var(--color-surface-completed)';
-		if (props.game.status === 'Playing') return 'var(--color-surface-playing, var(--color-surface))';
-		return 'var(--color-surface)';
-	});
-
 	function handleCardClick(): void {
 		const rect = cardElement?.getBoundingClientRect();
 		const cardRect = rect
@@ -65,7 +59,6 @@ export default function GameCard(props: GameCardProps): JSX.Element {
 			}}
 			class={['game-card', { 'tierlist-size': size() === 'tierlist' }]}
 			data-status={props.game.status.toLowerCase()}
-			style={{ 'background-color': bgColor(), color: 'var(--color-text-primary)' }}
 			role="button"
 			tabindex="0"
 			onClick={handleCardClick}

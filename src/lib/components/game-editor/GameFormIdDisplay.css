@@ -4,44 +4,39 @@
 
 .cover-path .label-text {
 	display: block;
-	font-size: 0.8rem;
-	color: #94a3b8;
+	font-size: var(--text-sm);
+	color: var(--color-text-secondary);
 	font-weight: 500;
 	margin-bottom: 0.35rem;
 }
 
 .cover-path .read-only-field {
-	padding: 0.5rem 0.75rem;
-	background: rgba(0, 0, 0, 0.2);
-	border: 1px solid rgba(255, 255, 255, 0.05);
-	border-radius: 0.5rem;
-	color: #64748b;
-	font-family: monospace;
-	font-size: 0.8rem;
+	padding: 0.55rem 0.75rem;
+	background: var(--color-surface-elevated);
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+	color: var(--color-text-secondary);
+	font-variant-numeric: tabular-nums;
+	font-size: var(--text-sm);
 }
 
 .cover-path .read-only-field.copyable {
 	cursor: pointer;
 	transition:
-		background 0.2s,
-		color 0.2s;
+		background-color var(--transition-fast),
+		color var(--transition-fast);
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 }
 
 .cover-path .read-only-field.copyable:hover {
-	background: rgba(255, 255, 255, 0.1);
-	color: #e2e8f0;
-}
-
-.cover-path .read-only-field.copyable:active {
-	background: rgba(255, 255, 255, 0.15);
+	background: var(--color-hover);
+	color: var(--color-text-primary);
 }
 
 .cover-path .large-id {
-	font-size: 1rem;
-	padding: 0.75rem 1rem;
-	background: rgba(0, 0, 0, 0.3);
-	border-color: rgba(148, 163, 253, 0.2);
+	font-size: var(--text-body);
+	padding: 0.65rem 0.9rem;
+	border-color: var(--color-border-strong);
 }

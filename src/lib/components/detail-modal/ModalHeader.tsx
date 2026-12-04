@@ -53,8 +53,8 @@ export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 
 			if (width === 0) return;
 
-			const maxSize = 1.75;
-			const minSize = 0.7;
+			const maxSize = 1.85;
+			const minSize = 0.85;
 			const fontBase = FONT_CONFIG.modalTitle.replace('1.125rem', '1rem');
 			const textWidthAt1Rem = measureTextWidthNative(mainTitle, fontBase);
 
@@ -69,23 +69,23 @@ export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 	);
 
 	return (
-		<div class="mb-2 flex items-start gap-2 pt-4 md:pt-4">
+		<div class="modal-header-bar mb-3 flex items-start gap-3 pt-4 md:pt-5">
 			<h1
 				id={titleId}
 				ref={setHeadingEl}
-				class="modal-title flex min-w-0 flex-1 flex-col items-center justify-start text-center md:overflow-hidden md:items-start md:text-left"
-				style={{ color: 'var(--color-text-primary)' }}
+				class="modal-title flex min-w-0 flex-1 flex-col items-center justify-start text-center md:items-start md:overflow-hidden md:text-left"
+				style={{ color: 'var(--color-text-primary)', 'font-family': 'var(--font-display)' }}
 			>
 				<span
-					class="modal-title-text w-full font-semibold md:whitespace-nowrap"
-					style={{ 'font-size': titleFontSize() || (browser && window.innerWidth >= 768 ? '1.75rem' : '1.5rem') }}
+					class="modal-title-text w-full font-bold tracking-[-0.03em] md:whitespace-nowrap"
+					style={{ 'font-size': titleFontSize() || (browser && window.innerWidth >= 768 ? '1.85rem' : '1.5rem') }}
 				>
 					{props.game.mainTitle}
 				</span>
 				<Show when={props.game.subtitle}>
 					<span
-						class="w-full truncate text-sm font-semibold md:text-base"
-						style={{ 'line-height': '1.2', color: 'var(--color-text-secondary)' }}
+						class="mt-0.5 w-full truncate text-sm font-medium md:text-base"
+						style={{ 'line-height': '1.25', color: 'var(--color-text-secondary)', 'font-family': 'var(--font-sans)' }}
 					>
 						{props.game.subtitle}
 					</span>
@@ -100,15 +100,20 @@ export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 						props.onShare?.();
 					}}
 					class={[
-						'flex h-8 cursor-pointer items-center justify-center rounded-full border-none bg-black/10 text-white/80 transition-colors outline-none hover:bg-black/25',
+						'modal-action-btn flex h-8 cursor-pointer items-center justify-center rounded-lg border transition-colors outline-none',
 						props.linkCopied ? 'gap-1.5 px-3' : 'w-8',
 					]}
+					style={{
+						'background-color': 'var(--color-surface-elevated)',
+						'border-color': 'var(--color-border)',
+						color: 'var(--color-text-secondary)',
+					}}
 					title="Share"
 					aria-label={`Share ${props.game.title}`}
 				>
-					<Share2 size={18} />
+					<Share2 size={16} />
 					<Show when={props.linkCopied}>
-						<span class="text-xs font-medium">{props.linkCopied}</span>
+						<span class="text-xs font-semibold">{props.linkCopied}</span>
 					</Show>
 				</button>
 				<Show when={props.onClose}>
@@ -116,10 +121,15 @@ export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 						<button
 							type="button"
 							onClick={() => closeFn()()}
-							class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-none bg-black/10 text-white/80 transition-colors outline-none hover:bg-black/25"
+							class="modal-action-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors outline-none"
+							style={{
+								'background-color': 'var(--color-surface-elevated)',
+								'border-color': 'var(--color-border)',
+								color: 'var(--color-text-secondary)',
+							}}
 							aria-label="Close modal"
 						>
-							<X size={20} />
+							<X size={18} />
 						</button>
 					)}
 				</Show>

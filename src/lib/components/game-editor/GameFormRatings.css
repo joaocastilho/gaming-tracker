@@ -12,13 +12,13 @@
 
 .ratings-section .divider {
 	height: 1px;
-	background: rgba(255, 255, 255, 0.1);
+	background: var(--color-border);
 }
 
 .ratings-section .section-header {
-	font-size: 0.9rem;
+	font-size: var(--text-body);
 	font-weight: 600;
-	color: #e2e8f0;
+	color: var(--color-text-primary);
 }
 
 .ratings-section .rating-slider {
@@ -40,18 +40,20 @@
 }
 
 .ratings-section .label-row label {
-	color: #94a3b8;
-	font-size: 0.85rem;
+	color: var(--color-text-secondary);
+	font-size: var(--text-sm);
 }
 
 .ratings-section .val {
-	color: #fff;
-	font-weight: 600;
+	font-family: var(--font-display);
+	font-variant-numeric: tabular-nums;
+	color: var(--color-text-primary);
+	font-weight: 700;
 }
 
 .ratings-section input[type="range"] {
 	width: 100%;
-	accent-color: #6366f1;
+	accent-color: var(--color-accent);
 	cursor: pointer;
 }
 
@@ -60,12 +62,14 @@
 	align-items: center;
 	gap: 0.5rem;
 	justify-content: flex-end;
-	font-size: 1rem;
-	color: #cbd5e1;
+	font-size: var(--text-body);
+	color: var(--color-text-secondary);
 }
 
 .ratings-section .score-display strong {
-	color: #818cf8;
+	font-family: var(--font-display);
+	font-variant-numeric: tabular-nums;
+	color: var(--color-accent);
 	font-size: 1.2rem;
 }
 
@@ -76,18 +80,18 @@
 }
 
 .ratings-section label span {
-	font-size: 0.8rem;
-	color: #94a3b8;
+	font-size: var(--text-sm);
+	color: var(--color-text-secondary);
 	font-weight: 500;
 }
 
 .ratings-section select {
 	padding: 0.5rem 0.75rem;
-	border-radius: 0.5rem;
-	border: 1px solid rgba(75, 85, 99, 0.4);
-	background: #0f172a;
-	color: #e5e7eb;
-	font-size: 0.9rem;
+	border-radius: 8px;
+	border: 1px solid var(--color-border-strong);
+	background: var(--color-surface-elevated);
+	color: var(--color-text-primary);
+	font-size: var(--text-body);
 	box-sizing: border-box;
 	height: 38px;
 	font-family: inherit;
@@ -96,6 +100,5 @@
 
 .ratings-section select:focus {
 	outline: none;
-	border-color: #6366f1;
-	background: #1e293b;
+	border-color: var(--color-accent);
 }

@@ -67,8 +67,8 @@ describe('SearchBar Component', () => {
 		});
 
 		it('renders search icon', () => {
-			render(() => <SearchBar />);
-			expect(screen.getByText('🔍')).toBeInTheDocument();
+			const { container } = render(() => <SearchBar />);
+			expect(container.querySelector('.search-icon svg')).toBeInTheDocument();
 		});
 
 		it('has correct aria-label for accessibility', () => {

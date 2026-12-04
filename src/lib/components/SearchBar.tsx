@@ -1,4 +1,4 @@
-import { X } from '@lucide/solid';
+import { Search, X } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show, untrack } from 'solid-js';
 import { filtersStore } from '#lib/stores/filters.js';
@@ -74,7 +74,7 @@ export default function SearchBar(): JSX.Element {
 		<div class="search-bar-container">
 			<div class="search-bar">
 				<span class="search-icon" aria-hidden="true">
-					🔍
+					<Search size={17} />
 				</span>
 				<input
 					id="search-input"
@@ -91,7 +91,7 @@ export default function SearchBar(): JSX.Element {
 				/>
 				<Show when={localSearchTerm()}>
 					<button type="button" class="clear-button" onClick={clearSearch} aria-label="Clear search">
-						<X size={18} />
+						<X size={15} />
 					</button>
 				</Show>
 			</div>

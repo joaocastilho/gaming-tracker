@@ -93,11 +93,11 @@ export default function BottomNavigation(props: BottomNavigationProps): JSX.Elem
 					{(item) => {
 						const IconComponent = untrack(() => item().icon);
 						return (
-							<li class="flex-1">
+							<li class="flex-1 min-w-0">
 								<button
 									type="button"
 									class={[
-										'nav-button flex h-full w-full flex-col items-center justify-center gap-1 px-1 transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-accent)]',
+										'nav-button flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 transition-colors outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-accent)]',
 										{ active: item().active },
 									]}
 									onClick={() => handleNavClick(item().id)}
@@ -106,7 +106,7 @@ export default function BottomNavigation(props: BottomNavigationProps): JSX.Elem
 									aria-label={`${item().label}${item().count !== null ? ` (${item().count})` : ''}`}
 								>
 									<div class="icon-wrapper relative">
-										<IconComponent size={26} />
+										<IconComponent size={19} strokeWidth={item().active ? 2.35 : 1.85} />
 										<Show when={item().count !== null && (item().count ?? 0) > 0}>
 											<span class="count-badge" aria-hidden="true">
 												{item().count}

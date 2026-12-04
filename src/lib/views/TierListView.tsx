@@ -53,6 +53,10 @@ export default function TierListView(props: TierListViewProps): JSX.Element {
 			}
 		>
 			<div class="tier-list-container max-w-none">
+				<header class="tierlist-intro">
+					<h1>Tier list</h1>
+					<p>{allGames().length} rated games ranked from S to E</p>
+				</header>
 				<For each={rows()} keyed={(row) => row.tierName}>
 					{(row) => (
 						<TierRow

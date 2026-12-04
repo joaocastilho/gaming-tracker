@@ -1,7 +1,7 @@
 .cover-section .section-header {
-	font-size: 0.9rem;
+	font-size: var(--text-body);
 	font-weight: 600;
-	color: #e2e8f0;
+	color: var(--color-text-primary);
 	margin-bottom: 0.5rem;
 	display: flex;
 	align-items: center;
@@ -18,17 +18,16 @@
 	flex: 1;
 	min-width: 0;
 	padding: 0.5rem 0.75rem;
-	border-radius: 0.5rem;
-	border: 1px solid rgba(75, 85, 99, 0.4);
-	background: #0f172a;
-	color: #e5e7eb;
-	font-size: 0.9rem;
+	border-radius: 8px;
+	border: 1px solid var(--color-border-strong);
+	background: var(--color-surface-elevated);
+	color: var(--color-text-primary);
+	font-size: var(--text-body);
 }
 
 .cover-inputs input[type="text"]:focus {
 	outline: none;
-	border-color: #6366f1;
-	background: #1e293b;
+	border-color: var(--color-accent);
 }
 
 .file-input-hidden {
@@ -37,24 +36,27 @@
 
 .browse-btn {
 	padding: 0.5rem 0.85rem;
-	background: rgba(99, 102, 241, 0.2);
-	color: #818cf8;
-	border: 1px solid rgba(99, 102, 241, 0.3);
-	border-radius: 0.5rem;
-	font-size: 0.8rem;
+	background: var(--color-active);
+	color: var(--color-accent-text);
+	border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+	border-radius: 8px;
+	font-size: var(--text-sm);
+	font-weight: 600;
 	cursor: pointer;
-	transition: all 0.2s;
+	transition:
+		background-color var(--transition-fast),
+		border-color var(--transition-fast);
 	white-space: nowrap;
 	flex-shrink: 0;
 }
 
 .browse-btn:hover {
-	background: rgba(99, 102, 241, 0.3);
+	border-color: var(--color-accent);
 }
 
 .cover-section .error-text {
-	color: #ef4444;
-	font-size: 0.8rem;
+	color: var(--color-danger);
+	font-size: var(--text-sm);
 	margin-top: 0.5rem;
 }
 
@@ -73,9 +75,9 @@
 .cover-preview img {
 	width: 140px;
 	height: 210px;
-	border-radius: 0.5rem;
+	border-radius: 8px;
 	object-fit: cover;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+	box-shadow: var(--shadow-lg);
 	display: block;
 }
 
@@ -89,16 +91,10 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: #ef4444;
-	color: white;
-	border: 2px solid #020817;
+	background: var(--color-danger-strong);
+	color: #ffffff;
+	border: 2px solid var(--color-surface);
 	border-radius: 50%;
 	cursor: pointer;
-	transition: all 0.2s;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.cover-preview .clear-btn:hover {
-	background: #dc2626;
-	transform: scale(1.1);
+	transition: transform var(--transition-fast);
 }

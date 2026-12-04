@@ -14,24 +14,11 @@ export default function GameCardHeader(props: GameCardHeaderProps): JSX.Element 
 			props.game.mainTitle ?? (derivedSubtitle() ? props.game.title.replace(/\(.+?\)/, '').trim() : props.game.title)
 	);
 
-	const titleFontSize = createMemo(() => {
-		const len = derivedMainTitle().length;
-		if (len > 30) return 'clamp(0.75rem, 5cqi, 0.95rem)';
-		if (len > 15) return 'clamp(0.9rem, 6.5cqi, 1.15rem)';
-		return 'clamp(1.15rem, 8cqi, 1.4rem)';
-	});
-
-	const subtitleFontSize = createMemo(() => ((derivedSubtitle()?.length || 0) > 25 ? '0.7em' : '0.75em'));
-
 	return (
 		<div class={['title-section', { 'has-subtitle': Boolean(derivedSubtitle()) }]}>
-			<h3 class="game-title" style={{ '--title-font-size': titleFontSize() }}>
-				{derivedMainTitle()}
-			</h3>
+			<h3 class="game-title">{derivedMainTitle()}</h3>
 			<Show when={derivedSubtitle()}>
-				<span class="game-subtitle" style={{ '--subtitle-font-size': subtitleFontSize() }}>
-					{derivedSubtitle()}
-				</span>
+				<span class="game-subtitle">{derivedSubtitle()}</span>
 			</Show>
 		</div>
 	);

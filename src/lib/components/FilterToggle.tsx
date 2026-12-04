@@ -24,17 +24,14 @@ export default function FilterToggle(props: FilterToggleProps): JSX.Element {
 	return (
 		<button
 			type="button"
-			class={[
-				'filter-toggle flex items-center gap-2 px-1 py-2 text-sm transition-colors',
-				props.isSelected ? 'selected' : 'text-muted-foreground hover:text-foreground',
-			]}
+			class={['filter-toggle', { selected: props.isSelected }]}
 			onClick={toggle}
 			onKeyDown={handleKeydown}
 			aria-pressed={props.isSelected ? 'true' : 'false'}
 			aria-label={`Toggle ${props.label} filter`}
 		>
-			<Users size={16} class={props.isSelected ? 'text-blue-500' : 'text-muted-foreground'} />
-			<span class={['filter-label', { 'text-blue-500': props.isSelected }]}>{props.label}</span>
+			<Users size={15} class="filter-toggle-icon" />
+			<span class="filter-label">{props.label}</span>
 		</button>
 	);
 }

@@ -329,8 +329,11 @@
 }
 
 .inspector-range-dates {
-	font-size: 0.82rem;
+	font-family: var(--font-display);
+	font-variant-numeric: tabular-nums;
+	font-size: 0.88rem;
 	font-weight: 700;
+	letter-spacing: -0.02em;
 	color: var(--color-text-primary);
 	white-space: nowrap;
 }

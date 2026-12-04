@@ -1,4 +1,4 @@
-import { History, LayoutGrid, RotateCcw, Sparkles } from '@lucide/solid';
+import { History, LayoutGrid, RotateCcw } from '@lucide/solid';
 import { Link, Meta, Title } from '@solidjs/meta';
 import { useLocation, useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
@@ -429,7 +429,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 						? 'Gaming Tracker'
 						: `Gaming Tracker - ${pageTitle()}`}
 			</Title>
-			<Meta name="theme-color" content={appStore.theme === 'dark' ? '#0a0c10' : '#d0cbc4'} />
+			<Meta name="theme-color" content={appStore.theme === 'dark' ? '#0a0b0e' : '#f3f4f6'} />
 			<Meta property="og:title" content={sharedGame() ? `Gaming Tracker - ${sharedGame()?.title}` : 'Gaming Tracker'} />
 			<Meta property="og:type" content="website" />
 			<Meta property="og:description" content={shareDescription()} />
@@ -466,63 +466,91 @@ export default function Layout(props: LayoutProps): JSX.Element {
 				/>
 
 				<Show when={showFilterSection()}>
-					<section class="filter-section hidden md:block" style={{ 'min-height': '44px' }}>
-						<div class="mx-auto px-6" style={{ 'max-width': '1800px' }}>
-							<div class={['filter-content', isCompletedPage() ? 'mb-2' : 'mb-6']}>
-								<div class="flex flex-col items-center gap-4">
-									<div class="flex flex-wrap items-center justify-center gap-3">
-										<Loading>
+					<section class="filter-section hidden md:block">
+						<div class="filter-workbench-inner">
+							<div class="filter-workbench-row">
+								<div class="filter-controls-group">
+									<Loading>
+										<FilterDropdown
+											type="platforms"
+											label="Platforms"
+											options={filterOptions().platforms}
+											selectedOptions={selectedPlatforms()}
+										/>
+										<FilterDropdown
+											type="genres"
+											label="Genres"
+											options={filterOptions().genres}
+											selectedOptions={selectedGenres()}
+										/>
+										<Show when={showTiersFilter()}>
 											<FilterDropdown
-												type="platforms"
-												label="Platforms"
-												options={filterOptions().platforms}
-												selectedOptions={selectedPlatforms()}
+												type="tiers"
+												label="Tiers"
+												options={filterOptions().tiers}
+												selectedOptions={selectedTiers()}
 											/>
-											<FilterDropdown
-												type="genres"
-												label="Genres"
-												options={filterOptions().genres}
-												selectedOptions={selectedGenres()}
-											/>
-											<Show when={showTiersFilter()}>
-												<FilterDropdown
-													type="tiers"
-													label="Tiers"
-													options={filterOptions().tiers}
-													selectedOptions={selectedTiers()}
-												/>
-											</Show>
-										</Loading>
+										</Show>
+									</Loading>
 
-										<FilterToggle label="Co-op" value="Yes" isSelected={selectedCoOp().includes('Yes')} />
-										<span class="mx-1 font-bold text-zinc-600 dark:text-zinc-500">|</span>
+									<FilterToggle label="Co-op" value="Yes" isSelected={selectedCoOp().includes('Yes')} />
 
+									<button
+										type="button"
+										class={['reset-button', { invisible: !canReset() }]}
+										title="Reset all filters"
+										onClick={resetFilters}
+									>
+										<RotateCcw size={15} />
+										<span>Reset</span>
+									</button>
+								</div>
+
+								<div class="sort-controls-group">
+									<Show when={isCompletedPage() && gamesInitialized() && gamesStore.games.length > 0}>
+										<fieldset
+											class="completed-view-switcher desktop-view-switcher"
+											aria-label="Completed games view mode"
+										>
+											<button
+												type="button"
+												class={['completed-view-btn', { active: completedViewMode() === 'grid' }]}
+												aria-pressed={completedViewMode() === 'grid' ? 'true' : 'false'}
+												onClick={() => setCompletedViewMode('grid')}
+											>
+												<LayoutGrid size={15} />
+												<span>Grid</span>
+											</button>
+											<button
+												type="button"
+												class={[
+													'completed-view-btn completed-timeline-btn',
+													{ active: completedViewMode() === 'timeline' },
+												]}
+												aria-pressed={completedViewMode() === 'timeline' ? 'true' : 'false'}
+												onClick={() => setCompletedViewMode('timeline')}
+											>
+												<History size={15} />
+												<span>Timeline</span>
+											</button>
+										</fieldset>
+									</Show>
+
+									<Show when={!(isCompletedPage() && completedViewMode() === 'timeline')}>
 										<Loading>
 											<RatingsSort />
 										</Loading>
-
-										<button
-											type="button"
-											class={[
-												'reset-button flex h-[44px] w-[44px] items-center justify-center rounded-md transition-all',
-												{ invisible: !canReset() },
-											]}
-											title="Reset all filters"
-											onClick={resetFilters}
-										>
-											<RotateCcw size={18} />
-										</button>
-									</div>
+									</Show>
 								</div>
-
-								<Show when={filtersStore.isDesktopSearchOpen}>
-									<div class="desktop-search-row">
-										<Loading>
-											<SearchBar />
-										</Loading>
-									</div>
-								</Show>
 							</div>
+
+							<Show when={filtersStore.isDesktopSearchOpen}>
+								<div class="desktop-search-row">
+									<Loading>
+										<SearchBar />
+									</Loading>
+								</div>
+							</Show>
 						</div>
 					</section>
 				</Show>
@@ -537,17 +565,16 @@ export default function Layout(props: LayoutProps): JSX.Element {
 				<main
 					id="main-content"
 					class={[
-						'bg-[var(--color-background)] px-2 pt-0 pb-6 md:px-6',
-						isCompletedPage() ? 'md:pt-1' : 'md:pt-4',
+						'bg-[var(--color-background)] px-3 pt-3 pb-6 md:px-6 md:pt-5',
 						{ 'search-open-mobile': isSearchOpen() },
 					]}
 				>
-					<div class="mx-auto" style={{ 'max-width': '1800px' }}>
+					<div class="mx-auto" style={{ 'max-width': '1752px' }}>
 						<Switch fallback={props.children}>
 							<Match when={isHomePage()}>{props.children}</Match>
 							<Match when={isGamesPage()}>
 								<Show when={isCompletedPage() && gamesInitialized() && gamesStore.games.length > 0}>
-									<div class="completed-view-bar">
+									<div class="completed-view-bar md:hidden">
 										<fieldset class="completed-view-switcher" aria-label="Completed games view mode">
 											<button
 												type="button"
@@ -555,7 +582,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 												aria-pressed={completedViewMode() === 'grid' ? 'true' : 'false'}
 												onClick={() => setCompletedViewMode('grid')}
 											>
-												<LayoutGrid size={16} />
+												<LayoutGrid size={15} />
 												<span>Game Grid</span>
 											</button>
 											<button
@@ -567,13 +594,8 @@ export default function Layout(props: LayoutProps): JSX.Element {
 												aria-pressed={completedViewMode() === 'timeline' ? 'true' : 'false'}
 												onClick={() => setCompletedViewMode('timeline')}
 											>
-												<span class="timeline-btn-icon" aria-hidden="true">
-													<History size={15} />
-												</span>
+												<History size={15} />
 												<span>Timeline</span>
-												<span class="timeline-btn-spark" aria-hidden="true">
-													<Sparkles size={12} />
-												</span>
 											</button>
 										</fieldset>
 									</div>

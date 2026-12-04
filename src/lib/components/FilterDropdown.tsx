@@ -68,13 +68,7 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 		if (props.type === 'genres') return getGenreColor(option);
 		if (props.type === 'tiers') return getTierColor(option);
 		if (props.type === 'coOp') return getCoOpColor(option);
-		return 'bg-gray-600 text-white';
-	}
-
-	function getButtonColorClasses(): string {
-		return selected().length === 0
-			? 'bg-surface hover:bg-accent hover:text-accent-foreground border-0'
-			: 'bg-accent text-accent-foreground border-0';
+		return 'platform-pc-badge';
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
@@ -126,11 +120,7 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 			<button
 				ref={setTriggerEl}
 				type="button"
-				class={[
-					'filter-button flex items-center gap-2 rounded-md py-2 text-sm transition-colors',
-					getButtonColorClasses(),
-					{ selected: selected().length > 0 },
-				]}
+				class={['filter-button', { selected: selected().length > 0, open: isOpen() }]}
 				onClick={() => setIsOpen((o) => !o)}
 				onKeyDown={handleKeydown}
 				aria-expanded={isOpen() ? 'true' : 'false'}
@@ -139,28 +129,23 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 			>
 				<Switch>
 					<Match when={props.type === 'platforms'}>
-						<Monitor size={16} class="text-gray-600 dark:text-gray-400" />
+						<Monitor size={15} class="filter-trigger-icon" />
 					</Match>
 					<Match when={props.type === 'genres'}>
-						<Tag size={16} class="text-gray-600 dark:text-gray-400" />
+						<Tag size={15} class="filter-trigger-icon" />
 					</Match>
 					<Match when={props.type === 'tiers'}>
-						<Trophy size={16} class="text-gray-600 dark:text-gray-400" />
+						<Trophy size={15} class="filter-trigger-icon" />
 					</Match>
 					<Match when={props.type === 'coOp'}>
-						<Users size={16} class="text-gray-600 dark:text-gray-400" />
+						<Users size={15} class="filter-trigger-icon" />
 					</Match>
 				</Switch>
 				<span class="filter-label">{props.label}</span>
-				<ChevronDown
-					size={16}
-					class="dropdown-arrow text-gray-600 transition-transform duration-200 dark:text-gray-400"
-				/>
 				<Show when={selected().length > 0}>
-					<span class="selected-count bg-accent text-accent-foreground rounded-full px-2 py-1 text-xs">
-						{selected().length}
-					</span>
+					<span class="selected-count">{selected().length}</span>
 				</Show>
+				<ChevronDown size={14} class={isOpen() ? 'dropdown-arrow rotated' : 'dropdown-arrow'} />
 			</button>
 
 			<Show when={isOpen()}>
@@ -192,10 +177,10 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 						</div>
 
 						<Show when={selected().length > 0}>
-							<div class="filter-actions mt-3 flex justify-center">
+							<div class="filter-actions">
 								<button
 									type="button"
-									class="flex cursor-pointer items-center gap-1 text-xs text-blue-400 transition-colors hover:text-blue-300"
+									class="clear-dropdown-btn"
 									onClick={(event) => {
 										event.stopPropagation();
 										selectAll();
@@ -203,14 +188,15 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 									aria-label="Clear all filters"
 									title="Clear all"
 								>
-									<RotateCcw size={18} />
+									<RotateCcw size={13} />
+									<span>Clear selection</span>
 								</button>
 							</div>
 						</Show>
 
 						<Show when={props.options.length === 0}>
 							<div class="empty-state py-2 text-center">
-								<span class="text-muted-foreground text-sm">No {props.label.toLowerCase()} available</span>
+								<span class="text-sm">No {props.label.toLowerCase()} available</span>
 							</div>
 						</Show>
 					</div>

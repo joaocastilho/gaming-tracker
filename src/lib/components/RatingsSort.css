@@ -1,48 +1,65 @@
 .ratings-sort {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: 2px;
 	flex-wrap: wrap;
+	margin: 0;
+	padding: 3px;
+	border-radius: 9px;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+}
+
+.light .ratings-sort {
+	background: var(--color-surface-elevated);
 }
 
 .ratings-sort .sort-button {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.35rem;
-	padding: 0.35rem 0.6rem;
-	border-radius: 0.375rem;
-	border: 1px solid transparent;
+	gap: 5px;
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 6px;
+	border: none;
 	background-color: transparent;
 	cursor: pointer;
-	transition: all 0.2s ease;
+	transition:
+		background-color var(--transition-fast),
+		color var(--transition-fast),
+		box-shadow var(--transition-fast);
 	color: var(--color-text-secondary);
+	white-space: nowrap;
 }
 
-.ratings-sort .sort-button:hover {
-	background-color: rgba(99, 102, 241, 0.04);
-	color: var(--color-text-primary);
-}
-
-.light .ratings-sort .sort-button:hover {
-	background-color: var(--color-hover);
+@media (hover: hover) {
+	.ratings-sort .sort-button:hover:not(.active) {
+		background-color: var(--color-hover);
+		color: var(--color-text-primary);
+	}
 }
 
 .ratings-sort .sort-button.active {
-	background-color: var(--color-surface);
-	border-color: var(--color-border);
+	background-color: var(--color-surface-elevated);
 	color: var(--color-text-primary);
-	font-weight: 500;
+	font-weight: 600;
+	box-shadow: var(--shadow-sm);
+}
+
+.light .ratings-sort .sort-button.active {
+	background-color: var(--color-surface);
 }
 
 .ratings-sort .sort-field-label {
-	font-size: 0.9rem;
+	font-size: var(--text-sm);
 }
 
-.sort-icon {
-	width: 20px;
-	height: 20px;
+.ratings-sort .sort-icon {
+	color: var(--color-text-tertiary);
+	flex-shrink: 0;
 }
 
-.sort-direction-icon {
-	opacity: 0.7;
+.ratings-sort .sort-button.active .sort-icon,
+.ratings-sort .sort-direction-icon {
+	color: var(--color-accent);
 }

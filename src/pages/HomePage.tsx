@@ -1,13 +1,13 @@
-import { ChevronRight, Clock, Gamepad2, Sparkles } from '@lucide/solid';
+import { ArrowRight, Clock, Gamepad2 } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, For, Match, Switch } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import GameCard from '#lib/components/GameCard.js';
 import { gamesStore } from '#lib/stores/games.js';
 import { imageErrorStore } from '#lib/stores/imageErrors.js';
 import { modalStore } from '#lib/stores/modal.js';
 import { windowSize } from '#lib/stores/window.js';
 import type { Game } from '#lib/types/game.js';
-import { getGenreClasses, getPlatformClasses } from '#lib/utils/colorConstants.js';
+import { computeTotalPlaytimeMinutes, formatMinutes } from '#lib/utils/playtimeUtils.js';
 import { goto } from '#lib/utils/routerBridge.js';
 import './HomePage.css';
 
@@ -28,7 +28,9 @@ function getRecentGridColumns(containerWidth: number, viewportWidth: number): nu
 export default function HomePage(): JSX.Element {
 	const games = createMemo(() => gamesStore.games);
 	const completedGames = createMemo(() => games().filter((g) => g.status === 'Completed'));
+	const plannedGames = createMemo(() => games().filter((g) => g.status === 'Planned'));
 	const playingGames = createMemo(() => games().filter((g) => g.status === 'Playing'));
+	const totalPlayedHours = createMemo(() => formatMinutes(computeTotalPlaytimeMinutes(completedGames())));
 
 	const [recentGridEl, setRecentGridEl] = createSignal<HTMLDivElement | null>(null);
 	const [recentGridWidth, setRecentGridWidth] = createSignal(0);
@@ -98,11 +100,19 @@ export default function HomePage(): JSX.Element {
 				<Switch
 					fallback={
 						<section class="now-playing-section">
+							<div class="np-header">
+								<h1 class="np-heading">Now playing</h1>
+								<Show when={games().length > 0}>
+									<p class="np-summary">
+										{completedGames().length} completed · {plannedGames().length} planned · {totalPlayedHours()} logged
+									</p>
+								</Show>
+							</div>
 							<div class="np-card-empty">
-								<Gamepad2 size={32} />
+								<Gamepad2 size={26} />
 								<div class="np-empty-text">
 									<span class="np-empty-title">No game in progress</span>
-									<span class="np-empty-sub">Mark a game as Playing to track your current session</span>
+									<span class="np-empty-sub">Mark a game as Playing to feature your active session here.</span>
 								</div>
 							</div>
 						</section>
@@ -111,10 +121,10 @@ export default function HomePage(): JSX.Element {
 					<Match when={playingGames().length > 0}>
 						<section class="now-playing-section">
 							<div class="np-header">
-								<span class="np-badge">
-									<Sparkles size={14} />
-									Now Playing
-								</span>
+								<h1 class="np-heading">Now playing</h1>
+								<p class="np-summary">
+									{completedGames().length} completed · {plannedGames().length} planned · {totalPlayedHours()} logged
+								</p>
 							</div>
 							<div class="np-grid">
 								<For each={playingGames()}>
@@ -124,25 +134,20 @@ export default function HomePage(): JSX.Element {
 												class="np-cover"
 												src={coverSource(game.coverImage)}
 												alt=""
-												width={310}
-												height={388}
+												width={320}
+												height={400}
 												fetchpriority={index() < 2 ? 'high' : undefined}
 												decoding="async"
 												onError={handleCoverError}
 											/>
 											<div class="np-shade" aria-hidden="true" />
-											<span class="np-live">
-												<span class="np-live-dot" />
-												Playing
-											</span>
+											<span class="np-live">Playing</span>
 											<div class="np-overlay">
 												<h2 class="np-title">{game.title}</h2>
-												<div class="np-meta">
-													<span class={['chip', getPlatformClasses(game.platform)]}>{game.platform}</span>
-													<span class={['chip', getGenreClasses(game.genre)]}>{game.genre}</span>
-													<span class="chip chip-neutral">{game.year}</span>
-												</div>
-												<div class="np-playtime" title="Time to Beat">
+												<p class="np-meta-line">
+													{game.platform} · {game.genre} · {game.year}
+												</p>
+												<div class="np-playtime">
 													<Clock size={14} />
 													<span class="np-playtime-value">{game.playtime}</span>
 												</div>
@@ -156,10 +161,7 @@ export default function HomePage(): JSX.Element {
 					<Match when={games().length === 0}>
 						<section class="now-playing-section" aria-hidden="true">
 							<div class="np-header">
-								<span class="np-badge">
-									<Sparkles size={14} />
-									Now Playing
-								</span>
+								<h1 class="np-heading">Now playing</h1>
 							</div>
 							<div class="np-grid">
 								<div class="np-card np-card-skeleton" />
@@ -171,12 +173,12 @@ export default function HomePage(): JSX.Element {
 				<section class="recent-section">
 					<div class="section-header">
 						<div class="section-header-left">
-							<h3 class="section-title">Recent Completions</h3>
+							<h2 class="section-title">Recent completions</h2>
 							<p class="section-sub">Last {recentCompletions().length} games finished</p>
 						</div>
 						<button type="button" class="view-all-btn" onClick={viewAllCompleted}>
-							View All
-							<ChevronRight size={16} />
+							<span>View all</span>
+							<ArrowRight size={15} />
 						</button>
 					</div>
 					<div class="recent-grid" ref={setRecentGridEl}>

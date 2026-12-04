@@ -3,6 +3,7 @@
 	width: 100%;
 	aspect-ratio: 2 / 3;
 	margin: 0 auto;
+	border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .cover-container .image-wrapper {
@@ -10,15 +11,12 @@
 	width: 100%;
 	height: 100%;
 	overflow: hidden;
-	border-radius: 8px 8px 0 0;
+	background: var(--color-surface-elevated);
 }
 
 .cover-container .skeleton-loader {
 	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
+	inset: 0;
 	background: var(--color-surface-elevated);
 	overflow: hidden;
 	z-index: 1;
@@ -26,23 +24,18 @@
 	transition: opacity var(--transition-normal);
 }
 
-.cover-container .skeleton-loader::after {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: linear-gradient(90deg, transparent 0%, var(--color-border-subtle) 50%, transparent 100%);
-	animation: skeleton-shimmer 2s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+	.cover-container .skeleton-loader::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, transparent 0%, var(--color-border-subtle) 50%, transparent 100%);
+		animation: skeleton-shimmer 2s ease-in-out infinite;
+	}
 }
 
 .cover-container .skeleton-loader.loaded::after {
 	animation: none;
-}
-
-.light .cover-container .skeleton-loader {
-	background: var(--color-surface-elevated-solid);
 }
 
 .cover-container .cover-image {
@@ -53,11 +46,19 @@
 	position: relative;
 	z-index: 2;
 	opacity: 0;
-	transition: opacity 0.4s ease-in-out;
+	transition:
+		opacity 0.28s ease-out,
+		transform var(--transition-slow);
 }
 
 .cover-container .cover-image.loaded {
 	opacity: 1;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.game-card:hover .cover-container .cover-image.loaded {
+		transform: scale(1.025);
+	}
 }
 
 @keyframes skeleton-shimmer {
@@ -71,67 +72,35 @@
 
 .cover-container .tier-badge {
 	position: absolute;
-	top: 10px;
-	right: 10px;
-	display: flex;
+	top: 9px;
+	right: 9px;
+	display: inline-flex;
 	align-items: center;
-	padding: 6px 12px;
-	border-radius: 4px;
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.02em;
-	backdrop-filter: blur(8px);
-	-webkit-backdrop-filter: blur(8px);
-	min-width: 32px;
 	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: 7px;
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	font-weight: 700;
 	z-index: 10;
-	max-width: calc(100% - 20px);
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	border: 1px solid rgba(255, 255, 255, 0.2);
+	border: 1px solid rgba(255, 255, 255, 0.22);
 	cursor: pointer;
 	transition:
 		transform var(--transition-fast),
 		box-shadow var(--transition-fast);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.cover-container .tier-badge:hover {
-		transform: translateY(-2px) scale(1.05);
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+		transform: scale(1.08);
 	}
 }
 
 .cover-container .tier-text {
-	font-size: 0.85rem;
-	font-weight: 700;
-}
-
-.cover-container .completion-badge {
-	position: absolute;
-	bottom: 10px;
-	left: 10px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 36px;
-	min-height: 36px;
-	background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark, #6366f1) 100%);
-	border-radius: 4px;
-	font-weight: 800;
-	z-index: 10;
-	box-shadow: 0 4px 12px rgba(99, 102, 241, 0.45);
-	border: 2px solid rgba(255, 255, 255, 0.25);
-}
-
-.cover-container .completion-day {
-	font-size: 1rem;
-	font-weight: 800;
-	color: white;
 	line-height: 1;
-	letter-spacing: -0.02em;
 }
 
 .cover-container .editor-controls {
@@ -139,7 +108,7 @@
 	bottom: 8px;
 	left: 8px;
 	display: flex;
-	gap: 4px;
+	gap: 5px;
 	opacity: 0;
 	transition: opacity var(--transition-normal);
 	z-index: 20;
@@ -154,87 +123,53 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 36px;
-	height: 36px;
-	border-radius: 50%;
-	border: 1px solid rgba(255, 255, 255, 0.18);
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	border: 1px solid rgba(255, 255, 255, 0.2);
 	cursor: pointer;
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
 	transition:
 		transform var(--transition-fast),
-		box-shadow var(--transition-fast),
-		background var(--transition-fast),
+		background-color var(--transition-fast),
 		color var(--transition-fast);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .cover-container .edit-btn {
-	background: rgba(0, 0, 0, 0.32);
-	color: rgba(255, 255, 255, 0.82);
+	background: rgba(10, 11, 14, 0.72);
+	color: #ffffff;
 }
 
 @media (hover: hover) {
 	.cover-container .edit-btn:hover {
-		background: rgba(0, 0, 0, 0.72);
-		color: #ffffff;
-		transform: scale(1.1);
-		box-shadow: 0 0 14px rgba(0, 0, 0, 0.45);
+		background: rgba(10, 11, 14, 0.92);
 	}
 }
 
 .cover-container .delete-btn {
-	background: rgba(239, 68, 68, 0.32);
-	color: rgba(255, 255, 255, 0.85);
+	background: rgba(220, 38, 38, 0.76);
+	color: #ffffff;
 }
 
 @media (hover: hover) {
 	.cover-container .delete-btn:hover {
-		background: rgba(239, 68, 68, 0.8);
-		color: #ffffff;
-		transform: scale(1.1);
-		box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
+		background: rgba(220, 38, 38, 0.96);
 	}
 }
 
-@container game-card (max-width: 420px) {
+@container game-card (max-width: 240px) {
 	.cover-container .editor-controls {
-		opacity: 0.42;
-	}
-
-	.game-card:hover .editor-controls,
-	.game-card:focus-within .editor-controls {
-		opacity: 0.8;
-	}
-
-	.cover-container .editor-control-btn {
-		width: 32px;
-		height: 32px;
-		border: 1px solid rgba(255, 255, 255, 0.14);
-		backdrop-filter: none;
-		-webkit-backdrop-filter: none;
-	}
-
-	.cover-container .edit-btn {
-		background: rgba(0, 0, 0, 0.35);
-	}
-
-	.cover-container .delete-btn {
-		background: rgba(180, 30, 30, 0.4);
+		opacity: 0.85;
 	}
 
 	.cover-container .tier-badge {
-		padding: 4px 8px;
-		min-width: 26px;
-		top: 8px;
-		right: 8px;
-		background-color: rgba(0, 0, 0, 0.55);
-		backdrop-filter: none;
-		-webkit-backdrop-filter: none;
-		border: 1px solid rgba(255, 255, 255, 0.1);
-	}
-
-	.cover-container .tier-text {
+		width: 24px;
+		height: 24px;
+		top: 7px;
+		right: 7px;
+		border-radius: 6px;
 		font-size: 0.75rem;
 	}
 }

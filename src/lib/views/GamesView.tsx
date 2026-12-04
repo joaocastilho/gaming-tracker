@@ -39,7 +39,7 @@ export default function GamesView(props: GamesViewProps): JSX.Element {
 				if (width < 768) {
 					setColumns(2);
 				} else {
-					const calc = Math.floor((width + 12) / (300 + 12));
+					const calc = Math.floor((width + 14) / (300 + 14));
 					setColumns(Math.min(5, Math.max(1, calc)));
 				}
 			});
@@ -76,16 +76,19 @@ export default function GamesView(props: GamesViewProps): JSX.Element {
 
 	const itemHeight = createMemo(() => {
 		const width = containerWidth();
-		if (!width) return 600;
-		const cardWidth = width < 768 ? (width - 12) / 2 : 300;
+		if (!width) return 680;
+		const cols = columns();
+		const gap = width < 768 ? 10 : 14;
+		const rowWidth = width < 768 ? width : Math.min(width, cols * 326 + (cols - 1) * gap);
+		const cardWidth = (rowWidth - (cols - 1) * gap) / cols;
 		const coverHeight = cardWidth * 1.5;
-		const infoHeight = width < 768 ? 220 : 250;
-		const paddingBottom = 20;
-		return Math.floor(coverHeight + infoHeight + paddingBottom);
+		const infoHeight = width < 768 ? 182 : 196;
+		const paddingBottom = width < 768 ? 12 : 16;
+		return Math.ceil(coverHeight + infoHeight + paddingBottom);
 	});
 
 	return (
-		<div ref={setContainer} class="game-gallery-container">
+		<div ref={setContainer} class="game-gallery-container" style={{ '--gallery-cols': String(columns()) }}>
 			<Switch>
 				<Match when={(props.filteredGames ?? []).length > 0}>
 					<VirtualList
@@ -96,7 +99,7 @@ export default function GamesView(props: GamesViewProps): JSX.Element {
 						keyExtractor={(row) => row?.id ?? 'row'}
 						className="game-gallery-virtual"
 						renderItem={(row, isPriority) => (
-							<div class="game-row pb-5" style={{ height: `${itemHeight()}px` }}>
+							<div class="game-row" style={{ height: `${itemHeight()}px` }}>
 								<For each={row.games}>
 									{(game, i) => (
 										<GameCard
