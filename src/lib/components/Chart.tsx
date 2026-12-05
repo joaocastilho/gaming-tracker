@@ -61,27 +61,34 @@ export default function ChartComponent(props: ChartProps): JSX.Element {
 		if (!chartInstance) return;
 
 		const isDark = theme === 'dark';
+		const styles = typeof document !== 'undefined' ? getComputedStyle(document.documentElement) : null;
+		const textPrimary = styles?.getPropertyValue('--color-text-primary').trim() || (isDark ? '#e0e0e0' : '#333333');
+		const textSecondary = styles?.getPropertyValue('--color-text-secondary').trim() || (isDark ? '#a0a0a0' : '#666666');
+		const tooltipBg =
+			styles?.getPropertyValue('--color-surface-elevated-solid').trim() || (isDark ? '#1a1c23' : '#ffffff');
+		const borderColor =
+			styles?.getPropertyValue('--color-border').trim() || (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)');
 		const plugins = chartInstance.options.plugins;
 
 		if (plugins?.legend?.labels) {
-			plugins.legend.labels.color = isDark ? '#a0a0a0' : '#666666';
+			plugins.legend.labels.color = textSecondary;
 		}
 		if (plugins?.tooltip) {
-			plugins.tooltip.backgroundColor = isDark ? '#1a1c23' : '#ffffff';
-			plugins.tooltip.titleColor = isDark ? '#e0e0e0' : '#333333';
-			plugins.tooltip.bodyColor = isDark ? '#a0a0a0' : '#666666';
-			plugins.tooltip.borderColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+			plugins.tooltip.backgroundColor = tooltipBg;
+			plugins.tooltip.titleColor = textPrimary;
+			plugins.tooltip.bodyColor = textSecondary;
+			plugins.tooltip.borderColor = borderColor;
 		}
 		if (plugins?.datalabels && !untrack(userDatalabelsColor)) {
-			(plugins.datalabels as { color?: string }).color = isDark ? '#e0e0e0' : '#333333';
+			(plugins.datalabels as { color?: string }).color = textPrimary;
 		}
 
 		const scales = chartInstance.options.scales;
 		if (scales?.x?.ticks) {
-			scales.x.ticks.color = isDark ? '#a0a0a0' : '#666666';
+			scales.x.ticks.color = textSecondary;
 		}
 		if (scales?.y?.ticks) {
-			scales.y.ticks.color = isDark ? '#a0a0a0' : '#666666';
+			scales.y.ticks.color = textSecondary;
 		}
 
 		chartInstance.update('none');
@@ -122,8 +129,8 @@ export default function ChartComponent(props: ChartProps): JSX.Element {
 	);
 
 	createEffect(
-		() => appStore.theme,
-		(theme) => {
+		() => ({ theme: appStore.theme, palette: appStore.palette }),
+		({ theme }) => {
 			if (!chartInstance) return;
 			applyThemeColors(theme);
 		}

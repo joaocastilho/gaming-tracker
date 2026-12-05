@@ -42,13 +42,13 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 			<div class="metadata-grid mb-4 grid grid-cols-2 gap-4 md:mb-6 md:gap-4">
 				<div class="metadata-item">
 					<div
-						class="metadata-label mb-1.5 text-base font-bold tracking-wider uppercase opacity-70"
+						class="metadata-label mb-1.5 w-fit text-base font-bold tracking-wider uppercase opacity-70"
 						style={{ color: 'var(--color-text-tertiary)' }}
 					>
 						Finished Date
 					</div>
 					<div
-						class="metadata-value flex items-center gap-2 text-base font-semibold md:text-lg"
+						class="metadata-value flex w-fit items-center gap-2 text-base font-semibold md:text-lg"
 						style={{ color: 'var(--color-text-primary)' }}
 					>
 						<Flag size={16} class="landscape-icon hidden" />
@@ -58,13 +58,13 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 
 				<div class="metadata-item flex flex-col items-end">
 					<div
-						class="metadata-label mb-1.5 text-base font-bold tracking-wider uppercase opacity-70"
+						class="metadata-label mb-1.5 w-fit text-base font-bold tracking-wider uppercase opacity-70"
 						style={{ color: 'var(--color-text-tertiary)' }}
 					>
 						Year
 					</div>
 					<div
-						class="metadata-value flex items-center gap-2 text-base font-semibold md:text-lg"
+						class="metadata-value flex w-fit items-center gap-2 text-base font-semibold md:text-lg"
 						style={{ color: 'var(--color-text-primary)' }}
 					>
 						<Calendar size={16} class="landscape-icon hidden" />
@@ -77,13 +77,13 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 					fallback={
 						<div class="metadata-item">
 							<div
-								class="metadata-label mb-1.5 text-base font-bold tracking-wider uppercase opacity-70"
+								class="metadata-label mb-1.5 w-fit text-base font-bold tracking-wider uppercase opacity-70"
 								style={{ color: 'var(--color-text-tertiary)' }}
 							>
 								Time to Beat
 							</div>
 							<div
-								class="metadata-value flex items-center gap-2 text-base font-semibold md:text-lg"
+								class="metadata-value flex w-fit items-center gap-2 text-base font-semibold md:text-lg"
 								style={{ color: 'var(--color-text-primary)' }}
 							>
 								<Clock size={16} class="landscape-icon hidden" />
@@ -94,13 +94,13 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 				>
 					<div class="metadata-item">
 						<div
-							class="metadata-label mb-1.5 text-base font-bold tracking-wider uppercase opacity-70"
+							class="metadata-label mb-1.5 w-fit text-base font-bold tracking-wider uppercase opacity-70"
 							style={{ color: 'var(--color-text-tertiary)' }}
 						>
 							Hours Played
 						</div>
 						<div
-							class="metadata-value flex items-center gap-2 text-base font-semibold md:text-lg"
+							class="metadata-value flex w-fit items-center gap-2 text-base font-semibold md:text-lg"
 							style={{ color: 'var(--color-text-primary)' }}
 						>
 							<Clock size={16} class="landscape-icon hidden" />

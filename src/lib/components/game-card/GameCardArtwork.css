@@ -238,3 +238,23 @@
 		font-size: 0.75rem;
 	}
 }
+
+/* Cover art zooms subtly within the frame on hover (compositor-only). */
+.cover-container .cover-image {
+	transition:
+		opacity 0.4s ease-in-out,
+		transform var(--transition-slow);
+	will-change: transform;
+}
+
+@media (hover: hover) {
+	.game-card:hover .cover-container .cover-image {
+		transform: scale(1.05);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.game-card:hover .cover-container .cover-image {
+		transform: none;
+	}
+}

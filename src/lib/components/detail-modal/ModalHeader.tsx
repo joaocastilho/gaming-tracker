@@ -77,14 +77,14 @@ export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 				style={{ color: 'var(--color-text-primary)' }}
 			>
 				<span
-					class="modal-title-text w-full font-semibold md:whitespace-nowrap"
+					class="modal-title-text w-full font-semibold md:w-fit md:max-w-full md:whitespace-nowrap"
 					style={{ 'font-size': titleFontSize() || (browser && window.innerWidth >= 768 ? '1.75rem' : '1.5rem') }}
 				>
 					{props.game.mainTitle}
 				</span>
 				<Show when={props.game.subtitle}>
 					<span
-						class="w-full truncate text-sm font-semibold md:text-base"
+						class="modal-subtitle-text w-full truncate text-sm font-semibold md:w-fit md:max-w-full md:text-base"
 						style={{ 'line-height': '1.2', color: 'var(--color-text-secondary)' }}
 					>
 						{props.game.subtitle}
@@ -100,13 +100,13 @@ export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 						props.onShare?.();
 					}}
 					class={[
-						'flex h-8 cursor-pointer items-center justify-center rounded-full border-none bg-black/10 text-white/80 transition-colors outline-none hover:bg-black/25',
+						'flex h-8 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-hover)] hover:text-[var(--color-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
 						props.linkCopied ? 'gap-1.5 px-3' : 'w-8',
 					]}
 					title="Share"
 					aria-label={`Share ${props.game.title}`}
 				>
-					<Share2 size={18} />
+					<Share2 size={16} />
 					<Show when={props.linkCopied}>
 						<span class="text-xs font-medium">{props.linkCopied}</span>
 					</Show>
@@ -116,10 +116,10 @@ export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 						<button
 							type="button"
 							onClick={() => closeFn()()}
-							class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-none bg-black/10 text-white/80 transition-colors outline-none hover:bg-black/25"
+							class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-hover)] hover:text-[var(--color-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
 							aria-label="Close modal"
 						>
-							<X size={20} />
+							<X size={18} />
 						</button>
 					)}
 				</Show>

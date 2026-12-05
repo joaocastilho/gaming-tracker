@@ -69,7 +69,7 @@ export default function ModalRatings(props: ModalRatingsProps): JSX.Element {
 		<div class="ratings-wrapper mt-6 md:mt-0 md:flex md:flex-1 md:flex-col">
 			<div class="landscape-hidden-title mb-4 flex items-center gap-3 md:mt-auto md:mb-4">
 				<h3
-					class="text-base font-bold tracking-[0.2em] uppercase md:text-lg"
+					class="ratings-heading text-base font-bold tracking-[0.2em] uppercase md:text-lg"
 					style={{ color: 'var(--color-text-tertiary)' }}
 				>
 					Ratings

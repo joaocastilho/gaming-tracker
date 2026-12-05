@@ -19,6 +19,7 @@ import FilterToggle from '#lib/components/FilterToggle.js';
 import Header from '#lib/components/Header.js';
 import NoResults from '#lib/components/NoResults.js';
 import ScrollToTopButton from '#lib/components/ScrollToTopButton.js';
+import { getPaletteById } from '#lib/constants/themes.js';
 import { appStore, type TabValue } from '#lib/stores/app.js';
 import { editorStore } from '#lib/stores/editor.js';
 import { editorModalState } from '#lib/stores/editorModalState.js';
@@ -429,7 +430,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 						? 'Gaming Tracker'
 						: `Gaming Tracker - ${pageTitle()}`}
 			</Title>
-			<Meta name="theme-color" content={appStore.theme === 'dark' ? '#0a0c10' : '#d0cbc4'} />
+			<Meta name="theme-color" content={getPaletteById(appStore.palette).themeColor} />
 			<Meta property="og:title" content={sharedGame() ? `Gaming Tracker - ${sharedGame()?.title}` : 'Gaming Tracker'} />
 			<Meta property="og:type" content="website" />
 			<Meta property="og:description" content={shareDescription()} />
@@ -459,6 +460,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 			/>
 
 			<div class="bg-background text-foreground min-h-screen bg-[var(--color-background)]">
+				<div class="scroll-progress" aria-hidden="true" />
 				<Header
 					onAddGame={() => editorModalState.handleAddGame()}
 					onApplyChanges={() => void editorModalState.handleApplyChanges()}
@@ -466,11 +468,11 @@ export default function Layout(props: LayoutProps): JSX.Element {
 				/>
 
 				<Show when={showFilterSection()}>
-					<section class="filter-section hidden md:block" style={{ 'min-height': '44px' }}>
+					<section class="filter-section hidden md:block" aria-label="Filters" style={{ 'min-height': '44px' }}>
 						<div class="mx-auto px-6" style={{ 'max-width': '1800px' }}>
 							<div class={['filter-content', isCompletedPage() ? 'mb-2' : 'mb-6']}>
 								<div class="flex flex-col items-center gap-4">
-									<div class="flex flex-wrap items-center justify-center gap-3">
+									<div class="filter-rail">
 										<Loading>
 											<FilterDropdown
 												type="platforms"
@@ -495,23 +497,23 @@ export default function Layout(props: LayoutProps): JSX.Element {
 										</Loading>
 
 										<FilterToggle label="Co-op" value="Yes" isSelected={selectedCoOp().includes('Yes')} />
-										<span class="mx-1 font-bold text-zinc-600 dark:text-zinc-500">|</span>
+										<span class="filter-divider" aria-hidden="true" />
 
 										<Loading>
 											<RatingsSort />
 										</Loading>
 
-										<button
-											type="button"
-											class={[
-												'reset-button flex h-[44px] w-[44px] items-center justify-center rounded-md transition-all',
-												{ invisible: !canReset() },
-											]}
-											title="Reset all filters"
-											onClick={resetFilters}
-										>
-											<RotateCcw size={18} />
-										</button>
+										<Show when={canReset()}>
+											<button
+												type="button"
+												class="reset-button flex h-[38px] w-[38px] items-center justify-center rounded-lg"
+												title="Reset all filters"
+												aria-label="Reset all filters"
+												onClick={resetFilters}
+											>
+												<RotateCcw size={17} />
+											</button>
+										</Show>
 									</div>
 								</div>
 
@@ -543,6 +545,9 @@ export default function Layout(props: LayoutProps): JSX.Element {
 					]}
 				>
 					<div class="mx-auto" style={{ 'max-width': '1800px' }}>
+						<Show when={isGamesPage() || isTierlistPage()}>
+							<h1 class="sr-only">{pageTitle()}</h1>
+						</Show>
 						<Switch fallback={props.children}>
 							<Match when={isHomePage()}>{props.children}</Match>
 							<Match when={isGamesPage()}>

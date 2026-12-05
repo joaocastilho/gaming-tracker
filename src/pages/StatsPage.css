@@ -543,7 +543,7 @@
 }
 
 .light .mt-heat-4 {
-	color: #ffffff;
+	color: #1a1206;
 }
 
 .light .mt-heat-5 {
@@ -704,7 +704,7 @@
 .rating-value {
 	font-size: 0.8rem;
 	font-weight: 700;
-	color: var(--color-accent);
+	color: var(--color-accent-text);
 	flex-shrink: 0;
 }
 
@@ -765,12 +765,8 @@
 	height: 32px;
 	border-radius: 8px;
 	flex-shrink: 0;
-	color: var(--color-accent);
-	background: var(--color-accent-bg, rgba(99, 102, 241, 0.1));
-}
-
-.light .backlog-icon {
-	background: rgba(194, 65, 12, 0.1);
+	color: var(--color-accent-text);
+	background: color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
 .backlog-heading {
@@ -803,7 +799,7 @@
 }
 
 .light .backlog-highlight-playing {
-	color: #d97706;
+	color: #92400e;
 }
 
 .journey-progress-summary {
@@ -953,7 +949,7 @@
 }
 
 .light .backlog-playing-total {
-	color: #d97706;
+	color: #92400e;
 }
 
 .backlog-bar {
@@ -977,7 +973,7 @@
 }
 
 .backlog-seg.seg-completed {
-	background: linear-gradient(90deg, var(--color-accent), #818cf8);
+	background: linear-gradient(90deg, var(--color-accent-solid), var(--color-accent-hover));
 }
 
 .backlog-seg.seg-playing {
@@ -991,7 +987,7 @@
 }
 
 .light .backlog-seg.seg-completed {
-	background: linear-gradient(90deg, #4f46e5, #6366f1);
+	background: linear-gradient(90deg, var(--color-accent-solid), var(--color-accent));
 }
 
 .light .backlog-seg.seg-playing {
@@ -1129,7 +1125,7 @@
 	align-items: center;
 	gap: 4px;
 	font-weight: 700;
-	color: var(--color-accent);
+	color: var(--color-accent-text);
 	background: var(--color-accent-bg, rgba(99, 102, 241, 0.12));
 	padding: 2px 8px;
 	border-radius: 6px;
@@ -1196,4 +1192,29 @@
 	.legend-value {
 		font-size: 0.8rem;
 	}
+}
+
+/* === Chiaroscuro elevation + display typography === */
+.stats-intro h1 {
+	font-family: var(--font-display);
+	letter-spacing: -0.03em;
+}
+.section-header h2 {
+	font-family: var(--font-display);
+	letter-spacing: -0.02em;
+}
+.stat-value {
+	font-family: var(--font-display);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.02em;
+}
+.library-total strong {
+	font-family: var(--font-display);
+	font-variant-numeric: tabular-nums;
+}
+.stat-card {
+	border-radius: var(--radius-lg, 18px);
+}
+.chart-card {
+	border-radius: var(--radius-lg, 18px);
 }

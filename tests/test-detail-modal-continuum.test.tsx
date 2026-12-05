@@ -150,8 +150,6 @@ describe('DetailModal continuum', () => {
 		render(() => <DetailModal />);
 
 		const card = getActiveCard();
-		expect(card).not.toHaveClass('md:cursor-grab');
-
 		const title = within(card).getByText('Charlie');
 		const pointerDown = new MouseEvent('pointerdown', {
 			bubbles: true,
@@ -174,6 +172,21 @@ describe('DetailModal continuum', () => {
 		await settle();
 
 		expect(modalStore.activeGame?.id).toBe('3');
+	});
+
+	it('allows dragging from empty card background areas around text in continuum mode', async () => {
+		openAt(2);
+		render(() => <DetailModal />);
+
+		const card = getActiveCard();
+		const detailsBackground = card.querySelector<HTMLElement>('.modal-details-section')!;
+
+		dispatchPointer(detailsBackground, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(window, 'pointermove', { clientX: 550, clientY: 400 });
+		dispatchPointer(window, 'pointerup', { clientX: 550, clientY: 400 });
+		await settle();
+
+		expect(modalStore.activeGame?.id).toBe('4');
 	});
 
 	it('allows dragging from the modal backdrop to navigate in continuum mode', async () => {

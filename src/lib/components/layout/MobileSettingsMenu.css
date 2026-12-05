@@ -167,7 +167,105 @@
 .settings-bottom-sheet .sheet-content {
 	display: flex;
 	flex-direction: column;
+	gap: 8px;
+}
+
+.sheet-appearance {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border-subtle);
+}
+
+.sheet-appearance-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.sheet-appearance-title {
+	font-size: 0.9rem;
+	font-weight: 650;
+	color: var(--color-text-primary);
+}
+
+.sheet-mode-toggle {
+	display: inline-flex;
+	gap: 2px;
+	margin: 0;
+	padding: 3px;
+	border-radius: 10px;
+	background: var(--color-surface-elevated);
+	border: 1px solid var(--color-border-subtle);
+}
+
+.sheet-mode-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 5px 10px;
+	border: none;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--color-text-secondary);
+	font-size: 0.78rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.sheet-mode-btn.active {
+	background: var(--color-accent-solid);
+	color: var(--color-accent-foreground);
+}
+
+.sheet-palette-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.sheet-palette-chip {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 6px;
+	border-radius: 10px;
+	border: 1px solid var(--color-border-subtle);
+	background: var(--color-surface-elevated);
+	color: var(--color-text-primary);
+	cursor: pointer;
+	transition:
+		border-color var(--transition-fast),
+		background-color var(--transition-fast);
+}
+
+.sheet-palette-chip.active {
+	border-color: var(--color-accent);
+	background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface-elevated));
+}
+
+.sheet-palette-swatches {
+	display: inline-flex;
 	gap: 4px;
+}
+
+.sheet-palette-swatches span {
+	width: 12px;
+	height: 12px;
+	border-radius: 999px;
+	border: 1px solid var(--color-border);
+}
+
+.sheet-palette-label {
+	font-size: 0.72rem;
+	font-weight: 600;
+	text-align: center;
+	line-height: 1.2;
 }
 
 .settings-bottom-sheet .sheet-item {

@@ -25,7 +25,7 @@ export default function GameCardHeader(props: GameCardHeaderProps): JSX.Element 
 
 	return (
 		<div class={['title-section', { 'has-subtitle': Boolean(derivedSubtitle()) }]}>
-			<h3 class="game-title" style={{ '--title-font-size': titleFontSize() }}>
+			<h3 class="game-title" aria-level={2} style={{ '--title-font-size': titleFontSize() }}>
 				{derivedMainTitle()}
 			</h3>
 			<Show when={derivedSubtitle()}>

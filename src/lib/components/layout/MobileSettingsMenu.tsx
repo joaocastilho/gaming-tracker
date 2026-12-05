@@ -12,7 +12,8 @@ import {
 	Sun,
 } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, onSettled, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from 'solid-js';
+import { DARK_PALETTES, LIGHT_PALETTES } from '#lib/constants/themes.js';
 import { appStore } from '#lib/stores/app.js';
 import { editorStore } from '#lib/stores/editor.js';
 import { filtersStore } from '#lib/stores/filters.js';
@@ -178,19 +179,50 @@ export default function MobileSettingsMenu(props: MobileSettingsMenuProps): JSX.
 								<span>{linkCopied() ? 'Link copied!' : 'Share'}</span>
 							</button>
 
-							<button
-								type="button"
-								class="sheet-item"
-								onClick={() => {
-									appStore.toggleTheme();
-									props.onClose();
-								}}
-							>
-								<Show when={appStore.theme === 'dark'} fallback={<Moon size={20} />}>
-									<Sun size={20} />
-								</Show>
-								<span>{appStore.theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
-							</button>
+							<div class="sheet-appearance">
+								<div class="sheet-appearance-head">
+									<span class="sheet-appearance-title">Appearance</span>
+									<fieldset class="sheet-mode-toggle" aria-label="Color mode">
+										<button
+											type="button"
+											class={['sheet-mode-btn', { active: appStore.theme === 'dark' }]}
+											aria-pressed={appStore.theme === 'dark' ? 'true' : 'false'}
+											onClick={() => appStore.setTheme('dark')}
+										>
+											<Moon size={14} />
+											<span>Dark</span>
+										</button>
+										<button
+											type="button"
+											class={['sheet-mode-btn', { active: appStore.theme === 'light' }]}
+											aria-pressed={appStore.theme === 'light' ? 'true' : 'false'}
+											onClick={() => appStore.setTheme('light')}
+										>
+											<Sun size={14} />
+											<span>Light</span>
+										</button>
+									</fieldset>
+								</div>
+								<div class="sheet-palette-grid">
+									<For each={appStore.theme === 'dark' ? DARK_PALETTES : LIGHT_PALETTES}>
+										{(palette) => (
+											<button
+												type="button"
+												class={['sheet-palette-chip', { active: appStore.palette === palette.id }]}
+												aria-pressed={appStore.palette === palette.id ? 'true' : 'false'}
+												onClick={() => appStore.setPalette(palette.id)}
+											>
+												<span class="sheet-palette-swatches" aria-hidden="true">
+													<span style={{ background: palette.swatches[0] }} />
+													<span style={{ background: palette.swatches[2] }} />
+													<span style={{ background: palette.swatches[3] }} />
+												</span>
+												<span class="sheet-palette-label">{palette.name}</span>
+											</button>
+										)}
+									</For>
+								</div>
+							</div>
 
 							<Show when={editorStore.editorMode}>
 								<button

@@ -35,12 +35,15 @@ describe('Shell indicators & utility pages', () => {
 		render(() => <ThemeToggle />);
 		flush();
 
-		const btn = screen.getByRole('button', { name: 'Switch to light mode' });
-		fireEvent.click(btn);
+		const trigger = screen.getByRole('button', { name: /Appearance settings \(Dark:/i });
+		fireEvent.click(trigger);
+		flush();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Light' }));
 		flush();
 
 		expect(appStore.theme).toBe('light');
-		expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: /Appearance settings \(Light:/i })).toBeTruthy();
 	});
 
 	it('OfflineIndicator renders status role for offline, pending sync, and syncing states', () => {

@@ -41,6 +41,10 @@ const CONTINUUM_SETTLE_MS = 260;
 const CONTINUUM_TURN_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
 const CONTINUUM_SETTLE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const SWIPE_HINT_KEY = 'gaming-tracker-swipe-hint-seen';
+const INTERACTIVE_CARD_SELECTOR =
+	'button, a, input, select, textarea, label, [role="button"], [contenteditable="true"]';
+const SELECTABLE_TEXT_SELECTOR =
+	'.modal-title-text, .modal-subtitle-text, .badge, .metadata-label, .metadata-value, .ratings-heading, .rating-card, .verdict-tier, .status-badge';
 
 interface LayerAnimation {
 	layer: HTMLElement;
@@ -565,6 +569,18 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 		return target instanceof Element && target.closest('[data-continuum-drag-handle]') !== null;
 	}
 
+	function isCardTarget(target: EventTarget | null): boolean {
+		return target instanceof Element && target.closest('.modal-content') !== null;
+	}
+
+	function isInteractiveCardTarget(target: EventTarget | null): boolean {
+		return target instanceof Element && target.closest(INTERACTIVE_CARD_SELECTOR) !== null;
+	}
+
+	function isSelectableTextTarget(target: EventTarget | null): boolean {
+		return target instanceof Element && target.closest(SELECTABLE_TEXT_SELECTOR) !== null;
+	}
+
 	function handleContinuumPointerDown(event: PointerEvent): void {
 		if (!isContinuum() || continuumPhase() === 'exiting') return;
 		if (event.pointerType === 'touch' || event.button !== 0) return;
@@ -572,7 +588,10 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 
 		const onBackdrop = event.target === overlayElement();
 		if (!onBackdrop) {
-			if (!isDragHandleTarget(event.target)) return;
+			if (!isCardTarget(event.target)) return;
+			if (!isDragHandleTarget(event.target)) {
+				if (isInteractiveCardTarget(event.target) || isSelectableTextTarget(event.target)) return;
+			}
 			event.preventDefault();
 		}
 

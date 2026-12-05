@@ -11,18 +11,16 @@
 	display: flex;
 	align-items: center;
 	color: var(--color-text-primary);
-	min-height: 44px;
+	min-height: 38px;
 	cursor: pointer;
-	transition: all 0.2s ease;
+	transition:
+		background-color var(--transition-fast),
+		color var(--transition-fast);
 }
 
 .filter-dropdown .filter-button:hover:not(.selected) {
-	background-color: rgba(99, 102, 241, 0.04) !important;
-	color: var(--color-text-primary) !important;
-}
-
-.light .filter-dropdown .filter-button:hover:not(.selected) {
 	background-color: var(--color-hover) !important;
+	color: var(--color-text-primary) !important;
 }
 
 .filter-dropdown .filter-button.selected {
@@ -48,8 +46,9 @@
 	color: var(--color-text-secondary);
 }
 
-.filter-dropdown .filter-button:focus {
-	outline: none;
+.filter-dropdown .filter-button:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
 }
 
 .filter-options-dropdown {
@@ -63,11 +62,11 @@
 }
 
 .filter-options-section {
-	background-color: var(--color-background);
-	border: 1px solid var(--color-border);
-	border-radius: 0.5rem;
+	background-color: var(--color-surface-solid);
+	border: 1px solid var(--glass-border);
+	border-radius: 14px;
 	padding: 1rem;
-	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+	box-shadow: var(--shadow-xl);
 }
 
 .filter-options-grid {

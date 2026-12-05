@@ -269,9 +269,9 @@ export default function StatsPage(): JSX.Element {
 								<Hourglass size={16} />
 							</div>
 							<div class="backlog-heading">
-								<h3 id="backlog-title" class="backlog-title">
+								<h2 id="backlog-title" class="backlog-title">
 									Backlog Journey
-								</h3>
+								</h2>
 								<p class="backlog-sub">
 									Hours converting from planned to played —{' '}
 									<span class="backlog-highlight-playing">
@@ -622,10 +622,10 @@ export default function StatsPage(): JSX.Element {
 					</div>
 					<div class="ratings-categories">
 						<div class="rating-category">
-							<h4 class="rating-cat-title" style={{ 'border-bottom-color': '#f43f5e' }}>
+							<h3 class="rating-cat-title" style={{ 'border-bottom-color': '#f43f5e' }}>
 								<Presentation size={16} style={{ color: '#f43f5e' }} />
 								Presentation
-							</h4>
+							</h3>
 							<div class="rating-list">
 								<For each={topRated().presentation}>
 									{(game, i) => (
@@ -650,10 +650,10 @@ export default function StatsPage(): JSX.Element {
 						</div>
 
 						<div class="rating-category">
-							<h4 class="rating-cat-title" style={{ 'border-bottom-color': '#0ea5e9' }}>
+							<h3 class="rating-cat-title" style={{ 'border-bottom-color': '#0ea5e9' }}>
 								<NotebookPen size={16} style={{ color: '#0ea5e9' }} />
 								Story
-							</h4>
+							</h3>
 							<div class="rating-list">
 								<For each={topRated().story}>
 									{(game, i) => (
@@ -678,10 +678,10 @@ export default function StatsPage(): JSX.Element {
 						</div>
 
 						<div class="rating-category">
-							<h4 class="rating-cat-title" style={{ 'border-bottom-color': '#10b981' }}>
+							<h3 class="rating-cat-title" style={{ 'border-bottom-color': '#10b981' }}>
 								<Gamepad2 size={16} style={{ color: '#10b981' }} />
 								Gameplay
-							</h4>
+							</h3>
 							<div class="rating-list">
 								<For each={topRated().gameplay}>
 									{(game, i) => (
@@ -706,10 +706,10 @@ export default function StatsPage(): JSX.Element {
 						</div>
 
 						<div class="rating-category">
-							<h4 class="rating-cat-title" style={{ 'border-bottom-color': '#f59e0b' }}>
+							<h3 class="rating-cat-title" style={{ 'border-bottom-color': '#f59e0b' }}>
 								<Star size={16} style={{ color: '#f59e0b' }} />
 								Score
-							</h4>
+							</h3>
 							<div class="rating-list">
 								<For each={topRated().score}>
 									{(game, i) => (

@@ -115,7 +115,7 @@ self.addEventListener('activate', (event: SwExtendableEvent) => {
 							);
 						})
 						.map((name) => {
-							console.log(`Service Worker: Deleting old cache ${name}`);
+							// cache version changed; old cache removed
 							return caches.delete(name);
 						})
 				);
@@ -393,7 +393,7 @@ async function syncOfflineQueue(): Promise<void> {
 						await cache.delete(request);
 					}
 				} catch {
-					console.log('Failed to sync request:', request.url);
+					// drop failed offline-sync requests; background sync retries
 				}
 			}
 		}

@@ -117,6 +117,27 @@ export default function Header(props: HeaderProps): JSX.Element {
 	return (
 		<header class="header-root mb-0 px-4 py-1 md:mb-3 md:px-6">
 			<div class="header-inner container mx-auto">
+				<div class="header-brand-slot">
+					<button
+						type="button"
+						class="brand-wordmark"
+						onClick={() => void handleNavClick('home')}
+						aria-label="Gaming Tracker home"
+					>
+						<img
+							src="/favicon-32x32.png"
+							srcset="/favicon-32x32.png 1x, /favicon.png 2x"
+							alt=""
+							width="28"
+							height="28"
+							class="brand-icon"
+							decoding="async"
+							aria-hidden="true"
+						/>
+						<span class="brand-name">Gaming Tracker</span>
+					</button>
+				</div>
+
 				<nav class="tabs-nav" aria-label="Primary navigation">
 					<ul class="tabs-list">
 						<For each={navItems()} keyed={(item) => item.id}>

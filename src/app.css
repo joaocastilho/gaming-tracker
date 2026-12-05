@@ -1,11 +1,31 @@
 @import "tailwindcss";
 @import "./lib/styles/fonts.css";
 
-/* ============================================
-   GAMING TRACKER DESIGN SYSTEM
-   Midnight Glass (Dark) + Warm Minimalist (Light)
-   ============================================ */
+/* ============================================================================
+   GAMING TRACKER — "CHIAROSCURO" DESIGN SYSTEM
+   ----------------------------------------------------------------------------
+   Dark:  Obsidian black + luminous indigo, lit from within.
+   Light: Warm paper + deep ink, editorial calm.
+   Signature accent pairing: indigo (action) + gold (distinction).
+   Everything animates on the compositor; everything respects reduced motion.
+   ============================================================================ */
 
+/* ----------------------------------------------------------------------------
+   DISPLAY FONT — Space Grotesk (self-hosted variable, latin)
+   -------------------------------------------------------------------------- */
+@font-face {
+	font-family: "Space Grotesk";
+	font-style: normal;
+	font-weight: 300 700;
+	font-display: swap;
+	src: url("/fonts/space-grotesk-var.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ----------------------------------------------------------------------------
+   BASE
+   -------------------------------------------------------------------------- */
 html,
 body {
 	min-height: 100%;
@@ -25,42 +45,85 @@ a,
 
 html {
 	font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	font-feature-settings: "cv11", "ss01";
+	accent-color: var(--color-accent);
+	scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
 }
 
 body {
 	min-height: 100dvh;
+	background:
+		radial-gradient(1200px 800px at 100% -10%, var(--atmosphere-1), transparent 60%),
+		radial-gradient(1000px 700px at -10% 110%, var(--atmosphere-2), transparent 55%), var(--color-background);
+	background-attachment: fixed;
+}
+
+/* Film-grain atmosphere over everything, never interactive, cheap. */
+body::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	pointer-events: none;
+	opacity: var(--grain-opacity);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Typography helpers */
+.font-display {
+	font-family: var(--font-display);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+
+.tabular {
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: "tnum";
 }
 
 /* ============================================
-   DARK MODE - Midnight Glass Theme
+   DARK MODE — Obsidian
    ============================================ */
 :root {
 	color-scheme: dark;
-	/* Base Background Colors - Deep space with depth */
-	--color-background: #07080a;
-	--color-background-rgb: 7, 8, 10;
-	--color-surface: rgba(13, 17, 23, 0.85);
-	--color-surface-solid: #0d1117;
-	--color-surface-elevated: rgba(17, 24, 34, 0.9);
-	--color-surface-elevated-solid: #111822;
-	--color-surface-completed: rgba(20, 30, 45, 0.9);
-	--color-surface-completed-solid: #141e2d;
-	--color-surface-playing: rgba(16, 32, 24, 0.9);
-	--color-surface-playing-solid: #102018;
-	--color-border: rgba(255, 255, 255, 0.06);
-	--color-border-subtle: rgba(255, 255, 255, 0.04);
-	--color-border-solid: #1e232d;
 
-	/* Text Colors - Enhanced contrast with cool tones */
-	--color-text-primary: #f0f2f5;
-	--color-text-secondary: #a0a8b8;
-	--color-text-tertiary: #8b949e;
-	--color-text-muted: #717684;
+	/* Type */
+	--font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
 
-	/* Accent Colors - Indigo primary + Cyan secondary */
+	/* Base backgrounds — layered obsidian with depth */
+	--color-background: #06070a;
+	--color-background-rgb: 6, 7, 10;
+	--color-surface: rgba(15, 18, 24, 0.92);
+	--color-surface-solid: #0e1116;
+	--color-surface-elevated: rgba(22, 26, 34, 0.95);
+	--color-surface-elevated-solid: #161a22;
+	--color-surface-completed: rgba(16, 26, 24, 0.92);
+	--color-surface-completed-solid: #101a18;
+	--color-surface-playing: rgba(14, 28, 22, 0.92);
+	--color-surface-playing-solid: #0e1c16;
+	--color-border: rgba(255, 255, 255, 0.075);
+	--color-border-subtle: rgba(255, 255, 255, 0.045);
+	--color-border-solid: #232936;
+
+	/* Atmosphere */
+	--atmosphere-1: rgba(99, 102, 241, 0.1);
+	--atmosphere-2: rgba(232, 182, 76, 0.05);
+	--grain-opacity: 0.035;
+
+	/* Text */
+	--color-foreground: var(--color-text-primary);
+	--color-text-primary: #f4f5f7;
+	--color-text-secondary: #a6adbb;
+	--color-text-tertiary: #8b919f;
+	--color-text-muted: #6f7684;
+
+	/* Accents — indigo action + champagne-gold distinction */
 	--color-accent: #6366f1;
 	--color-accent-solid: #4f46e5;
-	--color-accent-text: #818cf8;
+	--color-accent-text: #8b8ef6;
 	--color-accent-hover: #818cf8;
 	--color-accent-secondary: #06b6d4;
 	--color-accent-secondary-hover: #22d3ee;
@@ -68,217 +131,209 @@ body {
 	--color-accent-foreground: #ffffff;
 	--color-primary: var(--color-accent);
 	--color-primary-rgb: var(--color-accent-rgb);
+	--color-highlight: #e8b64c;
+	--color-highlight-text: #1a1407;
+	--color-highlight-rgb: 232, 182, 76;
 
-	/* Danger accent for destructive dialogs */
+	/* Danger */
 	--color-danger: #f87171;
 	--color-danger-strong: #ef4444;
 
-	/* Interactive States */
-	--color-hover: rgba(99, 102, 241, 0.12);
-	--color-active: rgba(99, 102, 241, 0.2);
-	--color-focus-ring: rgba(99, 102, 241, 0.4);
+	/* Interactive */
+	--color-hover: rgba(99, 102, 241, 0.13);
+	--color-active: rgba(99, 102, 241, 0.22);
+	--color-focus-ring: rgba(99, 102, 241, 0.45);
 
-	/* Glassmorphism - Enhanced for dark mode */
-	--glass-bg: rgba(13, 17, 23, 0.85);
-	--glass-border: rgba(255, 255, 255, 0.08);
-	--glass-backdrop: blur(16px) saturate(180%);
+	/* Glass */
+	--glass-bg: rgba(14, 18, 25, 0.72);
+	--glass-border: rgba(255, 255, 255, 0.1);
+	--glass-backdrop: blur(18px) saturate(160%);
 
-	/* Shadows - Multi-layered depth system */
-	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-	--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
-	--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
-	--shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
-	--shadow-glow-secondary: 0 0 20px rgba(6, 182, 212, 0.3);
+	/* Shadows — multi-layered depth */
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+	--shadow-lg: 0 12px 28px -6px rgba(0, 0, 0, 0.6), 0 6px 12px -4px rgba(0, 0, 0, 0.45);
+	--shadow-xl: 0 24px 48px -10px rgba(0, 0, 0, 0.7), 0 10px 20px -6px rgba(0, 0, 0, 0.5);
+	--shadow-glow: 0 0 24px rgba(99, 102, 241, 0.35);
+	--shadow-glow-secondary: 0 0 24px rgba(6, 182, 212, 0.3);
+	--shadow-highlight: 0 0 24px rgba(232, 182, 76, 0.28);
 
-	/* Tier Colors - Vibrant with glow effects */
+	/* Tiers — vibrant with glow */
 	--color-tier-s: #ef4444;
-	--color-tier-s-glow: rgba(239, 68, 68, 0.4);
+	--color-tier-s-glow: rgba(239, 68, 68, 0.45);
 	--color-tier-a: #f97316;
-	--color-tier-a-glow: rgba(249, 115, 22, 0.4);
+	--color-tier-a-glow: rgba(249, 115, 22, 0.45);
 	--color-tier-b: #eab308;
-	--color-tier-b-glow: rgba(234, 179, 8, 0.4);
+	--color-tier-b-glow: rgba(234, 179, 8, 0.45);
 	--color-tier-c: #22c55e;
-	--color-tier-c-glow: rgba(34, 197, 94, 0.4);
+	--color-tier-c-glow: rgba(34, 197, 94, 0.45);
 	--color-tier-d: #06b6d4;
-	--color-tier-d-glow: rgba(6, 182, 212, 0.4);
+	--color-tier-d-glow: rgba(6, 182, 212, 0.45);
 	--color-tier-e: #6b7280;
-	--color-tier-e-glow: rgba(107, 114, 128, 0.4);
+	--color-tier-e-glow: rgba(107, 114, 128, 0.45);
 	--tier-color: var(--color-tier-s);
 
-	/* Platform & Genre Badge Colors - Dark Mode (translucent backgrounds) */
-	/* Pattern: bg-[color]-500/15, text-[color]-300, border-[color]-500/30 */
-
-	/* Platforms */
-	--color-platform-pc-bg: rgba(99, 102, 241, 0.15);
-	--color-platform-pc-text: #a5b4fc;
-	--color-platform-pc-border: rgba(99, 102, 241, 0.3);
-
-	--color-platform-ps5-bg: rgba(14, 165, 233, 0.15);
-	--color-platform-ps5-text: #7dd3fc;
-	--color-platform-ps5-border: rgba(14, 165, 233, 0.3);
-
-	--color-platform-xbox-bg: rgba(34, 197, 94, 0.15);
-	--color-platform-xbox-text: #86efac;
-	--color-platform-xbox-border: rgba(34, 197, 94, 0.3);
-
-	--color-platform-switch-bg: rgba(249, 115, 22, 0.15);
-	--color-platform-switch-text: #fdba74;
-	--color-platform-switch-border: rgba(249, 115, 22, 0.3);
-
-	--color-platform-ps4-bg: rgba(59, 130, 246, 0.15);
-	--color-platform-ps4-text: #93c5fd;
-	--color-platform-ps4-border: rgba(59, 130, 246, 0.3);
-
-	--color-platform-ps2-bg: rgba(100, 116, 139, 0.15);
-	--color-platform-ps2-text: #cbd5e1;
-	--color-platform-ps2-border: rgba(100, 116, 139, 0.3);
-
-	--color-platform-ps3-bg: rgba(113, 113, 122, 0.15);
-	--color-platform-ps3-text: #d4d4d8;
-	--color-platform-ps3-border: rgba(113, 113, 122, 0.3);
-
-	--color-platform-xbox-360-bg: rgba(34, 197, 94, 0.15);
-	--color-platform-xbox-360-text: #86efac;
-	--color-platform-xbox-360-border: rgba(34, 197, 94, 0.3);
-
-	--color-platform-ps1-bg: rgba(156, 163, 175, 0.15);
-	--color-platform-ps1-text: #e5e7eb;
-	--color-platform-ps1-border: rgba(156, 163, 175, 0.3);
-
-	--color-platform-3ds-bg: rgba(220, 38, 38, 0.15);
-	--color-platform-3ds-text: #fca5a5;
-	--color-platform-3ds-border: rgba(220, 38, 38, 0.3);
-
-	--color-platform-n64-bg: rgba(22, 163, 74, 0.15);
-	--color-platform-n64-text: #86efac;
-	--color-platform-n64-border: rgba(22, 163, 74, 0.3);
-
-	--color-platform-gamecube-bg: rgba(79, 70, 229, 0.15);
-	--color-platform-gamecube-text: #a5b4fc;
-	--color-platform-gamecube-border: rgba(79, 70, 229, 0.3);
-
-	--color-platform-gba-bg: rgba(124, 58, 237, 0.15);
-	--color-platform-gba-text: #c4b5fd;
-	--color-platform-gba-border: rgba(124, 58, 237, 0.3);
-
-	--color-platform-xbox-series-bg: rgba(16, 185, 129, 0.15);
-	--color-platform-xbox-series-text: #6ee7b7;
-	--color-platform-xbox-series-border: rgba(16, 185, 129, 0.3);
-
-	--color-platform-dreamcast-bg: rgba(244, 63, 94, 0.15);
-	--color-platform-dreamcast-text: #fda4af;
-	--color-platform-dreamcast-border: rgba(244, 63, 94, 0.3);
-
-	/* Genres */
-	--color-genre-action-bg: rgba(230, 25, 75, 0.15);
-	--color-genre-action-text: #ff6b8b;
-	--color-genre-action-border: rgba(230, 25, 75, 0.3);
-
-	--color-genre-action-adventure-bg: rgba(67, 99, 216, 0.15);
-	--color-genre-action-adventure-text: #8ba4ff;
-	--color-genre-action-adventure-border: rgba(67, 99, 216, 0.3);
-
-	--color-genre-rpg-bg: rgba(255, 225, 25, 0.15);
-	--color-genre-rpg-text: #ffe119;
-	--color-genre-rpg-border: rgba(255, 225, 25, 0.3);
-
-	--color-genre-shooter-bg: rgba(60, 180, 75, 0.15);
-	--color-genre-shooter-text: #4ade80;
-	--color-genre-shooter-border: rgba(60, 180, 75, 0.3);
-
-	--color-genre-horror-bg: rgba(154, 99, 36, 0.18);
-	--color-genre-horror-text: #eab370;
-	--color-genre-horror-border: rgba(154, 99, 36, 0.35);
-
-	--color-genre-metroidvania-bg: rgba(145, 30, 180, 0.15);
-	--color-genre-metroidvania-text: #d896ff;
-	--color-genre-metroidvania-border: rgba(145, 30, 180, 0.3);
-
-	--color-genre-platformer-bg: rgba(240, 50, 230, 0.15);
-	--color-genre-platformer-text: #f472f0;
-	--color-genre-platformer-border: rgba(240, 50, 230, 0.3);
-
-	--color-genre-puzzle-bg: rgba(66, 212, 244, 0.15);
-	--color-genre-puzzle-text: #42d4f4;
-	--color-genre-puzzle-border: rgba(66, 212, 244, 0.3);
-
-	--color-genre-strategy-bg: rgba(0, 128, 128, 0.15);
-	--color-genre-strategy-text: #4dd0e1;
-	--color-genre-strategy-border: rgba(0, 128, 128, 0.3);
-
-	--color-genre-survival-bg: rgba(245, 130, 49, 0.18);
-	--color-genre-survival-text: #fb923c;
-	--color-genre-survival-border: rgba(245, 130, 49, 0.35);
-
-	/* Rating Colors - Enhanced visibility */
+	/* Ratings */
 	--color-rating-presentation: #f43f5e;
 	--color-rating-story: #0ea5e9;
 	--color-rating-gameplay: #10b981;
 	--color-rating-total: #f59e0b;
 
-	/* Status badge colors - shared by the grid card and the detail modal so the
-	   same state never renders in two different colors. */
+	/* Status */
 	--color-status-score-text: #fbbf24;
-	--color-status-score-bg: rgba(245, 158, 11, 0.15);
-	--color-status-score-border: rgba(245, 158, 11, 0.25);
+	--color-status-score-bg: rgba(245, 158, 11, 0.16);
+	--color-status-score-border: rgba(245, 158, 11, 0.28);
 	--color-status-playing-text: #34d399;
-	--color-status-playing-bg: rgba(16, 185, 129, 0.15);
-	--color-status-playing-border: rgba(16, 185, 129, 0.25);
+	--color-status-playing-bg: rgba(16, 185, 129, 0.16);
+	--color-status-playing-border: rgba(16, 185, 129, 0.3);
 	--color-status-planned-text: #60a5fa;
-	--color-status-planned-bg: rgba(59, 130, 246, 0.15);
-	--color-status-planned-border: rgba(59, 130, 246, 0.25);
+	--color-status-planned-bg: rgba(59, 130, 246, 0.16);
+	--color-status-planned-border: rgba(59, 130, 246, 0.3);
 
-	/* Heat Scale - Monthly breakdown (relative 1-5, cold → hot) */
-	--heat-1-bg: rgba(99, 102, 241, 0.2);
+	/* Heat scale */
+	--heat-1-bg: rgba(99, 102, 241, 0.22);
 	--heat-1-text: #c7d2fe;
-	--heat-2-bg: rgba(34, 211, 238, 0.28);
+	--heat-2-bg: rgba(34, 211, 238, 0.3);
 	--heat-2-text: #a5f3fc;
-	--heat-3-bg: rgba(250, 204, 21, 0.34);
+	--heat-3-bg: rgba(250, 204, 21, 0.36);
 	--heat-3-text: #fde047;
-	--heat-4-bg: rgba(249, 115, 22, 0.52);
+	--heat-4-bg: rgba(249, 115, 22, 0.55);
 	--heat-4-text: #fdba74;
 	--heat-5-bg: linear-gradient(135deg, #f97316, #ef4444 60%, #dc2626);
 	--heat-5-text: #fca5a5;
 
-	/* Animations - Smooth transitions */
+	/* Scrollbar */
+	--color-scrollbar-thumb: #3a4150;
+	--color-scrollbar-track: transparent;
+
+	/* Radius + spacing scale */
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 18px;
+	--radius-xl: 24px;
+	--radius-pill: 999px;
+
+	/* Motion */
 	--transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 	--transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-	--transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
-	--transition-bounce: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	--transition-slow: 380ms cubic-bezier(0.4, 0, 0.2, 1);
+	--transition-bounce: 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+	/* Platforms — dark */
+	--color-platform-pc-bg: rgba(99, 102, 241, 0.15);
+	--color-platform-pc-text: #a5b4fc;
+	--color-platform-pc-border: rgba(99, 102, 241, 0.3);
+	--color-platform-ps5-bg: rgba(14, 165, 233, 0.15);
+	--color-platform-ps5-text: #7dd3fc;
+	--color-platform-ps5-border: rgba(14, 165, 233, 0.3);
+	--color-platform-xbox-bg: rgba(34, 197, 94, 0.15);
+	--color-platform-xbox-text: #86efac;
+	--color-platform-xbox-border: rgba(34, 197, 94, 0.3);
+	--color-platform-switch-bg: rgba(249, 115, 22, 0.15);
+	--color-platform-switch-text: #fdba74;
+	--color-platform-switch-border: rgba(249, 115, 22, 0.3);
+	--color-platform-ps4-bg: rgba(59, 130, 246, 0.15);
+	--color-platform-ps4-text: #93c5fd;
+	--color-platform-ps4-border: rgba(59, 130, 246, 0.3);
+	--color-platform-ps2-bg: rgba(100, 116, 139, 0.15);
+	--color-platform-ps2-text: #cbd5e1;
+	--color-platform-ps2-border: rgba(100, 116, 139, 0.3);
+	--color-platform-ps3-bg: rgba(113, 113, 122, 0.15);
+	--color-platform-ps3-text: #d4d4d8;
+	--color-platform-ps3-border: rgba(113, 113, 122, 0.3);
+	--color-platform-xbox-360-bg: rgba(34, 197, 94, 0.15);
+	--color-platform-xbox-360-text: #86efac;
+	--color-platform-xbox-360-border: rgba(34, 197, 94, 0.3);
+	--color-platform-ps1-bg: rgba(156, 163, 175, 0.15);
+	--color-platform-ps1-text: #e5e7eb;
+	--color-platform-ps1-border: rgba(156, 163, 175, 0.3);
+	--color-platform-3ds-bg: rgba(220, 38, 38, 0.15);
+	--color-platform-3ds-text: #fca5a5;
+	--color-platform-3ds-border: rgba(220, 38, 38, 0.3);
+	--color-platform-n64-bg: rgba(22, 163, 74, 0.15);
+	--color-platform-n64-text: #86efac;
+	--color-platform-n64-border: rgba(22, 163, 74, 0.3);
+	--color-platform-gamecube-bg: rgba(79, 70, 229, 0.15);
+	--color-platform-gamecube-text: #a5b4fc;
+	--color-platform-gamecube-border: rgba(79, 70, 229, 0.3);
+	--color-platform-gba-bg: rgba(124, 58, 237, 0.15);
+	--color-platform-gba-text: #c4b5fd;
+	--color-platform-gba-border: rgba(124, 58, 237, 0.3);
+	--color-platform-xbox-series-bg: rgba(16, 185, 129, 0.15);
+	--color-platform-xbox-series-text: #6ee7b7;
+	--color-platform-xbox-series-border: rgba(16, 185, 129, 0.3);
+	--color-platform-dreamcast-bg: rgba(244, 63, 94, 0.15);
+	--color-platform-dreamcast-text: #fda4af;
+	--color-platform-dreamcast-border: rgba(244, 63, 94, 0.3);
+
+	/* Genres — dark */
+	--color-genre-action-bg: rgba(230, 25, 75, 0.15);
+	--color-genre-action-text: #ff6b8b;
+	--color-genre-action-border: rgba(230, 25, 75, 0.3);
+	--color-genre-action-adventure-bg: rgba(67, 99, 216, 0.15);
+	--color-genre-action-adventure-text: #8ba4ff;
+	--color-genre-action-adventure-border: rgba(67, 99, 216, 0.3);
+	--color-genre-rpg-bg: rgba(255, 225, 25, 0.15);
+	--color-genre-rpg-text: #ffe119;
+	--color-genre-rpg-border: rgba(255, 225, 25, 0.3);
+	--color-genre-shooter-bg: rgba(60, 180, 75, 0.15);
+	--color-genre-shooter-text: #4ade80;
+	--color-genre-shooter-border: rgba(60, 180, 75, 0.3);
+	--color-genre-horror-bg: rgba(154, 99, 36, 0.18);
+	--color-genre-horror-text: #eab370;
+	--color-genre-horror-border: rgba(154, 99, 36, 0.35);
+	--color-genre-metroidvania-bg: rgba(145, 30, 180, 0.15);
+	--color-genre-metroidvania-text: #d896ff;
+	--color-genre-metroidvania-border: rgba(145, 30, 180, 0.3);
+	--color-genre-platformer-bg: rgba(240, 50, 230, 0.15);
+	--color-genre-platformer-text: #f472f0;
+	--color-genre-platformer-border: rgba(240, 50, 230, 0.3);
+	--color-genre-puzzle-bg: rgba(66, 212, 244, 0.15);
+	--color-genre-puzzle-text: #42d4f4;
+	--color-genre-puzzle-border: rgba(66, 212, 244, 0.3);
+	--color-genre-strategy-bg: rgba(0, 128, 128, 0.15);
+	--color-genre-strategy-text: #4dd0e1;
+	--color-genre-strategy-border: rgba(0, 128, 128, 0.3);
+	--color-genre-survival-bg: rgba(245, 130, 49, 0.18);
+	--color-genre-survival-text: #fb923c;
+	--color-genre-survival-border: rgba(245, 130, 49, 0.35);
 }
 
 /* ============================================
-   LIGHT MODE - Clean Slate Theme
+   LIGHT MODE — Warm Paper
    ============================================ */
 .light {
 	color-scheme: light;
-	/* Base Background Colors - Warm stone neutrals, deliberately a step below
-	   pure white so cards read as raised panels instead of glaring. */
-	--color-background: #eae6df;
-	--color-background-rgb: 234, 230, 223;
-	--color-surface: #fbfaf7;
-	--color-surface-solid: #fbfaf7;
-	--color-surface-elevated: #f3f0e9;
-	--color-surface-elevated-solid: #f3f0e9;
-	--color-surface-completed: #e7efe6;
-	--color-surface-completed-solid: #e7efe6;
-	--color-surface-playing: #f5eddb;
-	--color-surface-playing-solid: #f5eddb;
-	--color-border: rgba(62, 52, 40, 0.13);
-	--color-border-subtle: rgba(62, 52, 40, 0.07);
-	--color-border-solid: #dbd5c9;
 
-	/* Text Colors - Warm near-black with stone greys */
-	--color-text-primary: #1c1917;
-	--color-text-secondary: #57534e;
-	--color-text-tertiary: #6b665d;
-	--color-text-muted: #837c72;
+	--color-background: #efece4;
+	--color-background-rgb: 239, 236, 228;
+	--color-surface: #fbfaf6;
+	--color-surface-solid: #fbfaf6;
+	--color-surface-elevated: #f3f0e8;
+	--color-surface-elevated-solid: #f3f0e8;
+	--color-surface-completed: #e9f0e8;
+	--color-surface-completed-solid: #e9f0e8;
+	--color-surface-playing: #f3ecda;
+	--color-surface-playing-solid: #f3ecda;
+	--color-border: rgba(48, 40, 28, 0.14);
+	--color-border-subtle: rgba(48, 40, 28, 0.075);
+	--color-border-solid: #ddd6c7;
 
-	/* Accent Colors - Indigo, deepened so hover lands darker not lighter */
+	--atmosphere-1: rgba(99, 102, 241, 0.06);
+	--atmosphere-2: rgba(232, 182, 76, 0.08);
+	--grain-opacity: 0.02;
+
+	--color-text-primary: #1a1814;
+	--color-foreground: var(--color-text-primary);
+	--color-text-secondary: #57534a;
+	--color-text-tertiary: #6e685c;
+	--color-text-muted: #8a8374;
+
 	--color-accent: #4f46e5;
 	--color-accent-solid: #4f46e5;
-	--color-accent-text: #4f46e5;
+	--color-accent-text: #4338ca;
 	--color-accent-hover: #4338ca;
 	--color-accent-secondary: #0f766e;
 	--color-accent-secondary-hover: #115e59;
@@ -286,148 +341,39 @@ body {
 	--color-accent-foreground: #ffffff;
 	--color-primary: var(--color-accent);
 	--color-primary-rgb: var(--color-accent-rgb);
+	--color-highlight: #a67c1c;
+	--color-highlight-text: #ffffff;
+	--color-highlight-rgb: 166, 124, 28;
 
-	/* Interactive States */
-	--color-hover: rgba(79, 70, 229, 0.07);
-	--color-active: rgba(79, 70, 229, 0.15);
-	--color-focus-ring: rgba(79, 70, 229, 0.35);
-
-	/* Glassmorphism - backed off saturation keeps content calm through blur */
-	--glass-bg: rgba(251, 250, 247, 0.82);
-	--glass-border: rgba(62, 52, 40, 0.12);
-	--glass-backdrop: blur(16px) saturate(130%);
-
-	/* Shadows - Warm-tinted so depth never reads as grey smudge */
-	--shadow-sm: 0 1px 2px rgba(41, 33, 24, 0.06);
-	--shadow-md: 0 4px 8px -1px rgba(41, 33, 24, 0.09), 0 2px 4px -2px rgba(41, 33, 24, 0.05);
-	--shadow-lg: 0 10px 20px -3px rgba(41, 33, 24, 0.12), 0 4px 8px -4px rgba(41, 33, 24, 0.07);
-	--shadow-xl: 0 20px 30px -5px rgba(41, 33, 24, 0.14), 0 8px 12px -6px rgba(41, 33, 24, 0.08);
-	--shadow-glow: 0 0 20px rgba(79, 70, 229, 0.1);
-	--shadow-glow-secondary: 0 0 20px rgba(15, 118, 110, 0.1);
-
-	/* Delete/danger accent - red-400 text is invisible on light surfaces */
 	--color-danger: #b91c1c;
 	--color-danger-strong: #dc2626;
 
-	/* Platform Colors - Light Mode (clean pastels on white) */
-	--color-platform-pc-bg: #eef2ff;
-	--color-platform-pc-text: #4338ca;
-	--color-platform-pc-border: #c7d2fe;
+	--color-hover: rgba(79, 70, 229, 0.07);
+	--color-active: rgba(79, 70, 229, 0.14);
+	--color-focus-ring: rgba(79, 70, 229, 0.35);
 
-	--color-platform-ps5-bg: #eff6ff;
-	--color-platform-ps5-text: #1d4ed8;
-	--color-platform-ps5-border: #bfdbfe;
+	--glass-bg: rgba(251, 250, 246, 0.78);
+	--glass-border: rgba(48, 40, 28, 0.12);
+	--glass-backdrop: blur(18px) saturate(140%);
 
-	--color-platform-xbox-bg: #f0fdf4;
-	--color-platform-xbox-text: #15803d;
-	--color-platform-xbox-border: #bbf7d0;
+	--shadow-sm: 0 1px 2px rgba(41, 33, 24, 0.07);
+	--shadow-md: 0 4px 10px -2px rgba(41, 33, 24, 0.1), 0 2px 5px -2px rgba(41, 33, 24, 0.06);
+	--shadow-lg: 0 12px 24px -6px rgba(41, 33, 24, 0.13), 0 5px 12px -4px rgba(41, 33, 24, 0.08);
+	--shadow-xl: 0 24px 44px -10px rgba(41, 33, 24, 0.16), 0 10px 20px -6px rgba(41, 33, 24, 0.09);
+	--shadow-glow: 0 0 24px rgba(79, 70, 229, 0.14);
+	--shadow-glow-secondary: 0 0 24px rgba(15, 118, 110, 0.14);
+	--shadow-highlight: 0 0 24px rgba(166, 124, 28, 0.18);
 
-	--color-platform-switch-bg: #fff7ed;
-	--color-platform-switch-text: #c2410c;
-	--color-platform-switch-border: #fed7aa;
-
-	--color-platform-ps4-bg: #eff6ff;
-	--color-platform-ps4-text: #1d4ed8;
-	--color-platform-ps4-border: #bfdbfe;
-
-	--color-platform-ps2-bg: #f1f0ec;
-	--color-platform-ps2-text: #44403c;
-	--color-platform-ps2-border: #e2ded5;
-
-	--color-platform-ps3-bg: #f4f2ee;
-	--color-platform-ps3-text: #57534e;
-	--color-platform-ps3-border: #e5e1d8;
-
-	--color-platform-xbox-360-bg: #f0fdf4;
-	--color-platform-xbox-360-text: #15803d;
-	--color-platform-xbox-360-border: #bbf7d0;
-
-	--color-platform-ps1-bg: #f5f3ef;
-	--color-platform-ps1-text: #57534e;
-	--color-platform-ps1-border: #e7e3da;
-
-	--color-platform-3ds-bg: #fef2f2;
-	--color-platform-3ds-text: #b91c1c;
-	--color-platform-3ds-border: #fecaca;
-
-	--color-platform-n64-bg: #f0fdf4;
-	--color-platform-n64-text: #166534;
-	--color-platform-n64-border: #bbf7d0;
-
-	--color-platform-gamecube-bg: #eef2ff;
-	--color-platform-gamecube-text: #4338ca;
-	--color-platform-gamecube-border: #c7d2fe;
-
-	--color-platform-gba-bg: #f5f3ff;
-	--color-platform-gba-text: #6d28d9;
-	--color-platform-gba-border: #ddd6fe;
-
-	--color-platform-xbox-series-bg: #f0fdf4;
-	--color-platform-xbox-series-text: #047857;
-	--color-platform-xbox-series-border: #a7f3d0;
-
-	--color-platform-dreamcast-bg: #fff1f2;
-	--color-platform-dreamcast-text: #be123c;
-	--color-platform-dreamcast-border: #fecdd3;
-
-	/* Genre Colors - Light Mode. The dark-mode text hexes are bright
-	   saturated hues meant for dark fills; reused on pale tints they were
-	   effectively unreadable (yellow-on-pale-yellow, cyan-on-pale-cyan).
-	   Each text tone is now the 700-800 shade of the same hue, which clears
-	   ~4.5:1 on its tint. */
-
-	--color-genre-action-bg: #fff1f2;
-	--color-genre-action-text: #be123c;
-	--color-genre-action-border: #fecdd3;
-
-	--color-genre-action-adventure-bg: #eef2ff;
-	--color-genre-action-adventure-text: #1e40af;
-	--color-genre-action-adventure-border: #c7d2fe;
-
-	--color-genre-rpg-bg: #fefce8;
-	--color-genre-rpg-text: #a16207;
-	--color-genre-rpg-border: #fef08a;
-
-	--color-genre-shooter-bg: #f0fdf4;
-	--color-genre-shooter-text: #15803d;
-	--color-genre-shooter-border: #bbf7d0;
-
-	--color-genre-horror-bg: #fdf8f3;
-	--color-genre-horror-text: #78350f;
-	--color-genre-horror-border: #eadbc8;
-
-	--color-genre-metroidvania-bg: #faf5ff;
-	--color-genre-metroidvania-text: #7e22ce;
-	--color-genre-metroidvania-border: #e9d5ff;
-
-	--color-genre-platformer-bg: #fdf4ff;
-	--color-genre-platformer-text: #a21caf;
-	--color-genre-platformer-border: #f5d0fe;
-
-	--color-genre-puzzle-bg: #ecfeff;
-	--color-genre-puzzle-text: #0e7490;
-	--color-genre-puzzle-border: #a5f3fc;
-
-	--color-genre-strategy-bg: #f0fdfa;
-	--color-genre-strategy-text: #115e59;
-	--color-genre-strategy-border: #99f6e4;
-
-	--color-genre-survival-bg: #fff7ed;
-	--color-genre-survival-text: #9a3412;
-	--color-genre-survival-border: #fed7aa;
-
-	/* Status badge colors - light mode keeps the darker text tones for contrast */
 	--color-status-score-text: #92400e;
-	--color-status-score-bg: rgba(245, 158, 11, 0.13);
-	--color-status-score-border: rgba(245, 158, 11, 0.26);
+	--color-status-score-bg: rgba(245, 158, 11, 0.14);
+	--color-status-score-border: rgba(245, 158, 11, 0.28);
 	--color-status-playing-text: #047857;
-	--color-status-playing-bg: rgba(16, 185, 129, 0.09);
-	--color-status-playing-border: rgba(16, 185, 129, 0.2);
+	--color-status-playing-bg: rgba(16, 185, 129, 0.1);
+	--color-status-playing-border: rgba(16, 185, 129, 0.22);
 	--color-status-planned-text: #1d4ed8;
-	--color-status-planned-bg: rgba(59, 130, 246, 0.09);
-	--color-status-planned-border: rgba(59, 130, 246, 0.2);
+	--color-status-planned-bg: rgba(59, 130, 246, 0.1);
+	--color-status-planned-border: rgba(59, 130, 246, 0.22);
 
-	/* Heat Scale - Light mode text stays readable on white surfaces */
 	--heat-1-bg: rgba(99, 102, 241, 0.14);
 	--heat-1-text: #4338ca;
 	--heat-2-bg: rgba(6, 182, 212, 0.18);
@@ -438,10 +384,298 @@ body {
 	--heat-4-text: #ffffff;
 	--heat-5-bg: linear-gradient(135deg, #f97316, #ef4444 60%, #dc2626);
 	--heat-5-text: #ffffff;
+
+	--color-scrollbar-thumb: #c3bbab;
+	--color-scrollbar-track: transparent;
+
+	/* Platforms — light */
+	--color-platform-pc-bg: #eef2ff;
+	--color-platform-pc-text: #4338ca;
+	--color-platform-pc-border: #c7d2fe;
+	--color-platform-ps5-bg: #eff6ff;
+	--color-platform-ps5-text: #1d4ed8;
+	--color-platform-ps5-border: #bfdbfe;
+	--color-platform-xbox-bg: #f0fdf4;
+	--color-platform-xbox-text: #15803d;
+	--color-platform-xbox-border: #bbf7d0;
+	--color-platform-switch-bg: #fff7ed;
+	--color-platform-switch-text: #c2410c;
+	--color-platform-switch-border: #fed7aa;
+	--color-platform-ps4-bg: #eff6ff;
+	--color-platform-ps4-text: #1d4ed8;
+	--color-platform-ps4-border: #bfdbfe;
+	--color-platform-ps2-bg: #f1f0ec;
+	--color-platform-ps2-text: #44403c;
+	--color-platform-ps2-border: #e2ded5;
+	--color-platform-ps3-bg: #f4f2ee;
+	--color-platform-ps3-text: #57534e;
+	--color-platform-ps3-border: #e5e1d8;
+	--color-platform-xbox-360-bg: #f0fdf4;
+	--color-platform-xbox-360-text: #15803d;
+	--color-platform-xbox-360-border: #bbf7d0;
+	--color-platform-ps1-bg: #f5f3ef;
+	--color-platform-ps1-text: #57534e;
+	--color-platform-ps1-border: #e7e3da;
+	--color-platform-3ds-bg: #fef2f2;
+	--color-platform-3ds-text: #b91c1c;
+	--color-platform-3ds-border: #fecaca;
+	--color-platform-n64-bg: #f0fdf4;
+	--color-platform-n64-text: #166534;
+	--color-platform-n64-border: #bbf7d0;
+	--color-platform-gamecube-bg: #eef2ff;
+	--color-platform-gamecube-text: #4338ca;
+	--color-platform-gamecube-border: #c7d2fe;
+	--color-platform-gba-bg: #f5f3ff;
+	--color-platform-gba-text: #6d28d9;
+	--color-platform-gba-border: #ddd6fe;
+	--color-platform-xbox-series-bg: #f0fdf4;
+	--color-platform-xbox-series-text: #047857;
+	--color-platform-xbox-series-border: #a7f3d0;
+	--color-platform-dreamcast-bg: #fff1f2;
+	--color-platform-dreamcast-text: #be123c;
+	--color-platform-dreamcast-border: #fecdd3;
+
+	/* Genres — light */
+	--color-genre-action-bg: #fff1f2;
+	--color-genre-action-text: #be123c;
+	--color-genre-action-border: #fecdd3;
+	--color-genre-action-adventure-bg: #eef2ff;
+	--color-genre-action-adventure-text: #1e40af;
+	--color-genre-action-adventure-border: #c7d2fe;
+	--color-genre-rpg-bg: #fefce8;
+	--color-genre-rpg-text: #a16207;
+	--color-genre-rpg-border: #fef08a;
+	--color-genre-shooter-bg: #f0fdf4;
+	--color-genre-shooter-text: #15803d;
+	--color-genre-shooter-border: #bbf7d0;
+	--color-genre-horror-bg: #fdf8f3;
+	--color-genre-horror-text: #78350f;
+	--color-genre-horror-border: #eadbc8;
+	--color-genre-metroidvania-bg: #faf5ff;
+	--color-genre-metroidvania-text: #7e22ce;
+	--color-genre-metroidvania-border: #e9d5ff;
+	--color-genre-platformer-bg: #fdf4ff;
+	--color-genre-platformer-text: #a21caf;
+	--color-genre-platformer-border: #f5d0fe;
+	--color-genre-puzzle-bg: #ecfeff;
+	--color-genre-puzzle-text: #0e7490;
+	--color-genre-puzzle-border: #a5f3fc;
+	--color-genre-strategy-bg: #f0fdfa;
+	--color-genre-strategy-text: #115e59;
+	--color-genre-strategy-border: #99f6e4;
+	--color-genre-survival-bg: #fff7ed;
+	--color-genre-survival-text: #9a3412;
+	--color-genre-survival-border: #fed7aa;
 }
 
 /* ============================================
-   TIER BADGE STYLES WITH GLOW EFFECTS
+   DARK PALETTE 2 — Verdant Noir
+   ============================================ */
+:root[data-palette="emerald-noir"] {
+	--color-background: #050a08;
+	--color-background-rgb: 5, 10, 8;
+	--color-surface: rgba(12, 22, 18, 0.93);
+	--color-surface-solid: #0c1612;
+	--color-surface-elevated: rgba(18, 32, 26, 0.96);
+	--color-surface-elevated-solid: #12201a;
+	--color-surface-completed: rgba(13, 29, 23, 0.94);
+	--color-surface-completed-solid: #0d1d17;
+	--color-surface-playing: rgba(18, 36, 26, 0.94);
+	--color-surface-playing-solid: #12241a;
+	--color-border: rgba(167, 243, 208, 0.1);
+	--color-border-subtle: rgba(167, 243, 208, 0.055);
+	--color-border-solid: #1e332a;
+
+	--atmosphere-1: rgba(16, 185, 129, 0.12);
+	--atmosphere-2: rgba(234, 179, 8, 0.055);
+
+	--color-text-primary: #f1f6f3;
+	--color-text-secondary: #9fb3a8;
+	--color-text-tertiary: #7f958a;
+	--color-text-muted: #62786d;
+
+	--color-accent: #10b981;
+	--color-accent-solid: #059669;
+	--color-accent-text: #34d399;
+	--color-accent-hover: #34d399;
+	--color-accent-secondary: #14b8a6;
+	--color-accent-secondary-hover: #2dd4bf;
+	--color-accent-rgb: 16, 185, 129;
+	--color-accent-foreground: #ffffff;
+	--color-highlight: #eab308;
+	--color-highlight-rgb: 234, 179, 8;
+
+	--color-hover: rgba(16, 185, 129, 0.13);
+	--color-active: rgba(16, 185, 129, 0.22);
+	--color-focus-ring: rgba(16, 185, 129, 0.45);
+
+	--glass-bg: rgba(11, 20, 16, 0.76);
+	--glass-border: rgba(167, 243, 208, 0.11);
+
+	--shadow-glow: 0 0 24px rgba(16, 185, 129, 0.34);
+	--shadow-glow-secondary: 0 0 24px rgba(20, 184, 166, 0.28);
+
+	--color-scrollbar-thumb: #2b4539;
+}
+
+/* ============================================
+   DARK PALETTE 3 — Crimson Dusk
+   ============================================ */
+:root[data-palette="crimson-velvet"] {
+	--color-background: #0a0608;
+	--color-background-rgb: 10, 6, 8;
+	--color-surface: rgba(21, 14, 18, 0.93);
+	--color-surface-solid: #150e12;
+	--color-surface-elevated: rgba(31, 20, 26, 0.96);
+	--color-surface-elevated-solid: #1f141a;
+	--color-surface-completed: rgba(18, 25, 22, 0.93);
+	--color-surface-completed-solid: #121916;
+	--color-surface-playing: rgba(29, 19, 23, 0.94);
+	--color-surface-playing-solid: #1d1317;
+	--color-border: rgba(254, 205, 211, 0.1);
+	--color-border-subtle: rgba(254, 205, 211, 0.055);
+	--color-border-solid: #36222c;
+
+	--atmosphere-1: rgba(244, 63, 94, 0.12);
+	--atmosphere-2: rgba(251, 146, 60, 0.06);
+
+	--color-text-primary: #faf3f5;
+	--color-text-secondary: #bca7b0;
+	--color-text-tertiary: #9a858f;
+	--color-text-muted: #78646e;
+
+	--color-accent: #f43f5e;
+	--color-accent-solid: #e11d48;
+	--color-accent-text: #fb7185;
+	--color-accent-hover: #fb7185;
+	--color-accent-secondary: #fb923c;
+	--color-accent-secondary-hover: #fdba74;
+	--color-accent-rgb: 244, 63, 94;
+	--color-accent-foreground: #ffffff;
+	--color-highlight: #fb923c;
+	--color-highlight-rgb: 251, 146, 60;
+
+	--color-hover: rgba(244, 63, 94, 0.13);
+	--color-active: rgba(244, 63, 94, 0.22);
+	--color-focus-ring: rgba(244, 63, 94, 0.45);
+
+	--glass-bg: rgba(20, 12, 16, 0.76);
+	--glass-border: rgba(254, 205, 211, 0.11);
+
+	--shadow-glow: 0 0 24px rgba(244, 63, 94, 0.34);
+	--shadow-glow-secondary: 0 0 24px rgba(251, 146, 60, 0.28);
+
+	--color-scrollbar-thumb: #4b313e;
+}
+
+/* ============================================
+   LIGHT PALETTE 2 — Nordic Mist
+   ============================================ */
+.light[data-palette="nordic-mist"] {
+	--color-background: #e8eef4;
+	--color-background-rgb: 232, 238, 244;
+	--color-surface: #f9fbfd;
+	--color-surface-solid: #f9fbfd;
+	--color-surface-elevated: #eef3f8;
+	--color-surface-elevated-solid: #eef3f8;
+	--color-surface-completed: #e7f2ef;
+	--color-surface-completed-solid: #e7f2ef;
+	--color-surface-playing: #e6f0fa;
+	--color-surface-playing-solid: #e6f0fa;
+	--color-border: rgba(15, 23, 42, 0.13);
+	--color-border-subtle: rgba(15, 23, 42, 0.075);
+	--color-border-solid: #cfd9e4;
+
+	--atmosphere-1: rgba(2, 132, 199, 0.08);
+	--atmosphere-2: rgba(13, 148, 136, 0.07);
+
+	--color-text-primary: #0f172a;
+	--color-text-secondary: #475569;
+	--color-text-tertiary: #64748b;
+	--color-text-muted: #7c8ca1;
+
+	--color-accent: #0284c7;
+	--color-accent-solid: #0369a1;
+	--color-accent-text: #0369a1;
+	--color-accent-hover: #075985;
+	--color-accent-secondary: #0d9488;
+	--color-accent-secondary-hover: #0f766e;
+	--color-accent-rgb: 2, 132, 199;
+	--color-accent-foreground: #ffffff;
+	--color-highlight: #0d9488;
+	--color-highlight-rgb: 13, 148, 136;
+
+	--color-hover: rgba(2, 132, 199, 0.08);
+	--color-active: rgba(2, 132, 199, 0.15);
+	--color-focus-ring: rgba(2, 132, 199, 0.35);
+
+	--glass-bg: rgba(249, 251, 253, 0.82);
+	--glass-border: rgba(15, 23, 42, 0.11);
+
+	--shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+	--shadow-md: 0 4px 10px -2px rgba(15, 23, 42, 0.09), 0 2px 5px -2px rgba(15, 23, 42, 0.05);
+	--shadow-lg: 0 12px 24px -6px rgba(15, 23, 42, 0.12), 0 5px 12px -4px rgba(15, 23, 42, 0.07);
+	--shadow-xl: 0 24px 44px -10px rgba(15, 23, 42, 0.15), 0 10px 20px -6px rgba(15, 23, 42, 0.08);
+	--shadow-glow: 0 0 24px rgba(2, 132, 199, 0.18);
+
+	--color-scrollbar-thumb: #b4c3d3;
+}
+
+/* ============================================
+   LIGHT PALETTE 3 — Sage Linen
+   ============================================ */
+.light[data-palette="botanical-linen"] {
+	--color-background: #e8eee7;
+	--color-background-rgb: 232, 238, 231;
+	--color-surface: #f8faf7;
+	--color-surface-solid: #f8faf7;
+	--color-surface-elevated: #eef3ed;
+	--color-surface-elevated-solid: #eef3ed;
+	--color-surface-completed: #e1efe6;
+	--color-surface-completed-solid: #e1efe6;
+	--color-surface-playing: #f2ece0;
+	--color-surface-playing-solid: #f2ece0;
+	--color-border: rgba(19, 32, 24, 0.13);
+	--color-border-subtle: rgba(19, 32, 24, 0.075);
+	--color-border-solid: #cdd8cc;
+
+	--atmosphere-1: rgba(4, 120, 87, 0.075);
+	--atmosphere-2: rgba(194, 65, 12, 0.06);
+
+	--color-text-primary: #132018;
+	--color-text-secondary: #43574a;
+	--color-text-tertiary: #5d7264;
+	--color-text-muted: #768b7d;
+
+	--color-accent: #047857;
+	--color-accent-solid: #047857;
+	--color-accent-text: #065f46;
+	--color-accent-hover: #065f46;
+	--color-accent-secondary: #c2410c;
+	--color-accent-secondary-hover: #9a3412;
+	--color-accent-rgb: 4, 120, 87;
+	--color-accent-foreground: #ffffff;
+	--color-highlight: #c2410c;
+	--color-highlight-rgb: 194, 65, 12;
+
+	--color-hover: rgba(4, 120, 87, 0.08);
+	--color-active: rgba(4, 120, 87, 0.15);
+	--color-focus-ring: rgba(4, 120, 87, 0.35);
+
+	--glass-bg: rgba(248, 250, 247, 0.82);
+	--glass-border: rgba(19, 32, 24, 0.11);
+
+	--shadow-sm: 0 1px 2px rgba(19, 32, 24, 0.06);
+	--shadow-md: 0 4px 10px -2px rgba(19, 32, 24, 0.09), 0 2px 5px -2px rgba(19, 32, 24, 0.05);
+	--shadow-lg: 0 12px 24px -6px rgba(19, 32, 24, 0.12), 0 5px 12px -4px rgba(19, 32, 24, 0.07);
+	--shadow-xl: 0 24px 44px -10px rgba(19, 32, 24, 0.15), 0 10px 20px -6px rgba(19, 32, 24, 0.08);
+	--shadow-glow: 0 0 24px rgba(4, 120, 87, 0.18);
+
+	--color-scrollbar-thumb: #b5c5b4;
+}
+
+/* ============================================
+   TIER BADGE STYLES
    ============================================ */
 .tier-badge {
 	font-weight: 700;
@@ -474,13 +708,13 @@ body {
 
 .tier-badge.tier-b {
 	background: linear-gradient(135deg, var(--color-tier-b) 0%, #ca8a04 100%);
-	color: white;
+	color: #1a1407;
 	box-shadow: 0 2px 12px var(--color-tier-b-glow);
 }
 
 .tier-badge.tier-c {
 	background: linear-gradient(135deg, var(--color-tier-c) 0%, #16a34a 100%);
-	color: white;
+	color: #06210f;
 	box-shadow: 0 2px 12px var(--color-tier-c-glow);
 }
 
@@ -496,7 +730,6 @@ body {
 	box-shadow: 0 2px 12px var(--color-tier-e-glow);
 }
 
-/* Light mode tier adjustments */
 .light .tier-badge {
 	border: 1px solid rgba(0, 0, 0, 0.1);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -586,8 +819,8 @@ body {
    ============================================ */
 .game-card {
 	background: var(--color-surface);
-	border: 0px;
-	border-radius: 8px;
+	border: 1px solid var(--color-border-subtle);
+	border-radius: var(--radius-lg, 16px);
 	box-shadow: var(--shadow-md);
 	transition:
 		background-color var(--transition-normal),
@@ -601,7 +834,7 @@ body {
 	.game-card:hover {
 		transform: translateY(-4px);
 		box-shadow: var(--shadow-xl);
-		border-color: var(--color-border-subtle);
+		border-color: var(--color-border);
 	}
 }
 
@@ -625,7 +858,7 @@ body {
 @media (min-width: 768px) {
 	:root {
 		scrollbar-width: thin;
-		scrollbar-color: var(--color-text-muted) var(--color-background);
+		scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
 	}
 
 	@supports not (scrollbar-color: auto) {
@@ -639,11 +872,11 @@ body {
 		}
 
 		::-webkit-scrollbar-track {
-			background: var(--color-background);
+			background: var(--color-scrollbar-track);
 		}
 
 		::-webkit-scrollbar-thumb {
-			background: var(--color-text-muted);
+			background: var(--color-scrollbar-thumb);
 			border-radius: 4px;
 		}
 
@@ -663,12 +896,11 @@ body {
 	body {
 		scrollbar-width: none;
 		-ms-overflow-style: none;
-		/* Restore pull-to-refresh while maintaining scrollbar hiding */
 	}
 }
 
 /* ============================================
-   SELECTION STYLES
+   SELECTION + FOCUS
    ============================================ */
 ::selection {
 	background: var(--color-accent);
@@ -680,49 +912,95 @@ body {
 	overscroll-behavior: none;
 }
 
-/* ============================================
-   FOCUS STYLES
-   ============================================ */
 :focus-visible {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 2px;
+	border-radius: 4px;
 }
 
 /* ============================================
-   ANIMATION KEYFRAMES
+   KEYFRAMES
    ============================================ */
-
 @keyframes shimmer {
 	0% {
 		transform: translateX(-100%);
 	}
-
 	100% {
 		transform: translateX(100%);
 	}
 }
 
-/* ============================================
-   REDUCED MOTION
-   ============================================ */
-@media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		/* biome-ignore lint/complexity/noImportantStyles: Standard reduced motion pattern */
-		animation-duration: 0.01ms !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Standard reduced motion pattern */
-		animation-iteration-count: 1 !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Standard reduced motion pattern */
-		transition-duration: 0.01ms !important;
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes scale-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes float-soft {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-4px);
+	}
+}
+
+@keyframes pulse-dot {
+	0%,
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	50% {
+		opacity: 0.4;
+		transform: scale(0.7);
+	}
+}
+
+/* Entrance helper: staggered reveal. Only where safe; always ends visible. */
+@media (prefers-reduced-motion: no-preference) {
+	.animate-rise {
+		animation: rise-in 0.5s var(--ease-out-expo) both;
+		animation-delay: var(--rise-delay, 0ms);
+	}
+	.animate-fade {
+		animation: fade-in 0.4s ease both;
+	}
+	.animate-scale {
+		animation: scale-in 0.32s var(--ease-out-expo) both;
 	}
 }
 
 /* ============================================
-   RESPONSIVE IMPROVEMENTS
+   RESPONSIVE + MOTION-SAFE POLISH
    ============================================ */
 @media (max-width: 768px) {
-	/* Disable all card hover transforms on touch devices for smooth scroll */
 	.game-card:hover {
 		transform: none;
 	}
@@ -737,6 +1015,20 @@ body {
 		font-size: 0.7rem;
 		padding: 3px 8px;
 		max-width: 120px;
+	}
+}
+
+/* Honor reduced motion without killing color/background transitions. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		/* biome-ignore lint/complexity/noImportantStyles: Standard reduced motion pattern */
+		animation-duration: 0.01ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: Standard reduced motion pattern */
+		animation-iteration-count: 1 !important;
+		/* biome-ignore lint/complexity/noImportantStyles: Standard reduced motion pattern */
+		transition-duration: 0.01ms !important;
 	}
 }
 
@@ -859,6 +1151,54 @@ body {
 	border-color: var(--color-platform-xbox-360-border);
 }
 
+.platform-ps1-badge {
+	background: var(--color-platform-ps1-bg);
+	color: var(--color-platform-ps1-text);
+	border-color: var(--color-platform-ps1-border);
+}
+
+.platform-ps3-badge {
+	background: var(--color-platform-ps3-bg);
+	color: var(--color-platform-ps3-text);
+	border-color: var(--color-platform-ps3-border);
+}
+
+.platform-3ds-badge {
+	background: var(--color-platform-3ds-bg);
+	color: var(--color-platform-3ds-text);
+	border-color: var(--color-platform-3ds-border);
+}
+
+.platform-n64-badge {
+	background: var(--color-platform-n64-bg);
+	color: var(--color-platform-n64-text);
+	border-color: var(--color-platform-n64-border);
+}
+
+.platform-gamecube-badge {
+	background: var(--color-platform-gamecube-bg);
+	color: var(--color-platform-gamecube-text);
+	border-color: var(--color-platform-gamecube-border);
+}
+
+.platform-gba-badge {
+	background: var(--color-platform-gba-bg);
+	color: var(--color-platform-gba-text);
+	border-color: var(--color-platform-gba-border);
+}
+
+.platform-xbox-series-badge {
+	background: var(--color-platform-xbox-series-bg);
+	color: var(--color-platform-xbox-series-text);
+	border-color: var(--color-platform-xbox-series-border);
+}
+
+.platform-dreamcast-badge {
+	background: var(--color-platform-dreamcast-bg);
+	color: var(--color-platform-dreamcast-text);
+	border-color: var(--color-platform-dreamcast-border);
+}
+
 /* ============================================
    GENRE BADGE STYLES
    ============================================ */
@@ -916,56 +1256,6 @@ body {
 	border-color: var(--color-genre-strategy-border);
 }
 
-/* New unique platform badges */
-.platform-ps1-badge {
-	background: var(--color-platform-ps1-bg);
-	color: var(--color-platform-ps1-text);
-	border-color: var(--color-platform-ps1-border);
-}
-
-.platform-ps3-badge {
-	background: var(--color-platform-ps3-bg);
-	color: var(--color-platform-ps3-text);
-	border-color: var(--color-platform-ps3-border);
-}
-
-.platform-3ds-badge {
-	background: var(--color-platform-3ds-bg);
-	color: var(--color-platform-3ds-text);
-	border-color: var(--color-platform-3ds-border);
-}
-
-.platform-n64-badge {
-	background: var(--color-platform-n64-bg);
-	color: var(--color-platform-n64-text);
-	border-color: var(--color-platform-n64-border);
-}
-
-.platform-gamecube-badge {
-	background: var(--color-platform-gamecube-bg);
-	color: var(--color-platform-gamecube-text);
-	border-color: var(--color-platform-gamecube-border);
-}
-
-.platform-gba-badge {
-	background: var(--color-platform-gba-bg);
-	color: var(--color-platform-gba-text);
-	border-color: var(--color-platform-gba-border);
-}
-
-.platform-xbox-series-badge {
-	background: var(--color-platform-xbox-series-bg);
-	color: var(--color-platform-xbox-series-text);
-	border-color: var(--color-platform-xbox-series-border);
-}
-
-.platform-dreamcast-badge {
-	background: var(--color-platform-dreamcast-bg);
-	color: var(--color-platform-dreamcast-text);
-	border-color: var(--color-platform-dreamcast-border);
-}
-
-/* Genre badges for the active library */
 .genre-survival-badge {
 	background: var(--color-genre-survival-bg);
 	color: var(--color-genre-survival-text);
@@ -996,4 +1286,93 @@ body {
 	transition-property: background-color, border-color, color;
 	transition-duration: var(--transition-normal);
 	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   SCROLL-DRIVEN ANIMATIONS (compositor-only)
+   ============================================ */
+
+/* Top scroll progress hairline, attached to the sticky header. */
+@media (prefers-reduced-motion: no-preference) {
+	.scroll-progress {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 3px;
+		z-index: 60;
+		pointer-events: none;
+		background: linear-gradient(90deg, var(--color-accent), var(--color-accent-secondary));
+		transform-origin: left;
+		transform: scaleX(0);
+		animation: scroll-progress linear;
+		animation-timeline: scroll(root);
+	}
+
+	@keyframes scroll-progress {
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	/* Gentle reveal as sections enter the viewport. Ends visible. */
+	.reveal-on-scroll {
+		animation: reveal-on-scroll linear both;
+		animation-timeline: view();
+		animation-range: entry 0% cover 22%;
+	}
+
+	@keyframes reveal-on-scroll {
+		from {
+			opacity: 0;
+			transform: translateY(18px) scale(0.99);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+}
+
+@supports not (animation-timeline: scroll()) {
+	.scroll-progress {
+		display: none;
+	}
+	.reveal-on-scroll {
+		animation: none;
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Respect users who request higher contrast. */
+@media (prefers-contrast: more) {
+	:root {
+		--color-border: rgba(255, 255, 255, 0.28);
+		--color-border-subtle: rgba(255, 255, 255, 0.18);
+		--color-text-secondary: #d3d8e0;
+		--color-text-tertiary: #c2c8d2;
+		--color-text-muted: #b4bac4;
+	}
+	.light {
+		--color-border: rgba(30, 24, 16, 0.32);
+		--color-border-subtle: rgba(30, 24, 16, 0.2);
+		--color-text-secondary: #3a352c;
+		--color-text-tertiary: #332e25;
+		--color-text-muted: #2c281f;
+	}
+}
+
+/* Forced-colors mode: let system colors drive, keep structure visible. */
+@media (forced-colors: active) {
+	.game-card,
+	.modal-content,
+	.empty-state-card,
+	.header-root .tabs-list,
+	.bottom-navigation {
+		border: 1px solid CanvasText;
+	}
+	:focus-visible {
+		outline: 2px solid Highlight;
+	}
 }

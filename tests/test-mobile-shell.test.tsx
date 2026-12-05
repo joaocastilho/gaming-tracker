@@ -121,9 +121,12 @@ describe('MobileSettingsMenu', () => {
 		flush();
 		expect(onClose).toHaveBeenCalledTimes(1);
 
-		fireEvent.click(screen.getByRole('button', { name: 'Light Mode' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Light' }));
 		flush();
 		expect(appStore.theme).toBe('light');
-		expect(onClose).toHaveBeenCalledTimes(2);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Nordic Mist' }));
+		flush();
+		expect(appStore.palette).toBe('nordic-mist');
 	});
 });

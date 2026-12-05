@@ -109,6 +109,21 @@
 
 .continuum-card {
 	backface-visibility: hidden;
+	cursor: grab;
+}
+
+.continuum-card .modal-title-text,
+.continuum-card .modal-subtitle-text,
+.continuum-card .badge,
+.continuum-card .metadata-label,
+.continuum-card .metadata-value,
+.continuum-card .ratings-heading,
+.continuum-card .rating-card,
+.continuum-card .verdict-tier,
+.continuum-card .status-badge {
+	cursor: text;
+	user-select: text;
+	-webkit-user-select: text;
 }
 
 .continuum-dragging,
