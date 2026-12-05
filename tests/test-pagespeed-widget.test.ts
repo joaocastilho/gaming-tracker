@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	extractPageSpeedScores,
 	formatUpdatedTimestamp,
+	medianPageSpeedScores,
 	type PageSpeedReport,
 	renderPageSpeedSvg,
 } from '../scripts/update-pagespeed';
@@ -39,6 +40,41 @@ describe('PageSpeed widget generator', () => {
 					},
 				})
 			).toThrow(/accessibility/i);
+		});
+	});
+
+	describe('medianPageSpeedScores', () => {
+		it('computes the per-category median across odd sample counts, filtering single-run outliers', () => {
+			expect(
+				medianPageSpeedScores([
+					{ performance: 82, accessibility: 100, bestPractices: 100, seo: 100 },
+					{ performance: 100, accessibility: 100, bestPractices: 96, seo: 100 },
+					{ performance: 99, accessibility: 95, bestPractices: 100, seo: 100 },
+				])
+			).toEqual({
+				performance: 99,
+				accessibility: 100,
+				bestPractices: 100,
+				seo: 100,
+			});
+		});
+
+		it('averages and rounds the two middle values for even sample counts', () => {
+			expect(
+				medianPageSpeedScores([
+					{ performance: 90, accessibility: 100, bestPractices: 96, seo: 100 },
+					{ performance: 99, accessibility: 100, bestPractices: 100, seo: 100 },
+				])
+			).toEqual({
+				performance: 95,
+				accessibility: 100,
+				bestPractices: 98,
+				seo: 100,
+			});
+		});
+
+		it('throws when given an empty sample list', () => {
+			expect(() => medianPageSpeedScores([])).toThrow(/at least one/i);
 		});
 	});
 

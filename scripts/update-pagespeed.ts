@@ -89,6 +89,27 @@ export function extractPageSpeedScores(payload: unknown): PageSpeedScores {
 	};
 }
 
+function medianNumber(values: readonly number[]): number {
+	const sorted = [...values].sort((a, b) => a - b);
+	const mid = Math.floor(sorted.length / 2);
+	if (sorted.length % 2 === 1) {
+		return sorted[mid];
+	}
+	return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
+export function medianPageSpeedScores(samples: readonly PageSpeedScores[]): PageSpeedScores {
+	if (samples.length === 0) {
+		throw new Error('medianPageSpeedScores requires at least one sample');
+	}
+	return {
+		performance: medianNumber(samples.map((s) => s.performance)),
+		accessibility: medianNumber(samples.map((s) => s.accessibility)),
+		bestPractices: medianNumber(samples.map((s) => s.bestPractices)),
+		seo: medianNumber(samples.map((s) => s.seo)),
+	};
+}
+
 function escapeXml(value: string): string {
 	return value
 		.replace(/&/g, '&amp;')
@@ -224,27 +245,54 @@ export function formatUpdatedTimestamp(date: Date = new Date()): string {
 	return `${date.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
+async function fetchMedianPageSpeedScores(
+	targetUrl: string,
+	strategy: PageSpeedStrategy,
+	apiKey: string,
+	runs: number
+): Promise<{ median: PageSpeedScores; samples: PageSpeedScores[] }> {
+	const samples: PageSpeedScores[] = [];
+	for (let i = 0; i < runs; i++) {
+		samples.push(await fetchViaPageSpeedApi(targetUrl, strategy, apiKey));
+	}
+	return { median: medianPageSpeedScores(samples), samples };
+}
+
+function parseRunCount(raw: string | undefined): number {
+	const parsed = Number.parseInt(raw ?? '', 10);
+	if (!Number.isFinite(parsed) || parsed < 1) return 3;
+	return Math.min(5, parsed);
+}
+
 async function main(): Promise<void> {
 	const url = process.env.PAGESPEED_URL?.trim() || 'https://gaming-tracker.pages.dev';
 	const outDir = process.env.PAGESPEED_OUT_DIR?.trim() || '.pagespeed-out';
 	const apiKey = process.env.PAGESPEED_API_KEY?.trim();
+	const runs = parseRunCount(process.env.PAGESPEED_RUNS);
 	if (!apiKey) {
 		throw new Error('PAGESPEED_API_KEY environment variable is required');
 	}
-	const updatedAt = formatUpdatedTimestamp();
 
-	const [mobile, desktop] = await Promise.all([
-		fetchViaPageSpeedApi(url, 'mobile', apiKey),
-		fetchViaPageSpeedApi(url, 'desktop', apiKey),
-	]);
+	// Warm the edge cache after a fresh deploy before running Lighthouse audits.
+	await fetch(url, { headers: { accept: 'text/html' } }).catch(() => {});
+
+	// Run strategies sequentially and take the median across multiple samples to
+	// filter out single-run PSI lab variance and cold-edge outliers.
+	const mobileResult = await fetchMedianPageSpeedScores(url, 'mobile', apiKey, runs);
+	const desktopResult = await fetchMedianPageSpeedScores(url, 'desktop', apiKey, runs);
+	const mobile = mobileResult.median;
+	const desktop = desktopResult.median;
+	const updatedAt = formatUpdatedTimestamp();
 	const report: PageSpeedReport = { mobile, desktop };
 
 	await writePageSpeedAssets(outDir, report, { url, updatedAt });
 
+	const formatRuns = (samples: readonly PageSpeedScores[]): string => samples.map((s) => s.performance).join(', ');
+
 	process.stdout.write(
-		`PageSpeed Insights for ${url} (${updatedAt})\n` +
-			`  Mobile:  Performance=${mobile.performance}, Accessibility=${mobile.accessibility}, Best Practices=${mobile.bestPractices}, SEO=${mobile.seo}\n` +
-			`  Desktop: Performance=${desktop.performance}, Accessibility=${desktop.accessibility}, Best Practices=${desktop.bestPractices}, SEO=${desktop.seo}\n`
+		`PageSpeed Insights for ${url} (${updatedAt}, median of ${runs} runs)\n` +
+			`  Mobile:  Performance=${mobile.performance} [${formatRuns(mobileResult.samples)}], Accessibility=${mobile.accessibility}, Best Practices=${mobile.bestPractices}, SEO=${mobile.seo}\n` +
+			`  Desktop: Performance=${desktop.performance} [${formatRuns(desktopResult.samples)}], Accessibility=${desktop.accessibility}, Best Practices=${desktop.bestPractices}, SEO=${desktop.seo}\n`
 	);
 }
 
