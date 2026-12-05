@@ -4,10 +4,11 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
+	gap: 2px;
 	text-align: center;
 	overflow: hidden;
 	padding: clamp(2px, 1cqi, 4px) 0;
-	min-height: calc(2.4 * clamp(1.15rem, 8cqi, 1.4rem));
+	min-height: calc(2.35 * clamp(1.2rem, 8.5cqi, 1.5rem));
 }
 
 .game-card .game-title {
