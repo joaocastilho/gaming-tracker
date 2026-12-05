@@ -41,6 +41,8 @@
 	display: flex;
 	flex-direction: column;
 	gap: clamp(2px, 1cqi, 4px);
+	user-select: text;
+	-webkit-user-select: text;
 }
 
 .game-card .card-content-bottom {

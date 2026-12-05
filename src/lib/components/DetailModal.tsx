@@ -41,8 +41,6 @@ const CONTINUUM_SETTLE_MS = 260;
 const CONTINUUM_TURN_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
 const CONTINUUM_SETTLE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const SWIPE_HINT_KEY = 'gaming-tracker-swipe-hint-seen';
-const INTERACTIVE_CARD_SELECTOR =
-	'button, a, input, select, textarea, label, [role="button"], [contenteditable="true"]';
 
 interface LayerAnimation {
 	layer: HTMLElement;
@@ -551,22 +549,20 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 		focusDialog();
 	}
 
+	function hasActiveTextSelection(): boolean {
+		const selection = window.getSelection();
+		return Boolean(selection && !selection.isCollapsed && selection.toString().trim().length > 0);
+	}
+
 	function handleOverlayClick(event: MouseEvent): void {
 		if (event.target !== event.currentTarget) return;
 		if (performance.now() < suppressClickUntil) return;
+		if (hasActiveTextSelection()) return;
 		modalStore.closeModal();
 	}
 
 	function isDragHandleTarget(target: EventTarget | null): boolean {
 		return target instanceof Element && target.closest('[data-continuum-drag-handle]') !== null;
-	}
-
-	function isCardTarget(target: EventTarget | null): boolean {
-		return target instanceof Element && target.closest('.modal-content') !== null;
-	}
-
-	function isInteractiveCardTarget(target: EventTarget | null): boolean {
-		return target instanceof Element && target.closest(INTERACTIVE_CARD_SELECTOR) !== null;
 	}
 
 	function handleContinuumPointerDown(event: PointerEvent): void {
@@ -576,8 +572,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 
 		const onBackdrop = event.target === overlayElement();
 		if (!onBackdrop) {
-			if (!isCardTarget(event.target)) return;
-			if (!isDragHandleTarget(event.target) && isInteractiveCardTarget(event.target)) return;
+			if (!isDragHandleTarget(event.target)) return;
 			event.preventDefault();
 		}
 
@@ -842,7 +837,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 				onClick={handleOverlayClick}
 				onPointerDown={handleContinuumPointerDown}
 				onDragStart={(e) => {
-					if (isContinuum()) e.preventDefault();
+					if (isContinuum() && isDragHandleTarget(e.target)) e.preventDefault();
 				}}
 				onKeyDown={(e) => {
 					if (e.key === 'Escape') modalStore.closeModal();
@@ -989,7 +984,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 								<div class="modal-card-track pointer-events-none flex h-full w-full items-center justify-center md:p-4">
 									<div
 										class={[
-											'modal-content relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-neutral-900 md:h-auto md:max-h-[min(600px,calc((100dvh_-_32px)/1.1))] md:w-[960px] md:max-w-[calc(100%/1.1)] md:cursor-grab md:rounded-xl',
+											'modal-content relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-neutral-900 md:h-auto md:max-h-[min(600px,calc((100dvh_-_32px)/1.1))] md:w-[960px] md:max-w-[calc(100%/1.1)] md:rounded-xl',
 											{
 												'pointer-events-auto shadow-2xl md:shadow-2xl': isCurrent(),
 												'ios-modal': isIOS(),

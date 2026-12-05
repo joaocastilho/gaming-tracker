@@ -108,7 +108,6 @@
 }
 
 .continuum-card {
-	user-select: none;
 	backface-visibility: hidden;
 }
 

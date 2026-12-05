@@ -175,6 +175,66 @@ describe('GameCard Component', () => {
 			expect(onOpenModal).toHaveBeenCalledWith(mockGame, mockDisplayedGames);
 			expect(modalStore.openViewModal).not.toHaveBeenCalled();
 		});
+
+		it('should not open modal on click when text inside the card is selected', async () => {
+			render(() => <GameCard game={mockGame} displayedGames={mockDisplayedGames} />);
+			const title = screen.getByText('Test Game');
+			const selectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+				isCollapsed: false,
+				anchorNode: title.firstChild,
+				focusNode: title.firstChild,
+				toString: () => 'Test',
+			} as unknown as Selection);
+
+			try {
+				await fireEvent.click(title);
+				flush();
+				expect(modalStore.openViewModal).not.toHaveBeenCalled();
+			} finally {
+				selectionSpy.mockRestore();
+			}
+		});
+
+		it('should still open modal on click when selection is collapsed', async () => {
+			render(() => <GameCard game={mockGame} displayedGames={mockDisplayedGames} />);
+			const title = screen.getByText('Test Game');
+			const selectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+				isCollapsed: true,
+				anchorNode: title.firstChild,
+				focusNode: title.firstChild,
+				toString: () => '',
+			} as unknown as Selection);
+
+			try {
+				await fireEvent.click(title);
+				flush();
+				expect(modalStore.openViewModal).toHaveBeenCalled();
+			} finally {
+				selectionSpy.mockRestore();
+			}
+		});
+
+		it('should still open modal on click when selection belongs to another element', async () => {
+			render(() => <GameCard game={mockGame} displayedGames={mockDisplayedGames} />);
+			const card = screen.getByRole('button', { name: /View details for Test Game/i });
+			const externalNode = document.createTextNode('Outside');
+			document.body.appendChild(externalNode);
+			const selectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+				isCollapsed: false,
+				anchorNode: externalNode,
+				focusNode: externalNode,
+				toString: () => 'Outside',
+			} as unknown as Selection);
+
+			try {
+				await fireEvent.click(card);
+				flush();
+				expect(modalStore.openViewModal).toHaveBeenCalled();
+			} finally {
+				selectionSpy.mockRestore();
+				externalNode.remove();
+			}
+		});
 	});
 
 	describe('Desktop Badge Filtering (>= 768px)', () => {

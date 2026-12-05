@@ -31,7 +31,20 @@ export default function GameCard(props: GameCardProps): JSX.Element {
 		return 'var(--color-surface)';
 	});
 
-	function handleCardClick(): void {
+	function hasActiveCardSelection(): boolean {
+		if (typeof window === 'undefined') return false;
+		const selection = window.getSelection();
+		if (!selection || selection.isCollapsed || selection.toString().trim().length === 0) return false;
+		if (!cardElement) return true;
+		const { anchorNode, focusNode } = selection;
+		if (!anchorNode && !focusNode) return true;
+		return (
+			(anchorNode !== null && cardElement.contains(anchorNode)) ||
+			(focusNode !== null && cardElement.contains(focusNode))
+		);
+	}
+
+	function openCardModal(): void {
 		const rect = cardElement?.getBoundingClientRect();
 		const cardRect = rect
 			? {
@@ -49,10 +62,15 @@ export default function GameCard(props: GameCardProps): JSX.Element {
 		}
 	}
 
+	function handleCardClick(): void {
+		if (hasActiveCardSelection()) return;
+		openCardModal();
+	}
+
 	function handleKeyDown(event: KeyboardEvent): void {
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
-			handleCardClick();
+			openCardModal();
 		}
 	}
 

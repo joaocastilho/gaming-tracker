@@ -66,6 +66,14 @@ function getActiveCard(): HTMLElement {
 	return screen.getByRole('document');
 }
 
+function getDragHandle(card: HTMLElement = getActiveCard()): HTMLElement {
+	const handle = card.querySelector<HTMLElement>('[data-continuum-drag-handle]');
+	if (!handle) {
+		throw new Error('Active card does not have a continuum drag handle');
+	}
+	return handle;
+}
+
 const SCROLL_CENTER = 800;
 
 function getCardLayer(card: HTMLElement): HTMLElement {
@@ -137,11 +145,70 @@ describe('DetailModal continuum', () => {
 		expect(screen.getByRole('button', { name: 'View Echo, next game' })).toBeInTheDocument();
 	});
 
-	it('marks the active card as a drag surface so pressing on text does not start a selection', () => {
+	it('allows text selection on the details panel and does not start a continuum drag from text', async () => {
 		openAt(2);
 		render(() => <DetailModal />);
 
-		expect(getActiveCard()).toHaveClass('continuum-card');
+		const card = getActiveCard();
+		expect(card).not.toHaveClass('md:cursor-grab');
+
+		const title = within(card).getByText('Charlie');
+		const pointerDown = new MouseEvent('pointerdown', {
+			bubbles: true,
+			cancelable: true,
+			clientX: 700,
+			clientY: 400,
+			button: 0,
+			buttons: 1,
+		});
+		Object.defineProperties(pointerDown, {
+			pointerId: { value: 1 },
+			pointerType: { value: 'mouse' },
+		});
+
+		title.dispatchEvent(pointerDown);
+		expect(pointerDown.defaultPrevented).toBe(false);
+
+		dispatchPointer(window, 'pointermove', { clientX: 550, clientY: 400 });
+		dispatchPointer(window, 'pointerup', { clientX: 550, clientY: 400 });
+		await settle();
+
+		expect(modalStore.activeGame?.id).toBe('3');
+	});
+
+	it('allows dragging from the modal backdrop to navigate in continuum mode', async () => {
+		openAt(2);
+		render(() => <DetailModal />);
+
+		const overlay = screen.getByRole('dialog');
+		dispatchPointer(overlay, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(window, 'pointermove', { clientX: 560, clientY: 400 });
+		dispatchPointer(window, 'pointerup', { clientX: 560, clientY: 400 });
+		await settle();
+
+		expect(modalStore.activeGame?.id).toBe('4');
+	});
+
+	it('does not close the modal when overlay click fires with an active text selection', async () => {
+		openAt(2);
+		render(() => <DetailModal />);
+
+		const overlay = screen.getByRole('dialog');
+		const title = within(getActiveCard()).getByText('Charlie');
+		const selectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+			isCollapsed: false,
+			anchorNode: title.firstChild,
+			focusNode: title.firstChild,
+			toString: () => 'Charlie',
+		} as unknown as Selection);
+
+		try {
+			await fireEvent.click(overlay);
+			flush();
+			expect(modalStore.isOpen).toBe(true);
+		} finally {
+			selectionSpy.mockRestore();
+		}
 	});
 
 	it('tracks continuum drag via APZ scrollLeft and leaves card and layer transforms untouched', async () => {
@@ -159,7 +226,7 @@ describe('DetailModal continuum', () => {
 		expect(card.style.transform).toBe('');
 		expect(layer.style.transform).toContain('translate3d(0px');
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		await tick();
 
 		expect(layer).not.toHaveClass('continuum-scroll-ready');
@@ -183,7 +250,7 @@ describe('DetailModal continuum', () => {
 		const nextPreview = screen.getByRole('button', { name: 'View Delta, next game' });
 		const previousPreview = screen.getByRole('button', { name: 'View Bravo, previous game' });
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 650, clientY: 400 });
 		await tick();
 
@@ -311,7 +378,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 570, clientY: 400 });
 		await tick();
 
@@ -331,7 +398,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 840, clientY: 400 });
 		await tick();
 
@@ -351,7 +418,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 650, clientY: 400 });
 		await vi.advanceTimersByTimeAsync(100);
 
@@ -373,7 +440,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 590, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 300, clientY: 400, buttons: 0 });
 		await settle();
@@ -387,7 +454,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 590, clientY: 400 });
 		window.dispatchEvent(new Event('blur'));
 		await settle();
@@ -413,7 +480,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 570, clientY: 400 });
 		dispatchPointer(window, 'pointerup', { clientX: 570, clientY: 400 });
 		await tick();
@@ -462,7 +529,7 @@ describe('DetailModal continuum', () => {
 		expect(incomingLayer.style.visibility).toBe('visible');
 		expect(incomingCard).not.toHaveClass('shadow-2xl');
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 570, clientY: 400 });
 		await tick();
 
@@ -497,7 +564,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 900, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 900, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 300, clientY: 400 });
 		await tick();
 
@@ -521,7 +588,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 570, clientY: 400 });
 		dispatchPointer(window, 'pointerup', { clientX: 570, clientY: 400 });
 
@@ -537,7 +604,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		await vi.advanceTimersByTimeAsync(500);
 		dispatchPointer(window, 'pointermove', { clientX: 660, clientY: 400 });
 		dispatchPointer(window, 'pointerup', { clientX: 660, clientY: 400 });
@@ -553,7 +620,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 710, clientY: 480 });
 		dispatchPointer(window, 'pointerup', { clientX: 710, clientY: 480 });
 
@@ -567,7 +634,7 @@ describe('DetailModal continuum', () => {
 
 		const card = getActiveCard();
 
-		dispatchPointer(card, 'pointerdown', { clientX: 700, clientY: 400 });
+		dispatchPointer(getDragHandle(card), 'pointerdown', { clientX: 700, clientY: 400 });
 		dispatchPointer(window, 'pointermove', { clientX: 900, clientY: 400 });
 		dispatchPointer(window, 'pointerup', { clientX: 900, clientY: 400 });
 
