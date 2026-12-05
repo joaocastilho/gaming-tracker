@@ -126,7 +126,6 @@ export default function Header(props: HeaderProps): JSX.Element {
 					>
 						<img
 							src="/favicon-32x32.png"
-							srcset="/favicon-32x32.png 1x, /favicon.png 2x"
 							alt=""
 							width="28"
 							height="28"

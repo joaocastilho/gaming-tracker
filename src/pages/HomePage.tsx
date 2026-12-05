@@ -1,6 +1,6 @@
 import { BarChart3, ChevronRight, Clock, Gamepad2, Sparkles } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Match, Switch } from 'solid-js';
 import GameCard from '#lib/components/GameCard.js';
 import { gamesStore } from '#lib/stores/games.js';
 import { imageErrorStore } from '#lib/stores/imageErrors.js';
@@ -101,38 +101,36 @@ export default function HomePage(): JSX.Element {
 	return (
 		<div class="homepage">
 			<div class="home-content">
-				<Show when={games().length > 0}>
-					<header class="home-masthead">
-						<div class="home-masthead-copy">
-							<h1 class="home-masthead-title">Your Collection</h1>
-							<p class="home-masthead-pulse tabular">
-								<span>
-									<strong>{games().length}</strong> tracked
-								</span>
-								<span class="pulse-sep" aria-hidden="true">
-									·
-								</span>
-								<span>
-									<strong>{completedGames().length}</strong> completed
-								</span>
-								<span class="pulse-sep" aria-hidden="true">
-									·
-								</span>
-								<span>
-									<strong>{totalPlaytimeLabel()}</strong> played
-								</span>
-							</p>
-						</div>
-						<button type="button" class="home-stats-link" onClick={viewStats}>
-							<BarChart3 size={15} aria-hidden="true" />
-							<span>View Stats</span>
-							<ChevronRight size={15} aria-hidden="true" />
-						</button>
-					</header>
-				</Show>
+				<header class="home-masthead">
+					<div class="home-masthead-copy">
+						<h1 class="home-masthead-title">Your Collection</h1>
+						<p class={['home-masthead-pulse tabular', { invisible: games().length === 0 }]}>
+							<span>
+								<strong>{games().length}</strong> tracked
+							</span>
+							<span class="pulse-sep" aria-hidden="true">
+								·
+							</span>
+							<span>
+								<strong>{completedGames().length}</strong> completed
+							</span>
+							<span class="pulse-sep" aria-hidden="true">
+								·
+							</span>
+							<span>
+								<strong>{totalPlaytimeLabel()}</strong> played
+							</span>
+						</p>
+					</div>
+					<button type="button" class="home-stats-link" onClick={viewStats}>
+						<BarChart3 size={15} aria-hidden="true" />
+						<span>View Stats</span>
+						<ChevronRight size={15} aria-hidden="true" />
+					</button>
+				</header>
 				<Switch
 					fallback={
-						<section class="now-playing-section reveal-on-scroll">
+						<section class="now-playing-section">
 							<div class="np-card-empty">
 								<Gamepad2 size={32} />
 								<div class="np-empty-text">
@@ -144,7 +142,7 @@ export default function HomePage(): JSX.Element {
 					}
 				>
 					<Match when={playingGames().length > 0}>
-						<section class="now-playing-section reveal-on-scroll">
+						<section class="now-playing-section">
 							<div class="np-header">
 								<span class="np-badge">
 									<Sparkles size={14} />
@@ -189,7 +187,7 @@ export default function HomePage(): JSX.Element {
 						</section>
 					</Match>
 					<Match when={games().length === 0}>
-						<section class="now-playing-section reveal-on-scroll" aria-hidden="true">
+						<section class="now-playing-section" aria-hidden="true">
 							<div class="np-header">
 								<span class="np-badge">
 									<Sparkles size={14} />
@@ -203,7 +201,7 @@ export default function HomePage(): JSX.Element {
 					</Match>
 				</Switch>
 
-				<section class="recent-section reveal-on-scroll">
+				<section class="recent-section">
 					<div class="section-header">
 						<div class="section-header-left">
 							<h3 class="section-title">Recent Completions</h3>

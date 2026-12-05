@@ -38,6 +38,7 @@ export default function Document(props: DocumentProps): JSX.Element {
 					name="description"
 					content="My personal video game collection with ratings, tier lists, and progress tracking."
 				/>
+				<link rel="preload" href="/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin="" />
 				<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin="" />
 				<link rel="preload" href="/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin="" />
 				<link rel="preload" href="/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin="" />
