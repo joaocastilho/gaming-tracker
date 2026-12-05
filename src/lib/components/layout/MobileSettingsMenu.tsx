@@ -24,6 +24,7 @@ import './MobileSettingsMenu.css';
 export interface MobileSettingsMenuProps {
 	isOpen: boolean;
 	isTierlistPage: boolean;
+	hideFilters?: boolean;
 	onToggle: () => void;
 	onClose: () => void;
 	onFiltersToggle: () => void;
@@ -103,7 +104,7 @@ export default function MobileSettingsMenu(props: MobileSettingsMenuProps): JSX.
 	return (
 		<>
 			<div class="mobile-settings-container md:hidden">
-				<Show when={hasActiveFilters()}>
+				<Show when={!props.hideFilters && hasActiveFilters()}>
 					<button
 						type="button"
 						class="floating-action-button reset-fab"
@@ -115,15 +116,17 @@ export default function MobileSettingsMenu(props: MobileSettingsMenuProps): JSX.
 					</button>
 				</Show>
 
-				<button
-					type="button"
-					class="floating-action-button filter-fab"
-					onClick={() => props.onFiltersToggle()}
-					aria-label="Open filters"
-					title="Filters"
-				>
-					<SlidersHorizontal size={20} />
-				</button>
+				<Show when={!props.hideFilters}>
+					<button
+						type="button"
+						class="floating-action-button filter-fab"
+						onClick={() => props.onFiltersToggle()}
+						aria-label="Open filters"
+						title="Filters"
+					>
+						<SlidersHorizontal size={20} />
+					</button>
+				</Show>
 
 				<button
 					type="button"

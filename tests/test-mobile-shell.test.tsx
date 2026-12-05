@@ -90,6 +90,27 @@ describe('MobileSettingsMenu', () => {
 		expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull();
 	});
 
+	it('hides filter and reset FABs when hideFilters is true', () => {
+		filtersStore.togglePlatform('PC');
+		render(() => (
+			<MobileSettingsMenu
+				isOpen={false}
+				isTierlistPage={false}
+				hideFilters={true}
+				onToggle={vi.fn()}
+				onClose={vi.fn()}
+				onFiltersToggle={vi.fn()}
+				onAddGame={vi.fn()}
+				onOpenLogin={vi.fn()}
+			/>
+		));
+		flush();
+
+		expect(screen.queryByRole('button', { name: 'Open filters' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Open settings' })).toBeTruthy();
+	});
+
 	it('copies link with inline feedback instead of alert and toggles theme', async () => {
 		vi.useFakeTimers();
 		const onClose = vi.fn();

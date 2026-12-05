@@ -161,7 +161,8 @@ export default function Layout(props: LayoutProps): JSX.Element {
 	const isCompletedPage = createMemo(() => currentPage() === 'completed');
 	const isPlannedPage = createMemo(() => currentPage() === 'planned');
 	const isTierlistPage = createMemo(() => currentPage() === 'tierlist');
-	const showFilterSection = createMemo(() => isGamesPage());
+	const isTimelineView = createMemo(() => isCompletedPage() && completedViewMode() === 'timeline');
+	const showFilterSection = createMemo(() => isGamesPage() && !isTimelineView());
 	const showTiersFilter = createMemo(() => !isPlannedPage());
 
 	const filterOptions = createMemo(() => {
@@ -570,7 +571,10 @@ export default function Layout(props: LayoutProps): JSX.Element {
 													{ active: completedViewMode() === 'timeline' },
 												]}
 												aria-pressed={completedViewMode() === 'timeline' ? 'true' : 'false'}
-												onClick={() => setCompletedViewMode('timeline')}
+												onClick={() => {
+													setCompletedViewMode('timeline');
+													setIsFiltersOpen(false);
+												}}
 											>
 												<span class="timeline-btn-icon" aria-hidden="true">
 													<History size={15} />
@@ -700,6 +704,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 						<MobileSettingsMenu
 							isOpen={isSettingsMenuOpen()}
 							isTierlistPage={isTierlistPage()}
+							hideFilters={isTimelineView()}
 							onToggle={() => setIsSettingsMenuOpen((v) => !v)}
 							onClose={() => setIsSettingsMenuOpen(false)}
 							onFiltersToggle={onFiltersToggle}

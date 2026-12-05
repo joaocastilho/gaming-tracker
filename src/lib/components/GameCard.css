@@ -29,6 +29,18 @@
 	--cover-height: auto;
 }
 
+.game-card[data-status="completed"] {
+	border-color: color-mix(in srgb, var(--color-accent) 20%, var(--color-border-subtle));
+}
+
+.game-card[data-status="playing"] {
+	border-color: var(--color-status-playing-border);
+}
+
+.game-card[data-status="planned"] {
+	border-color: var(--color-border-subtle);
+}
+
 @media (hover: hover) {
 	.game-card:hover,
 	.game-card:focus-visible {
