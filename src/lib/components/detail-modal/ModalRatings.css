@@ -23,7 +23,15 @@
 	background: var(--color-surface-elevated);
 	transition:
 		opacity var(--transition-normal),
-		border-color var(--transition-normal);
+		border-color var(--transition-normal),
+		transform var(--transition-fast);
+}
+
+@media (hover: hover) {
+	.rating-card:not(.is-empty):hover {
+		border-color: color-mix(in srgb, var(--rating-accent) 45%, var(--color-border));
+		transform: translateY(-1px);
+	}
 }
 
 .rating-card.is-empty {
