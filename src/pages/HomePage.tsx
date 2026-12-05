@@ -8,6 +8,7 @@ import { modalStore } from '#lib/stores/modal.js';
 import { windowSize } from '#lib/stores/window.js';
 import type { Game } from '#lib/types/game.js';
 import { getGenreClasses, getPlatformClasses } from '#lib/utils/colorConstants.js';
+import { generateSizes, generateSrcset } from '#lib/utils/imageSrcset.js';
 import { computeTotalPlaytimeMinutes, formatMinutes } from '#lib/utils/playtimeUtils.js';
 import { goto } from '#lib/utils/routerBridge.js';
 import './HomePage.css';
@@ -70,6 +71,12 @@ export default function HomePage(): JSX.Element {
 		return `/${coverImage}`;
 	}
 
+	function coverSrcset(coverImage: string): string | undefined {
+		const src = coverSource(coverImage);
+		if (src === PLACEHOLDER_SRC) return undefined;
+		return generateSrcset(src);
+	}
+
 	function handleCoverError(event: Event): void {
 		const target = event.currentTarget;
 		if (!(target instanceof HTMLImageElement)) return;
@@ -80,6 +87,7 @@ export default function HomePage(): JSX.Element {
 			imageErrorStore.markFailed(failedSrc);
 		}
 		target.src = PLACEHOLDER_SRC;
+		target.srcset = '';
 	}
 
 	function handleRecentOpen(game: Game): void {
@@ -122,7 +130,7 @@ export default function HomePage(): JSX.Element {
 							</span>
 						</p>
 					</div>
-					<button type="button" class="home-stats-link" onClick={viewStats}>
+					<button type="button" class="home-stats-link" onClick={viewStats} aria-label="View stats" title="View stats">
 						<BarChart3 size={15} aria-hidden="true" />
 						<span>View Stats</span>
 						<ChevronRight size={15} aria-hidden="true" />
@@ -156,6 +164,8 @@ export default function HomePage(): JSX.Element {
 											<img
 												class="np-cover"
 												src={coverSource(game.coverImage)}
+												srcset={coverSrcset(game.coverImage)}
+												sizes={generateSizes('gallery')}
 												alt=""
 												width={310}
 												height={388}

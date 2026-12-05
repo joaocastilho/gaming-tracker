@@ -96,7 +96,17 @@
 @media (max-width: 639px) {
 	.home-masthead {
 		align-items: center;
+		gap: 8px;
 		padding: 4px 2px 10px;
+	}
+
+	.home-masthead-pulse {
+		flex-wrap: nowrap;
+		gap: 5px;
+		font-size: 0.78rem;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.home-stats-link span {

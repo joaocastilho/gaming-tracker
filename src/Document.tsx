@@ -40,8 +40,6 @@ export default function Document(props: DocumentProps): JSX.Element {
 				/>
 				<link rel="preload" href="/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin="" />
 				<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin="" />
-				<link rel="preload" href="/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin="" />
-				<link rel="preload" href="/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin="" />
 				<link rel="preload" href="/fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin="" />
 
 				<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
