@@ -58,11 +58,12 @@ Manually assigned tiers to games based on overall assessment:
 
 ### 🎨 UI
 
-- Dark and light mode themes
-- Glassmorphism design effects
-- Responsive layout for desktop and mobile, with a bottom navigation bar on small screens
+- **6 color palettes (3 Dark + 3 Light)** with an interactive Appearance picker (desktop popover & mobile settings sheet) that remembers your chosen palette independently for Dark (`Obsidian`, `Verdant Noir`, `Crimson Dusk`) and Light (`Warm Paper`, `Nordic Mist`, `Sage Linen`) modes
+- Subtle status-tinted card surfaces for Completed, Playing, and Planned games across every palette
+- Selectable text in game grid cards and detail modal cards, paired with continuum swipe/drag navigation on the cover image, card background, and modal backdrop
+- Glassmorphism header & filter rail, responsive desktop and mobile layouts, and a bottom navigation bar on small screens
 - Smooth animations and transitions that respect `prefers-reduced-motion`
-- Variable-height cards with pre-computed text measurements for optimal scrolling
+- Smoothly scaled card typography and variable-height cards with pre-computed text measurements for optimal scrolling
 
 ### ✏️ Editing
 
@@ -71,8 +72,9 @@ Manually assigned tiers to games based on overall assessment:
 
 ### 📊 Stats & Backlog Journey
 
-- **Home** — Now Playing poster showcase plus recent completions
-- **Backlog Journey** — Dual segmented bars (Hours + Games) showing Completed (indigo), Playing (amber) and Planned (slate) with counts and hours inside the bars, tracing conversion from backlog to fully played
+- **Home** — Collection masthead with live totals, Now Playing poster showcase, and recent completions
+- **Timeline** — Interactive pan/zoom completion timeline with tier filtering and minimap on the Completed tab
+- **Backlog Journey** — Unified segmented progress bar showing Completed, Playing, and Planned hours and game counts, tracing conversion from backlog to fully played
 - Tier, genre, playtime, score and year-over-year charts plus top-rated lists and a monthly completion heatmap
 
 ### 📦 Offline
