@@ -7,7 +7,7 @@ import { imageErrorStore } from '#lib/stores/imageErrors.js';
 import { offlineStore } from '#lib/stores/offline.js';
 import type { Game } from '#lib/types/game.js';
 import { preloadImage } from '#lib/utils/imagePreload.js';
-import { generateSizes, generateSrcset } from '#lib/utils/imageSrcset.js';
+import { generateSizes, generateTinySrcset } from '#lib/utils/imageSrcset.js';
 import { getTierClass, getTierDisplayName } from '#lib/utils/tierUtils.js';
 import './GameCardArtwork.css';
 
@@ -44,7 +44,7 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 		return baseImage;
 	});
 
-	const srcset = createMemo(() => (!isOffline() ? generateSrcset(effectiveImageSrc()) : undefined));
+	const srcset = createMemo(() => (!isOffline() ? generateTinySrcset(effectiveImageSrc()) : undefined));
 	const completionDay = createMemo(() =>
 		props.game.status === 'Completed' && props.game.finishedDate ? getCompletionDay(props.game.finishedDate) : ''
 	);

@@ -8,7 +8,7 @@ import { modalStore } from '#lib/stores/modal.js';
 import { windowSize } from '#lib/stores/window.js';
 import type { Game } from '#lib/types/game.js';
 import { getGenreClasses, getPlatformClasses } from '#lib/utils/colorConstants.js';
-import { generateSizes, generateSrcset } from '#lib/utils/imageSrcset.js';
+import { generateTinySrcset } from '#lib/utils/imageSrcset.js';
 import { computeTotalPlaytimeMinutes, formatMinutes } from '#lib/utils/playtimeUtils.js';
 import { goto } from '#lib/utils/routerBridge.js';
 import './HomePage.css';
@@ -40,7 +40,6 @@ export default function HomePage(): JSX.Element {
 		() => recentGridEl(),
 		(el) => {
 			if (!el || typeof ResizeObserver === 'undefined') return;
-			if (el.clientWidth > 0) setRecentGridWidth(el.clientWidth);
 			const observer = new ResizeObserver((entries) => {
 				const width = entries[0]?.contentRect.width;
 				if (typeof width === 'number' && width > 0) {
@@ -74,7 +73,7 @@ export default function HomePage(): JSX.Element {
 	function coverSrcset(coverImage: string): string | undefined {
 		const src = coverSource(coverImage);
 		if (src === PLACEHOLDER_SRC) return undefined;
-		return generateSrcset(src);
+		return generateTinySrcset(src);
 	}
 
 	function handleCoverError(event: Event): void {
@@ -165,7 +164,7 @@ export default function HomePage(): JSX.Element {
 												class="np-cover"
 												src={coverSource(game.coverImage)}
 												srcset={coverSrcset(game.coverImage)}
-												sizes={generateSizes('gallery')}
+												sizes="(max-width: 640px) 46vw, 310px"
 												alt=""
 												width={310}
 												height={388}

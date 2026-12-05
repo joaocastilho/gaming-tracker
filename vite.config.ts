@@ -56,6 +56,26 @@ function postProcessStaticShell(): Plugin {
 							: original.replace('</head>', `${criticalTag}</head>`);
 				}
 
+				// Preload the above-the-fold Now Playing LCP cover images in index.html so the
+				// browser discovers them at t=0 instead of waiting for JS + games.json hydration.
+				let homePreloads = '';
+				try {
+					const gamesRaw = fs.readFileSync(path.resolve('static/games.json'), 'utf-8');
+					const parsed = JSON.parse(gamesRaw) as { games?: Array<{ status?: string; coverImage?: string }> };
+					const playingCovers = (parsed.games ?? []).filter((g) => g.status === 'Playing' && g.coverImage).slice(0, 2);
+					homePreloads = playingCovers
+						.map((g) => {
+							const normalized = (g.coverImage ?? '').replace(/\.webp$/, '');
+							const base = normalized.startsWith('/') ? normalized : `/${normalized}`;
+							return `<link rel="preload" as="image" href="${base}.webp" imagesrcset="${base}-200w.webp 200w, ${base}.webp 300w" imagesizes="(max-width: 640px) 46vw, 310px" fetchpriority="high">`;
+						})
+						.join('');
+				} catch {
+					homePreloads = '';
+				}
+
+				const homeProcessed = homePreloads ? processed.replace('</head>', `${homePreloads}</head>`) : processed;
+
 				const routeShells = [
 					'index.html',
 					'404.html',
@@ -67,10 +87,11 @@ function postProcessStaticShell(): Plugin {
 					'login.html',
 				];
 				for (const fileName of routeShells) {
+					const html = fileName === 'index.html' ? homeProcessed : processed;
 					const targetPath = path.join(outDir, fileName);
-					fs.writeFileSync(targetPath, processed);
-					fs.writeFileSync(`${targetPath}.gz`, gzipSync(processed));
-					fs.writeFileSync(`${targetPath}.br`, brotliCompressSync(processed));
+					fs.writeFileSync(targetPath, html);
+					fs.writeFileSync(`${targetPath}.gz`, gzipSync(html));
+					fs.writeFileSync(`${targetPath}.br`, brotliCompressSync(html));
 				}
 
 				// Mirror dist/client -> build/ so Cloudflare Pages uses the same output directory as main.
