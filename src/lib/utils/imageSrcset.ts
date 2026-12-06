@@ -14,7 +14,7 @@ export function generateTinySrcset(basePath: string | null | undefined): string 
 export function generateSizes(context: 'gallery' | 'modal' | 'card' | 'tiny'): string {
 	switch (context) {
 		case 'gallery':
-			return '(max-width: 640px) 200px, (max-width: 1024px) 250px, 300px';
+			return '(max-width: 767px) 200px, 300px';
 		case 'modal':
 			return '(max-width: 768px) 300px, 400px';
 		case 'card':

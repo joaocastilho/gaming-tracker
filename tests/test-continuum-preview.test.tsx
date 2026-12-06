@@ -43,7 +43,7 @@ describe('ContinuumPreview', () => {
 		));
 
 		const wrapper = container.firstElementChild;
-		expect(wrapper).toHaveClass('left-[calc(50%-824px)]');
+		expect(wrapper).toHaveClass('left-[calc(50%-772px)]');
 
 		expect(screen.getByText('Left')).toHaveClass('text-right');
 	});
@@ -54,7 +54,7 @@ describe('ContinuumPreview', () => {
 		));
 
 		const wrapper = container.firstElementChild;
-		expect(wrapper).toHaveClass('left-[calc(50%+616px)]');
+		expect(wrapper).toHaveClass('left-[calc(50%+564px)]');
 
 		expect(screen.getByText('Right')).toHaveClass('text-left');
 	});
@@ -68,12 +68,12 @@ describe('ContinuumPreview', () => {
 				onSelect={vi.fn()}
 			/>
 		));
-		expect(previous.container.firstElementChild).toHaveClass('left-[calc(50%-1048px)]');
+		expect(previous.container.firstElementChild).toHaveClass('left-[calc(50%-996px)]');
 
 		const next = render(() => (
 			<ContinuumPreview game={createTestGame({ title: 'Far right' })} direction="next" depth={1} onSelect={vi.fn()} />
 		));
-		expect(next.container.firstElementChild).toHaveClass('left-[calc(50%+840px)]');
+		expect(next.container.firstElementChild).toHaveClass('left-[calc(50%+788px)]');
 	});
 
 	it('shows how strongly the drag is leaning toward this preview', () => {

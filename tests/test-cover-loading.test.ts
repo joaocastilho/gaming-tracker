@@ -100,7 +100,7 @@ describe('Cover Loading Optimization', () => {
 		const modalSizes = generateSizes('modal');
 		const tinySizes = generateSizes('tiny');
 
-		expect(gallerySizes).toContain('300px');
+		expect(gallerySizes).toBe('(max-width: 767px) 200px, 300px');
 		expect(cardSizes).toContain('300px');
 		expect(modalSizes).toContain('400px');
 		expect(tinySizes).toContain('200px');

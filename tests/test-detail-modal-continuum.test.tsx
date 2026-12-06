@@ -121,8 +121,8 @@ describe('DetailModal continuum', () => {
 		openAt(2);
 		render(() => <DetailModal />);
 
-		expect(screen.getByRole('button', { name: 'Previous game' })).toHaveClass('left-[calc(50%-600px)]');
-		expect(screen.getByRole('button', { name: 'Next game' })).toHaveClass('right-[calc(50%-600px)]');
+		expect(screen.getByRole('button', { name: 'Previous game' })).toHaveClass('left-[calc(50%-548px)]');
+		expect(screen.getByRole('button', { name: 'Next game' })).toHaveClass('right-[calc(50%-548px)]');
 	});
 
 	it('keeps the existing modal below 1280px', () => {
@@ -558,7 +558,7 @@ describe('DetailModal continuum', () => {
 		await tick();
 		await tick();
 
-		expect(getLayerVisualX(activeLayer)).toBeCloseTo(-1264, 1);
+		expect(getLayerVisualX(activeLayer)).toBeCloseTo(-1206, 1);
 		expect(activeLayer.style.opacity).toBe('1');
 		expect(incomingLayer.style.transform).toContain('translate3d(0.00px');
 		expect(incomingLayer.style.opacity).toBe('1');

@@ -35,7 +35,7 @@ type ContinuumPhase = 'idle' | 'settling' | 'exiting';
 
 const CONTINUUM_ENTER_OFFSET = 260;
 const CONTINUUM_SCROLL_CENTER = 800;
-const CONTINUUM_CARD_WIDTH = 1056;
+const CONTINUUM_CARD_WIDTH = 940;
 const CONTINUUM_TURN_MS = 260;
 const CONTINUUM_SETTLE_MS = 260;
 const CONTINUUM_TURN_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
@@ -918,7 +918,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 								e.stopPropagation();
 								navigateBy(-1);
 							}}
-							class="nav-arrow-btn absolute top-1/2 left-[calc(50%-600px)] z-[70] hidden h-14 w-14 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/20 text-white/90 transition-all hover:scale-110 hover:bg-black/40 xl:flex"
+							class="nav-arrow-btn absolute top-1/2 left-[calc(50%-548px)] z-[70] hidden h-14 w-14 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/20 text-white/90 transition-all hover:scale-110 hover:bg-black/40 xl:flex"
 							aria-label="Previous game"
 						>
 							<ChevronLeft size={28} />
@@ -931,7 +931,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 								e.stopPropagation();
 								navigateBy(1);
 							}}
-							class="nav-arrow-btn absolute top-1/2 right-[calc(50%-600px)] z-[70] hidden h-14 w-14 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/20 text-white/90 transition-all hover:scale-110 hover:bg-black/40 xl:flex"
+							class="nav-arrow-btn absolute top-1/2 right-[calc(50%-548px)] z-[70] hidden h-14 w-14 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/20 text-white/90 transition-all hover:scale-110 hover:bg-black/40 xl:flex"
 							aria-label="Next game"
 						>
 							<ChevronRight size={28} />
@@ -1003,7 +1003,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 								<div class="modal-card-track pointer-events-none flex h-full w-full items-center justify-center md:p-4">
 									<div
 										class={[
-											'modal-content relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-neutral-900 md:h-auto md:max-h-[min(600px,calc((100dvh_-_32px)/1.1))] md:w-[960px] md:max-w-[calc(100%/1.1)] md:rounded-xl',
+											'modal-content relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-neutral-900 md:h-auto md:max-h-[min(602px,calc(100dvh_-_32px))] md:w-[940px] md:max-w-full md:rounded-xl',
 											{
 												'pointer-events-auto shadow-2xl md:shadow-2xl': isCurrent(),
 												'ios-modal': isIOS(),
@@ -1031,7 +1031,6 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 											game={game}
 											onEditGame={isCurrent() ? props.onEditGame : undefined}
 											onDeleteGame={isCurrent() ? props.onDeleteGame : undefined}
-											onClose={isCurrent() ? () => modalStore.closeModal() : undefined}
 											onImageClick={isCurrent() ? toggleImageExpansion : undefined}
 										/>
 									</div>

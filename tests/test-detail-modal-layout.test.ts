@@ -14,12 +14,12 @@ function pixelWidth(source: string): number {
 }
 
 describe('Detail modal proportions', () => {
-	it('keeps the 600px details column while shortening the cover', () => {
+	it('renders the cover at its native 400x600 detail size beside a 540px details column', () => {
 		const coverWidth = pixelWidth(DETAIL_CARD_SOURCE);
 		const modalWidth = pixelWidth(MODAL_SOURCE);
 
-		expect(coverWidth).toBe(360);
-		expect(modalWidth - coverWidth).toBe(600);
+		expect(coverWidth).toBe(400);
+		expect(modalWidth - coverWidth).toBe(540);
 	});
 });
 
@@ -42,12 +42,13 @@ describe('Detail modal portrait sizing', () => {
 });
 
 describe('Detail modal portrait tablet height', () => {
-	it('gives the stacked verdict badges enough room', () => {
+	it('keeps native 1x scale without zoom distortion across viewports', () => {
 		const tabletBlock =
 			MODAL_SOURCE.match(
 				/@media \(min-width: 768px\) and \(max-width: 899px\) and \(orientation: portrait\)\s*\{([\s\S]*?)\n\}/
 			)?.[1] ?? '';
 
 		expect(tabletBlock).toMatch(/max-height:\s*min\(660px/);
+		expect(MODAL_SOURCE).not.toMatch(/zoom:\s*1\.1/);
 	});
 });

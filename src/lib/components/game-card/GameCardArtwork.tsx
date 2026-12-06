@@ -176,7 +176,7 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 						title="Edit game"
 						aria-label={`Edit ${props.game.title}`}
 					>
-						<Pencil size={16} />
+						<Pencil size={14} aria-hidden="true" />
 					</button>
 					<button
 						type="button"
@@ -188,7 +188,7 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 						title="Delete game"
 						aria-label={`Delete ${props.game.title}`}
 					>
-						<Trash2 size={16} />
+						<Trash2 size={14} aria-hidden="true" />
 					</button>
 				</div>
 			</Show>

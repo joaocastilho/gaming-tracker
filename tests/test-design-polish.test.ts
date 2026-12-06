@@ -16,10 +16,12 @@ describe('Design audit regression guards', () => {
 		expect(card).toContain('modal-cover-btn');
 	});
 
-	it('lays out desktop modal metadata as a balanced 3-column stat strip', () => {
+	it('groups release year with identity badges and keeps playthrough stats in a 2-column strip', () => {
 		const meta = readSource('src/lib/components/detail-modal/ModalMetadata.tsx');
 
-		expect(meta).toContain('md:grid-cols-3');
+		expect(meta).toContain('year-badge');
+		expect(meta).toContain('grid-cols-2');
+		expect(meta).not.toContain('md:grid-cols-3');
 	});
 
 	it('scopes StatsPage section-header rules so they never leak into HomePage on mobile', () => {
@@ -84,13 +86,13 @@ describe('Design audit regression guards', () => {
 		expect(timelineCss).not.toMatch(/color:\s*#1c1917/i);
 	});
 
-	it('renders a quick-jump tier bar in TierListView and aligns mobile modal metadata on one row', () => {
+	it('renders a quick-jump tier bar in TierListView and aligns mobile modal metadata cleanly', () => {
 		const tierTsx = readSource('src/lib/views/TierListView.tsx');
 		const metaTsx = readSource('src/lib/components/detail-modal/ModalMetadata.tsx');
 		const headerTsx = readSource('src/lib/components/detail-modal/ModalHeader.tsx');
 
 		expect(tierTsx).toContain('tier-jump-bar');
-		expect(metaTsx).toContain('grid-cols-[1.35fr_0.75fr_1fr]');
+		expect(metaTsx).toContain('grid-cols-2');
 		expect(headerTsx).not.toContain('text-center');
 	});
 
@@ -123,5 +125,23 @@ describe('Design audit regression guards', () => {
 		expect(filterSectionCss).toMatch(
 			/\.mobile-sort-options\s+\.ratings-sort\s*\{[^}]*grid-template-columns:\s*repeat\(2/
 		);
+	});
+
+	it('keeps TierList jump bar below the sticky mobile header and avoids content-visibility jump drift', () => {
+		const tierListCss = readSource('src/lib/views/TierListView.css');
+		const tierRowCss = readSource('src/lib/components/TierRow.css');
+
+		expect(tierRowCss).not.toMatch(/content-visibility:\s*auto/);
+		expect(tierListCss).toMatch(/top:\s*calc\(36px\s*\+/);
+		expect(tierListCss).toMatch(/grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(0,\s*1fr\)\)/);
+	});
+
+	it('places game card editor controls in a non-intrusive top-left pill that stays hidden until hover on pointer devices', () => {
+		const artworkCss = readSource('src/lib/components/game-card/GameCardArtwork.css');
+		const controlsRule = artworkCss.match(/\.cover-container\s+\.editor-controls\s*\{([^}]*)\}/)?.[1] ?? '';
+
+		expect(controlsRule).toMatch(/top:\s*8px/);
+		expect(controlsRule).toMatch(/left:\s*8px/);
+		expect(artworkCss).not.toMatch(/opacity:\s*0\.42/);
 	});
 });

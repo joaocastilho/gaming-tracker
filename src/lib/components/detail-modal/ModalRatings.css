@@ -243,6 +243,30 @@
 	}
 }
 
+@media (min-width: 1024px) {
+	.rating-card {
+		gap: 0.65rem;
+		padding: 1.05rem 0.75rem;
+	}
+
+	.ratings-wrapper .rating-value {
+		font-size: 1.5rem;
+	}
+
+	.rating-meter {
+		height: 4px;
+	}
+
+	.ratings-wrapper .status-badge,
+	.verdict-tier {
+		height: 4rem;
+	}
+
+	.score-num {
+		font-size: 2rem;
+	}
+}
+
 @media (max-width: 767px) and (orientation: portrait) {
 	.ratings-wrapper {
 		margin-top: 1.25rem;

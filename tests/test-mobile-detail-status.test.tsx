@@ -55,6 +55,41 @@ describe('Metadata badge row always packs left', () => {
 		expect(badgeRowClass(container)).toContain('justify-start');
 		expect(badgeRowClass(container)).not.toContain('justify-between');
 	});
+
+	it('places release year with platform and genre instead of playthrough stats', () => {
+		const game = createCompletedGame({
+			platform: 'PC',
+			genre: 'Action',
+			year: 2026,
+			coOp: 'Yes',
+			finishedDate: '29/11/2026',
+			playtime: '59h 52m',
+		});
+		const { container } = render(() => <ModalMetadata game={game} />);
+
+		const badgeRow = container.querySelector('.metadata-badge-row');
+		const grid = container.querySelector('.metadata-grid');
+
+		expect(badgeRow?.textContent).toContain('PC');
+		expect(badgeRow?.textContent).toContain('Action');
+		expect(badgeRow?.textContent).toContain('2026');
+		expect(badgeRow?.textContent).toContain('Co-op');
+		expect(badgeRow?.querySelector('.year-badge')).toBeTruthy();
+
+		const labels = Array.from(grid?.querySelectorAll('.metadata-label') ?? []).map((el) => el.textContent?.trim());
+		expect(labels).toEqual(['Finished Date', 'Hours Played']);
+		expect(grid?.textContent).not.toContain('Year');
+	});
+
+	it('shows Finished Date and Time to Beat in the playthrough grid for Planned games', () => {
+		const game = createTestGame({ status: 'Planned', year: 2025, finishedDate: null, playtime: '20h' });
+		const { container } = render(() => <ModalMetadata game={game} />);
+
+		const grid = container.querySelector('.metadata-grid');
+		const labels = Array.from(grid?.querySelectorAll('.metadata-label') ?? []).map((el) => el.textContent?.trim());
+		expect(labels).toEqual(['Finished Date', 'Time to Beat']);
+		expect(container.querySelector('.metadata-badge-row')?.textContent).toContain('2025');
+	});
 });
 
 describe('Detail modal score section shows the status, not a dash', () => {

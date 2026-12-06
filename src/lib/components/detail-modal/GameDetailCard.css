@@ -34,6 +34,22 @@
 	}
 }
 
+@media (min-width: 768px) and (max-width: 959px) {
+	.modal-image-container {
+		width: 248px;
+	}
+
+	.modal-details-section {
+		padding-inline: 1.5rem;
+	}
+}
+
+@media (min-width: 960px) and (max-width: 1023px) {
+	.modal-image-container {
+		width: 320px;
+	}
+}
+
 @media (orientation: landscape) and (max-height: 1000px) and (max-width: 1200px) {
 	.modal-layout {
 		flex-direction: row !important;

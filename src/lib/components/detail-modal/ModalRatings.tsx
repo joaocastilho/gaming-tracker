@@ -66,10 +66,10 @@ export default function ModalRatings(props: ModalRatingsProps): JSX.Element {
 	}
 
 	return (
-		<div class="ratings-wrapper mt-6 md:mt-0 md:flex md:flex-1 md:flex-col">
-			<div class="landscape-hidden-title mb-4 flex items-center gap-3 md:mt-auto md:mb-4">
+		<div class="ratings-wrapper mt-5 md:mt-0 md:flex md:flex-1 md:flex-col lg:flex-none">
+			<div class="landscape-hidden-title mb-3 flex items-center gap-3 md:mt-auto md:mb-3 lg:mt-0">
 				<h3
-					class="ratings-heading text-base font-bold tracking-[0.2em] uppercase md:text-lg"
+					class="ratings-heading text-xs font-bold tracking-[0.2em] uppercase"
 					style={{ color: 'var(--color-text-tertiary)' }}
 				>
 					Ratings
@@ -114,7 +114,7 @@ export default function ModalRatings(props: ModalRatingsProps): JSX.Element {
 				</div>
 			</div>
 
-			<div class="score-result verdict-strip mt-4">
+			<div class="score-result verdict-strip mt-4 lg:mt-7">
 				{renderTierBadge(false)}
 				{renderScoreBadge(false)}
 			</div>

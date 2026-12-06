@@ -1,7 +1,78 @@
+.metadata-badges {
+	flex-wrap: wrap;
+}
+
+@supports (flex-wrap: balance) {
+	.metadata-badges {
+		flex-wrap: balance;
+	}
+}
+
+.metadata-badges .badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	height: 2rem;
+	padding-inline: 0.75rem;
+	border: 1px solid transparent;
+	border-radius: 0.375rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	line-height: 1;
+	box-sizing: border-box;
+}
+
+.year-badge {
+	border-color: color-mix(in srgb, var(--color-text-secondary) 20%, transparent);
+	background: color-mix(in srgb, var(--color-text-secondary) 14%, transparent);
+	color: var(--color-text-primary);
+	font-variant-numeric: tabular-nums;
+}
+
+.year-badge-icon {
+	color: var(--color-text-secondary);
+}
+
+.coop-pill {
+	border-color: var(--color-status-planned-border);
+	background: var(--color-status-planned-bg);
+	color: var(--color-status-planned-text);
+}
+
 .metadata-grid {
-	padding: 0.85rem 0;
-	border-top: 1px solid var(--color-border-subtle);
-	border-bottom: 1px solid var(--color-border-subtle);
+	padding-block: 0.85rem;
+	border-block-start: 1px solid var(--color-border);
+	border-block-end: 1px solid var(--color-border);
+}
+
+.metadata-grid > .metadata-item + .metadata-item {
+	border-inline-start: 1px solid var(--color-border-subtle);
+	padding-inline-start: 1rem;
+}
+
+@media (min-width: 768px) {
+	.metadata-grid > .metadata-item + .metadata-item {
+		padding-inline-start: 1.5rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	.metadata-grid {
+		padding-block: 0;
+		border-block: none;
+	}
+
+	.metadata-grid > .metadata-item {
+		padding: 0.95rem 1.15rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.75rem;
+		background: var(--color-surface-elevated);
+	}
+
+	.metadata-grid > .metadata-item + .metadata-item {
+		border-inline-start: 1px solid var(--color-border);
+		padding-inline-start: 1.15rem;
+	}
 }
 
 .metadata-icon {
@@ -14,7 +85,7 @@
 	}
 
 	.metadata-grid {
-		padding: 0.65rem 0;
+		padding-block: 0.65rem;
 		margin-bottom: 0.75rem;
 	}
 }
@@ -22,9 +93,9 @@
 @media (orientation: landscape) and (max-height: 1000px) and (max-width: 1200px) {
 	.metadata-grid {
 		display: grid !important;
-		grid-template-columns: repeat(3, 1fr) !important;
+		grid-template-columns: repeat(2, 1fr) !important;
 		gap: 1.5rem !important;
-		margin-bottom: 1.5rem !important;
+		margin-bottom: 1.25rem !important;
 		align-items: start !important;
 	}
 

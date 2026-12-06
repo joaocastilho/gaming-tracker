@@ -22,8 +22,8 @@ const PLACEHOLDER_SRC = '/covers/placeholder_cover.webp';
 const PLACEHOLDER_SRCSET = `${PLACEHOLDER_SRC} 300w`;
 
 const POSITION_CLASSES: Record<'previous' | 'next', [string, string]> = {
-	previous: ['left-[calc(50%-824px)]', 'left-[calc(50%-1048px)]'],
-	next: ['left-[calc(50%+616px)]', 'left-[calc(50%+840px)]'],
+	previous: ['left-[calc(50%-772px)]', 'left-[calc(50%-996px)]'],
+	next: ['left-[calc(50%+564px)]', 'left-[calc(50%+788px)]'],
 };
 
 export default function ContinuumPreview(props: ContinuumPreviewProps): JSX.Element {

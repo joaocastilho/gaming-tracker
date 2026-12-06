@@ -104,4 +104,58 @@ describe('DetailModal accessibility', () => {
 		expect(dialog.contains(document.activeElement)).toBe(true);
 		expect(document.activeElement).not.toBe(dialog);
 	});
+
+	it('omits the close button and renders a single integrated share button per card', async () => {
+		modalStore.openViewModal(games[1], games);
+		const { container } = render(() => <DetailModal />);
+		await tick();
+
+		expect(screen.queryByRole('button', { name: 'Close modal' })).not.toBeInTheDocument();
+
+		const activeCard = container.querySelector('[data-continuum-pos="0"] .modal-content');
+		const shareButtons = activeCard?.querySelectorAll('.modal-share-btn');
+		expect(shareButtons).toHaveLength(1);
+		expect(shareButtons?.[0]).toHaveAttribute('aria-label', 'Share Bravo');
+		expect(shareButtons?.[0]?.className).not.toContain('rounded-full');
+	});
+
+	it('integrates edit and delete actions into the modal header instead of overlaying the cover art', async () => {
+		const { editorStore } = await import('#lib/stores/editor.js');
+		editorStore.setEditorModeFromSessionCheck(true);
+		try {
+			modalStore.openViewModal(games[1], games);
+			const { container } = render(() => <DetailModal onEditGame={vi.fn()} onDeleteGame={vi.fn()} />);
+			await tick();
+
+			const activeCard = container.querySelector('[data-continuum-pos="0"] .modal-content');
+			const coverContainer = activeCard?.querySelector('.modal-image-container');
+			expect(coverContainer?.querySelector('[title="Edit game"]')).toBeNull();
+			expect(coverContainer?.querySelector('[title="Delete game"]')).toBeNull();
+
+			const headerActions = activeCard?.querySelector('.modal-header-actions');
+			expect(headerActions?.querySelector('[title="Edit game"]')).toBeTruthy();
+			expect(headerActions?.querySelector('[title="Delete game"]')).toBeTruthy();
+			expect(headerActions?.querySelector('.modal-share-btn')).toBeTruthy();
+		} finally {
+			editorStore.setEditorModeFromSessionCheck(false);
+		}
+	});
+
+	it('allows long titles to wrap cleanly with length tiers instead of shrinking onto a single line', async () => {
+		const longGame = createCompletedGame({
+			id: 'long-1',
+			title: 'Star Wars: Knights of the Old Republic II - The Sith Lords',
+			mainTitle: 'Star Wars: Knights of the Old Republic II - The Sith Lords',
+		});
+		gamesStore.initializeGames([longGame]);
+		modalStore.openViewModal(longGame, [longGame]);
+
+		const { container } = render(() => <DetailModal />);
+		await tick();
+
+		const titleSpan = container.querySelector('[data-continuum-pos="0"] .modal-title-text');
+		expect(titleSpan).toBeTruthy();
+		expect(titleSpan?.className).not.toContain('whitespace-nowrap');
+		expect(titleSpan).toHaveAttribute('data-title-length', 'long');
+	});
 });

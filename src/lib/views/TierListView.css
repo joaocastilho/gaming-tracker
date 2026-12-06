@@ -98,23 +98,43 @@
 	outline-offset: 2px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 834px) {
+	.tier-jump-bar {
+		top: calc(36px + env(safe-area-inset-top, 0px));
+	}
+}
+
+@media (max-width: 767px) {
 	.tier-list-container {
 		padding-top: 0.25rem;
 		padding-bottom: 60px;
 	}
 
 	.tier-jump-bar {
-		top: 8px;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+		align-self: stretch;
+		width: 100%;
+		max-width: 100%;
 		gap: 2px;
 		padding: 3px;
-		max-width: 100%;
-		overflow-x: auto;
 	}
 
 	.tier-jump-btn {
-		padding: 4px 7px;
-		gap: 4px;
+		justify-content: center;
+		min-width: 0;
+		padding: 5px 2px;
+		gap: 3px;
+	}
+
+	.tier-jump-letter {
+		width: 18px;
+		height: 18px;
+		font-size: 0.7rem;
+	}
+
+	.tier-jump-count {
+		font-size: 0.72rem;
 	}
 }
 

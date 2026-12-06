@@ -56,4 +56,18 @@ describe('TierListView', () => {
 		expect(onOpenModal).toHaveBeenCalledTimes(1);
 		expect(onOpenModal).toHaveBeenCalledWith(sGame, [sGame, aGame]);
 	});
+
+	it('renders every game in a large tier upfront so jumping to lower tiers never shifts layout mid-scroll', () => {
+		const bGames = Array.from({ length: 28 }, (_, i) =>
+			createCompletedGame({ id: `b-${i}`, title: `B Game ${i}`, tier: 'B - Great' })
+		);
+		const eGame = createCompletedGame({ id: 'e-1', title: 'E Game 1', tier: 'E - Bad' });
+
+		const { container } = render(() => <TierListView filteredGames={[...bGames, eGame]} />);
+		flush();
+
+		expect(container.querySelectorAll('#tier-b .game-card')).toHaveLength(28);
+		expect(container.querySelector('#tier-b .sentinel')).toBeNull();
+		expect(container.querySelector('#tier-e')).toBeTruthy();
+	});
 });

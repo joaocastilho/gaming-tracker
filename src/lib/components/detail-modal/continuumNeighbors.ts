@@ -10,7 +10,7 @@ export interface ContinuumNeighbors {
 const NO_NEIGHBORS: ContinuumNeighbors = { previous: [], next: [] };
 
 /**
- * The continuum only has room for preview cards once the 1056px-wide active
+ * The continuum only has room for preview cards once the 946px-wide active
  * card leaves a meaningful gap on both sides. At 1920 there is room for a
  * second, partially clipped card.
  */
