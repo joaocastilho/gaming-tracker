@@ -192,7 +192,7 @@ export function buildPlaytimeChart(games: Game[]): ChartConfig {
 	};
 }
 
-export function buildScoreChart(games: Game[]): ChartConfig {
+export function buildScoreChart(games: Game[], theme: ColorTheme = 'dark'): ChartConfig {
 	const scoreDistribution = computeScoreDistribution(games);
 	return {
 		data: {
@@ -204,7 +204,7 @@ export function buildScoreChart(games: Game[]): ChartConfig {
 					backgroundColor: SCORE_BGS,
 					borderColor: SCORE_COLORS,
 					borderWidth: 2,
-					borderRadius: 7,
+					borderRadius: 6,
 					clip: false as const,
 				},
 			],
@@ -213,10 +213,12 @@ export function buildScoreChart(games: Game[]): ChartConfig {
 			plugins: {
 				legend: { display: false },
 				datalabels: {
-					color: '#ffffff',
-					font: { weight: 'bold' as const, size: 13 },
-					anchor: 'center' as const,
-					align: 'center' as const,
+					color: theme === 'dark' ? '#e5e7eb' : '#1c1917',
+					font: { weight: 'bold' as const, size: 12 },
+					anchor: 'end' as const,
+					align: 'end' as const,
+					offset: 3,
+					clip: false,
 					formatter: (value: number) => value || '',
 				},
 				tooltip: {
@@ -229,10 +231,10 @@ export function buildScoreChart(games: Game[]): ChartConfig {
 					},
 				},
 			},
-			layout: { padding: { top: 18 } },
+			layout: { padding: { top: 22 } },
 			scales: {
 				x: { grid: { display: false }, ticks: { font: { size: 12, weight: 'bold' as const } } },
-				y: { grid: { display: false }, ticks: { display: false }, beginAtZero: true },
+				y: { grid: { display: false }, ticks: { display: false }, beginAtZero: true, grace: '14%' },
 			},
 		},
 	};

@@ -39,35 +39,35 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 				</div>
 			</div>
 
-			<div class="metadata-grid mb-4 grid grid-cols-2 gap-4 md:mb-6 md:gap-4">
+			<div class="metadata-grid mb-4 grid grid-cols-2 gap-4 md:mb-6 md:grid-cols-3 md:gap-5">
 				<div class="metadata-item">
 					<div
-						class="metadata-label mb-1.5 w-fit text-base font-bold tracking-wider uppercase opacity-70"
+						class="metadata-label mb-1.5 w-fit text-xs font-bold tracking-[0.08em] uppercase opacity-75"
 						style={{ color: 'var(--color-text-tertiary)' }}
 					>
 						Finished Date
 					</div>
 					<div
-						class="metadata-value flex w-fit items-center gap-2 text-base font-semibold md:text-lg"
-						style={{ color: 'var(--color-text-primary)' }}
+						class="metadata-value flex w-fit items-center gap-1.5 text-base font-semibold md:text-[1.05rem]"
+						style={{ color: 'var(--color-text-primary)', 'font-variant-numeric': 'tabular-nums' }}
 					>
-						<Flag size={16} class="landscape-icon hidden" />
+						<Flag size={15} class="metadata-icon shrink-0 opacity-65" aria-hidden="true" />
 						{props.game.finishedDate ? formatDate(props.game.finishedDate) : '-'}
 					</div>
 				</div>
 
-				<div class="metadata-item flex flex-col items-end">
+				<div class="metadata-item flex flex-col items-end md:items-start">
 					<div
-						class="metadata-label mb-1.5 w-fit text-base font-bold tracking-wider uppercase opacity-70"
+						class="metadata-label mb-1.5 w-fit text-xs font-bold tracking-[0.08em] uppercase opacity-75"
 						style={{ color: 'var(--color-text-tertiary)' }}
 					>
 						Year
 					</div>
 					<div
-						class="metadata-value flex w-fit items-center gap-2 text-base font-semibold md:text-lg"
-						style={{ color: 'var(--color-text-primary)' }}
+						class="metadata-value flex w-fit items-center gap-1.5 text-base font-semibold md:text-[1.05rem]"
+						style={{ color: 'var(--color-text-primary)', 'font-variant-numeric': 'tabular-nums' }}
 					>
-						<Calendar size={16} class="landscape-icon hidden" />
+						<Calendar size={15} class="metadata-icon shrink-0 opacity-65" aria-hidden="true" />
 						{props.game.year}
 					</div>
 				</div>
@@ -77,16 +77,16 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 					fallback={
 						<div class="metadata-item">
 							<div
-								class="metadata-label mb-1.5 w-fit text-base font-bold tracking-wider uppercase opacity-70"
+								class="metadata-label mb-1.5 w-fit text-xs font-bold tracking-[0.08em] uppercase opacity-75"
 								style={{ color: 'var(--color-text-tertiary)' }}
 							>
 								Time to Beat
 							</div>
 							<div
-								class="metadata-value flex w-fit items-center gap-2 text-base font-semibold md:text-lg"
-								style={{ color: 'var(--color-text-primary)' }}
+								class="metadata-value flex w-fit items-center gap-1.5 text-base font-semibold md:text-[1.05rem]"
+								style={{ color: 'var(--color-text-primary)', 'font-variant-numeric': 'tabular-nums' }}
 							>
-								<Clock size={16} class="landscape-icon hidden" />
+								<Clock size={15} class="metadata-icon shrink-0 opacity-65" aria-hidden="true" />
 								{props.game.playtime || '-'}
 							</div>
 						</div>
@@ -94,16 +94,16 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 				>
 					<div class="metadata-item">
 						<div
-							class="metadata-label mb-1.5 w-fit text-base font-bold tracking-wider uppercase opacity-70"
+							class="metadata-label mb-1.5 w-fit text-xs font-bold tracking-[0.08em] uppercase opacity-75"
 							style={{ color: 'var(--color-text-tertiary)' }}
 						>
 							Hours Played
 						</div>
 						<div
-							class="metadata-value flex w-fit items-center gap-2 text-base font-semibold md:text-lg"
-							style={{ color: 'var(--color-text-primary)' }}
+							class="metadata-value flex w-fit items-center gap-1.5 text-base font-semibold md:text-[1.05rem]"
+							style={{ color: 'var(--color-text-primary)', 'font-variant-numeric': 'tabular-nums' }}
 						>
-							<Clock size={16} class="landscape-icon hidden" />
+							<Clock size={15} class="metadata-icon shrink-0 opacity-65" aria-hidden="true" />
 							{props.game.playtime}
 						</div>
 					</div>

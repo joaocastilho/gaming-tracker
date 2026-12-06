@@ -1,4 +1,4 @@
-import { History, LayoutGrid, RotateCcw, Sparkles } from '@lucide/solid';
+import { History, LayoutGrid, RotateCcw } from '@lucide/solid';
 import { Link, Meta, Title } from '@solidjs/meta';
 import { useLocation, useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
@@ -580,9 +580,6 @@ export default function Layout(props: LayoutProps): JSX.Element {
 													<History size={15} />
 												</span>
 												<span>Timeline</span>
-												<span class="timeline-btn-spark" aria-hidden="true">
-													<Sparkles size={12} />
-												</span>
 											</button>
 										</fieldset>
 									</div>
@@ -704,7 +701,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 						<MobileSettingsMenu
 							isOpen={isSettingsMenuOpen()}
 							isTierlistPage={isTierlistPage()}
-							hideFilters={isTimelineView()}
+							hideFilters={!showFilterSection()}
 							onToggle={() => setIsSettingsMenuOpen((v) => !v)}
 							onClose={() => setIsSettingsMenuOpen(false)}
 							onFiltersToggle={onFiltersToggle}

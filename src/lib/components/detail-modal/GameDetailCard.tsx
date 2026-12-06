@@ -108,7 +108,7 @@ export default function GameDetailCard(props: GameDetailCardProps): JSX.Element 
 
 	return (
 		<div class="modal-layout flex h-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain md:flex-row md:overflow-hidden">
-			<div class="modal-image-container relative shrink-0 overflow-hidden md:h-auto md:w-[360px] md:min-h-0 md:rounded-t-xl md:rounded-l-xl md:rounded-tr-none">
+			<div class="modal-image-container relative flex shrink-0 flex-col overflow-hidden md:h-auto md:w-[360px] md:min-h-0">
 				<div class="absolute top-3 right-3 z-20 flex items-center gap-2 md:hidden">
 					<button
 						type="button"
@@ -142,10 +142,10 @@ export default function GameDetailCard(props: GameDetailCardProps): JSX.Element 
 					</Show>
 				</div>
 
-				<div class="h-full bg-gray-900 md:min-h-0">
+				<div class="modal-image-frame relative flex-1 bg-neutral-950 md:min-h-0">
 					<button
 						type="button"
-						class="contents"
+						class="modal-cover-btn block h-full w-full border-0 bg-transparent p-0"
 						onClick={() => props.onImageClick?.()}
 						aria-label="View full screen"
 						data-continuum-drag-handle=""
@@ -158,7 +158,7 @@ export default function GameDetailCard(props: GameDetailCardProps): JSX.Element 
 							srcset={detailImageSrcset()}
 							sizes={DETAIL_IMAGE_SIZES}
 							alt={`${props.game.title} cover`}
-							class="modal-cover-image h-full w-full cursor-pointer object-cover transition-transform select-none md:cursor-grab md:active:cursor-grabbing"
+							class="modal-cover-image block h-full w-full cursor-pointer object-cover transition-transform select-none md:cursor-grab md:active:cursor-grabbing"
 							loading="eager"
 							draggable={false}
 							onLoad={() => props.onImageLoad?.()}

@@ -7,6 +7,16 @@
 	display: none;
 }
 
+.modal-image-frame {
+	aspect-ratio: 2 / 3;
+	min-height: 0;
+}
+
+.modal-cover-btn:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: -2px;
+}
+
 @media (max-width: 767px) and (orientation: portrait) {
 	.modal-image-container {
 		flex: 1 1 auto;

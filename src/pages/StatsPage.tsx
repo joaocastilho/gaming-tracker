@@ -93,7 +93,7 @@ export default function StatsPage(): JSX.Element {
 	const playtimeThisYear = createMemo(() => formatMinutes(minutesInYear(yearAggregates(), currentYear())));
 
 	const genreStats = createMemo(() => computeGenreStats(completedGames()));
-	const scoreChart = createMemo(() => buildScoreChart(completedGames()));
+	const scoreChart = createMemo(() => buildScoreChart(completedGames(), appStore.theme));
 	const ratedCount = createMemo(
 		() => completedGames().filter((game) => game.score != null && game.score >= 0 && game.score <= 20).length
 	);
@@ -162,9 +162,6 @@ export default function StatsPage(): JSX.Element {
 			<div class="stats-content">
 				<header class="stats-intro">
 					<div class="stats-intro-copy">
-						<div class="stats-eyebrow">
-							<Disc3 size={14} /> Collection insights
-						</div>
 						<h1>Your gaming, in numbers.</h1>
 						<p>A clear look at what you play, how much you play, and how your library is changing.</p>
 					</div>
@@ -273,7 +270,7 @@ export default function StatsPage(): JSX.Element {
 									Backlog Journey
 								</h2>
 								<p class="backlog-sub">
-									Hours converting from planned to played —{' '}
+									Hours converting from planned to played:{' '}
 									<span class="backlog-highlight-playing">
 										<Play size={10} /> playing
 									</span>{' '}
@@ -470,7 +467,6 @@ export default function StatsPage(): JSX.Element {
 				<section class="analysis-section" aria-labelledby="analysis-title">
 					<div class="section-header">
 						<div>
-							<span class="section-eyebrow">Collection patterns</span>
 							<h2 id="analysis-title">How your library breaks down</h2>
 						</div>
 						<p>Compare ratings, genres, playtime, and completion habits across your collection.</p>
@@ -615,7 +611,6 @@ export default function StatsPage(): JSX.Element {
 				<section class="ratings-section" aria-labelledby="ratings-title">
 					<div class="section-header">
 						<div>
-							<span class="section-eyebrow">Personal bests</span>
 							<h2 id="ratings-title">Top rated games</h2>
 						</div>
 						<p>Your ten highest-rated titles across each scoring category.</p>
