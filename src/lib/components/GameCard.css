@@ -3,14 +3,13 @@
 	flex-direction: column;
 	width: 100%;
 	height: 100%;
-	border-radius: 8px;
+	border-radius: 4px;
 	overflow: hidden;
 	background: var(--color-surface);
-	border: 1px solid var(--color-border-subtle);
+	border: 0;
 	box-shadow: var(--shadow-md);
 	transition:
 		background-color var(--transition-normal),
-		border-color var(--transition-normal),
 		box-shadow var(--transition-normal),
 		transform var(--transition-normal);
 	cursor: pointer;
@@ -29,23 +28,10 @@
 	--cover-height: auto;
 }
 
-.game-card[data-status="completed"] {
-	border-color: color-mix(in srgb, var(--color-accent) 20%, var(--color-border-subtle));
-}
-
-.game-card[data-status="playing"] {
-	border-color: var(--color-status-playing-border);
-}
-
-.game-card[data-status="planned"] {
-	border-color: var(--color-border-subtle);
-}
-
 @media (hover: hover) {
 	.game-card:hover,
 	.game-card:focus-visible {
 		transform: translateY(-4px);
-		border-color: color-mix(in srgb, var(--color-accent) 36%, var(--color-border));
 		box-shadow: var(--shadow-xl);
 		outline: none;
 	}

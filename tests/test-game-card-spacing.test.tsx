@@ -41,12 +41,21 @@ describe('game card vertical rhythm', () => {
 		expect(rule).toMatch(/flex-shrink:\s*0/);
 	});
 
-	it('uses crisp 8px card corners rather than overly rounded corners', () => {
+	it('uses borderless game cards with subtle 4px corners matching the skeleton', () => {
 		const cardRule = cssRule(readSource('src/lib/components/GameCard.css'), '.game-card');
 		const globalCardRule = cssRule(readSource('src/app.css'), '.game-card');
+		const artworkWrapperRule = cssRule(
+			readSource('src/lib/components/game-card/GameCardArtwork.css'),
+			'.cover-container .image-wrapper'
+		);
+		const skeletonRule = cssRule(readSource('src/lib/components/SkeletonGrid.css'), '.skeleton-card');
 
-		expect(cardRule).toMatch(/border-radius:\s*8px/);
-		expect(globalCardRule).toMatch(/border-radius:\s*8px/);
+		expect(cardRule).toMatch(/border-radius:\s*4px/);
+		expect(cardRule).toMatch(/border:\s*(0|none)/);
+		expect(globalCardRule).toMatch(/border-radius:\s*4px/);
+		expect(globalCardRule).toMatch(/border:\s*(0|none)/);
+		expect(artworkWrapperRule).toMatch(/border-radius:\s*4px 4px 0 0/);
+		expect(skeletonRule).toMatch(/border-radius:\s*4px/);
 	});
 
 	it('stretches .game-info and gives the footer badge bottom breathing room', () => {
