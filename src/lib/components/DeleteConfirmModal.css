@@ -1,13 +1,13 @@
 .delete-modal {
 	margin: auto;
-	background: #020817;
-	color: #e5e7eb;
-	border-radius: 16px;
+	background: var(--color-surface-solid);
+	color: var(--color-text-primary);
+	border-radius: 12px;
 	padding: 1.5rem;
 	max-width: 400px;
 	width: 90%;
-	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-	border: 1px solid rgba(239, 68, 68, 0.3);
+	box-shadow: var(--shadow-xl);
+	border: 1px solid color-mix(in srgb, var(--color-danger) 35%, var(--glass-border));
 }
 
 .delete-modal:modal {
@@ -15,15 +15,18 @@
 }
 
 .delete-modal::backdrop {
-	background: rgba(0, 0, 0, 0.7);
+	background: rgba(0, 0, 0, 0.55);
+	backdrop-filter: blur(4px);
 	overflow: hidden;
 	overscroll-behavior: contain;
 }
 
 .delete-modal h1 {
 	margin: 0 0 0.75rem;
-	font-size: 1.25rem;
-	font-weight: 600;
+	font-family: var(--font-display);
+	font-size: 1.2rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
 	color: var(--color-danger);
 }
 
@@ -35,7 +38,7 @@
 }
 
 .delete-modal strong {
-	color: #e5e7eb;
+	color: var(--color-text-primary);
 }
 
 .delete-modal .actions {
@@ -45,14 +48,18 @@
 }
 
 .delete-modal button {
-	border-radius: 999px;
-	padding: 0.4rem 1rem;
+	border-radius: 8px;
+	padding: 0.45rem 1rem;
 	border: none;
 	font-size: 0.85rem;
+	font-weight: 600;
 	cursor: pointer;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	transition:
+		background-color var(--transition-fast),
+		color var(--transition-fast);
 }
 
 .delete-modal .secondary {
@@ -61,15 +68,15 @@
 }
 
 .delete-modal .secondary:hover {
-	color: #e5e7eb;
-	background: rgba(148, 163, 253, 0.08);
+	color: var(--color-text-primary);
+	background: var(--color-hover);
 }
 
 .delete-modal .danger {
-	background: #dc2626;
+	background: var(--color-danger);
 	color: #fff;
 }
 
 .delete-modal .danger:hover {
-	background: #b91c1c;
+	filter: brightness(0.92);
 }

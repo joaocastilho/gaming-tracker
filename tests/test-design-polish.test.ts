@@ -71,11 +71,17 @@ describe('Design audit regression guards', () => {
 		expect(tier).toMatch(/white-space:\s*nowrap/);
 	});
 
-	it('uses dark ink on gold tier-b badges for WCAG AA contrast', () => {
+	it('uses white text across all tier badges, headers, jump pills, and timeline tier chips', () => {
 		const appCss = readSource('src/app.css');
-		const tierB = appCss.match(/\.tier-badge\.tier-b\s*\{([^}]*)\}/)?.[1] ?? '';
+		const tierListCss = readSource('src/lib/views/TierListView.css');
+		const timelineCss = readSource('src/lib/views/TimelineView.css');
+		const tierBBadge = appCss.match(/\.tier-badge\.tier-b\s*\{([^}]*)\}/)?.[1] ?? '';
+		const tierBHeader = appCss.match(/\.tier-header\.tier-b\s*\{([^}]*)\}/)?.[1] ?? '';
 
-		expect(tierB).toMatch(/color:\s*#1c1917/i);
+		expect(tierBBadge).toMatch(/color:\s*(white|#fff(?:fff)?)/i);
+		expect(tierBHeader).not.toMatch(/color:\s*#1c1917/i);
+		expect(tierListCss).not.toMatch(/color:\s*#1c1917/i);
+		expect(timelineCss).not.toMatch(/color:\s*#1c1917/i);
 	});
 
 	it('renders a quick-jump tier bar in TierListView and aligns mobile modal metadata on one row', () => {
@@ -86,5 +92,36 @@ describe('Design audit regression guards', () => {
 		expect(tierTsx).toContain('tier-jump-bar');
 		expect(metaTsx).toContain('grid-cols-[1.35fr_0.75fr_1fr]');
 		expect(headerTsx).not.toContain('text-center');
+	});
+
+	it('themes LoginModal, DeleteConfirmModal, and GameEditorModal with CSS variables instead of hardcoded dark hexes', () => {
+		const loginCss = readSource('src/lib/components/LoginModal.css');
+		const deleteCss = readSource('src/lib/components/DeleteConfirmModal.css');
+		const editorCss = readSource('src/lib/components/GameEditorModal.css');
+
+		for (const css of [loginCss, deleteCss, editorCss]) {
+			expect(css).not.toContain('#020817');
+			expect(css).toContain('var(--color-surface-solid)');
+		}
+		expect(loginCss).toContain('var(--color-accent-solid)');
+		expect(editorCss).toContain('var(--color-accent-solid)');
+	});
+
+	it('layers the Timeline world above the horizontal axis line so month labels are never struck through', () => {
+		const timelineCss = readSource('src/lib/views/TimelineView.css');
+		const world = timelineCss.match(/\.timeline-world\s*\{([^}]*)\}/)?.[1] ?? '';
+		const axis = timelineCss.match(/\.timeline-axis\s*\{([^}]*)\}/)?.[1] ?? '';
+
+		const worldZ = Number(world.match(/z-index:\s*(\d+)/)?.[1] ?? 0);
+		const axisZ = Number(axis.match(/z-index:\s*(\d+)/)?.[1] ?? 0);
+		expect(worldZ).toBeGreaterThan(axisZ);
+	});
+
+	it('lays out mobile sort options in a symmetrical 2-column grid', () => {
+		const filterSectionCss = readSource('src/lib/components/mobile-filters/FilterSection.css');
+
+		expect(filterSectionCss).toMatch(
+			/\.mobile-sort-options\s+\.ratings-sort\s*\{[^}]*grid-template-columns:\s*repeat\(2/
+		);
 	});
 });

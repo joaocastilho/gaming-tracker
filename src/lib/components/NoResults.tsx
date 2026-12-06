@@ -12,7 +12,7 @@ export default function NoResults(props: NoResultsProps): JSX.Element {
 	return (
 		<div class="no-results-container flex w-full flex-col items-center justify-center px-4 py-16">
 			<div class="empty-state-card animate-fade-in-up flex w-full max-w-md flex-col items-center gap-6">
-				<div class="icon-wrapper bg-surface-elevated border-border flex items-center justify-center rounded-2xl border shadow-lg">
+				<div class="icon-wrapper flex items-center justify-center rounded-2xl">
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
 						width="48"

@@ -126,7 +126,6 @@
 .tier-pill.tier-b.active {
 	background: var(--color-tier-b);
 	border-color: var(--color-tier-b);
-	color: #1c1917;
 	box-shadow: 0 0 14px var(--color-tier-b-glow);
 }
 
@@ -391,7 +390,6 @@
 }
 .inspector-tier.tier-b {
 	background: var(--color-tier-b);
-	color: #1c1917;
 }
 .inspector-tier.tier-c {
 	background: var(--color-tier-c);
@@ -464,6 +462,7 @@
 .timeline-world {
 	position: absolute;
 	inset: 0;
+	z-index: 2;
 	will-change: transform;
 }
 
@@ -543,7 +542,7 @@
 		transparent 100%
 	);
 	pointer-events: none;
-	z-index: 2;
+	z-index: 1;
 }
 
 .timeline-posters-layer {
@@ -708,7 +707,6 @@
 }
 .timeline-poster-tier.tier-b {
 	background: var(--color-tier-b);
-	color: #1c1917;
 }
 .timeline-poster-tier.tier-c {
 	background: var(--color-tier-c);

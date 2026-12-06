@@ -12,9 +12,11 @@
 }
 
 .no-results-container .icon-wrapper {
-	width: 110px;
-	height: 110px;
-	background: radial-gradient(circle at center, rgba(var(--color-accent-rgb), 0.15) 0%, transparent 75%);
+	width: 96px;
+	height: 96px;
+	border: 1px solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border-subtle));
+	background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface-elevated));
+	box-shadow: var(--shadow-sm);
 }
 
 .animate-fade-in-up {
