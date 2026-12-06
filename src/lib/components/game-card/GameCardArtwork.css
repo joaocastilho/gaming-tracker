@@ -2,6 +2,7 @@
 	position: relative;
 	width: 100%;
 	aspect-ratio: 2 / 3;
+	flex-shrink: 0;
 	margin: 0 auto;
 }
 

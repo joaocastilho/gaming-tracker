@@ -38,6 +38,33 @@ describe('game card vertical rhythm', () => {
 		const rule = cssRule(readSource('src/lib/components/game-card/GameCardArtwork.css'), '.cover-container');
 
 		expect(rule).toMatch(/aspect-ratio:\s*2\s*\/\s*3/);
+		expect(rule).toMatch(/flex-shrink:\s*0/);
+	});
+
+	it('uses crisp 8px card corners rather than overly rounded corners', () => {
+		const cardRule = cssRule(readSource('src/lib/components/GameCard.css'), '.game-card');
+		const globalCardRule = cssRule(readSource('src/app.css'), '.game-card');
+
+		expect(cardRule).toMatch(/border-radius:\s*8px/);
+		expect(globalCardRule).toMatch(/border-radius:\s*8px/);
+	});
+
+	it('stretches .game-info and gives the footer badge bottom breathing room', () => {
+		const cardCss = readSource('src/lib/components/GameCard.css');
+		const infoRule = cssRule(cardCss, '.game-card .game-info');
+		const bottomRule = cssRule(cardCss, '.game-card .card-content-bottom');
+
+		expect(infoRule).toMatch(/flex:\s*1/);
+		expect(bottomRule).toMatch(/padding-bottom:\s*clamp\(\s*\d+px/);
+	});
+
+	it('allocates sufficient infoHeight in GamesView so bottom badges are never clipped', () => {
+		const view = readSource('src/lib/views/GamesView.tsx');
+		const match = view.match(/const\s+infoHeight\s*=\s*width\s*<\s*768\s*\?\s*(\d+)\s*:\s*(\d+)/);
+
+		expect(match).not.toBeNull();
+		expect(Number(match?.[1])).toBeGreaterThanOrEqual(240);
+		expect(Number(match?.[2])).toBeGreaterThanOrEqual(270);
 	});
 });
 

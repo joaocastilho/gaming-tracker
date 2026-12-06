@@ -63,4 +63,18 @@ describe('ThemeToggle palette picker', () => {
 		expect(appStore.theme).toBe('dark');
 		expect(appStore.palette).toBe('crimson-velvet');
 	});
+
+	it('renders a clean icon-only trigger without a separate swatch dot and reflects active mode', () => {
+		const { container } = render(() => <ThemeToggle />);
+		flush();
+
+		const trigger = screen.getByRole('button', { name: /Appearance settings/i });
+		expect(trigger.querySelector('.active-swatch-dot')).toBeNull();
+		expect(trigger.querySelector('.theme-emblem')).not.toBeNull();
+		expect(container.querySelector('.theme-emblem[data-mode="dark"]')).not.toBeNull();
+
+		appStore.setTheme('light');
+		flush();
+		expect(container.querySelector('.theme-emblem[data-mode="light"]')).not.toBeNull();
+	});
 });

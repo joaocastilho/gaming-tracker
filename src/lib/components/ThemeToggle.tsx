@@ -101,9 +101,9 @@ export default function ThemeToggle(): JSX.Element {
 					aria-hidden="true"
 				>
 					<span class="palette-preview-surface" style={{ background: palette.swatches[1] }} />
-					<span class="palette-preview-dots">
-						<span class="palette-dot" style={{ background: palette.swatches[2] }} />
-						<span class="palette-dot" style={{ background: palette.swatches[3] }} />
+					<span class="palette-preview-bars">
+						<span class="palette-bar palette-bar-primary" style={{ background: palette.swatches[2] }} />
+						<span class="palette-bar palette-bar-secondary" style={{ background: palette.swatches[3] }} />
 					</span>
 				</span>
 				<span class="palette-meta">
@@ -125,17 +125,59 @@ export default function ThemeToggle(): JSX.Element {
 				ref={setTriggerEl}
 				type="button"
 				class={['theme-toggle', { dark: appStore.theme === 'dark' }]}
+				style={{
+					'--picker-accent': activePalette().swatches[2],
+					'--picker-highlight': activePalette().swatches[3],
+				}}
 				popovertarget={popoverId}
 				onClick={handleTriggerClick}
 				aria-label={`Appearance settings (${appStore.theme === 'dark' ? 'Dark' : 'Light'}: ${activePalette().name})`}
 				title={`Theme: ${activePalette().name}`}
 			>
-				<span class="icon-container">
-					<Show when={appStore.theme === 'dark'} fallback={<Moon size={17} class="mode-icon" aria-hidden="true" />}>
-						<Sun size={17} class="mode-icon" aria-hidden="true" />
+				<span class="icon-container" aria-hidden="true">
+					<Show
+						when={appStore.theme === 'dark'}
+						fallback={
+							<svg
+								class="theme-emblem"
+								data-mode="light"
+								viewBox="0 0 24 24"
+								width="20"
+								height="20"
+								fill="none"
+								aria-hidden="true"
+							>
+								<g class="emblem-sun-rays" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+									<path d="M12 2.4V4.8M12 19.2V21.6M2.4 12H4.8M19.2 12H21.6M5.21 5.21L6.91 6.91M17.09 17.09L18.79 18.79M18.79 5.21L17.09 6.91M6.91 17.09L5.21 18.79" />
+								</g>
+								<circle cx="12" cy="12" r="4.2" class="emblem-sun-core" stroke="currentColor" stroke-width="1.9" />
+							</svg>
+						}
+					>
+						<svg
+							class="theme-emblem"
+							data-mode="dark"
+							viewBox="0 0 24 24"
+							width="20"
+							height="20"
+							fill="none"
+							aria-hidden="true"
+						>
+							<path
+								class="emblem-moon"
+								d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5a7.5 7.5 0 1 0 9.7 9.7Z"
+								stroke="currentColor"
+								stroke-width="1.85"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+							<path
+								class="emblem-star"
+								d="M17.5 3.3L18.35 5.65L20.7 6.5L18.35 7.35L17.5 9.7L16.65 7.35L14.3 6.5L16.65 5.65Z"
+							/>
+						</svg>
 					</Show>
 				</span>
-				<span class="active-swatch-dot" style={{ background: activePalette().swatches[2] }} aria-hidden="true" />
 			</button>
 
 			<div

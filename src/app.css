@@ -815,7 +815,7 @@ body {
 .game-card {
 	background: var(--color-surface);
 	border: 1px solid var(--color-border-subtle);
-	border-radius: var(--radius-lg, 16px);
+	border-radius: 8px;
 	box-shadow: var(--shadow-md);
 	transition:
 		background-color var(--transition-normal),

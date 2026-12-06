@@ -8,14 +8,21 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 6px;
+	width: 40px;
 	height: 40px;
-	padding: 0 11px;
-	border: 1px solid var(--color-border);
-	border-radius: 11px;
-	background: var(--color-surface);
-	color: var(--color-text-secondary);
+	padding: 0;
+	border: 1px solid color-mix(in srgb, var(--picker-accent, var(--color-accent)) 28%, var(--color-border));
+	border-radius: 10px;
+	background:
+		radial-gradient(
+			circle at 82% 82%,
+			color-mix(in srgb, var(--picker-accent, var(--color-accent)) 18%, transparent),
+			transparent 70%
+		),
+		var(--color-surface);
+	color: var(--color-accent-text);
 	cursor: pointer;
+	overflow: hidden;
 	transition:
 		border-color var(--transition-fast),
 		background-color var(--transition-fast),
@@ -29,11 +36,18 @@
 
 @media (hover: hover) {
 	.theme-toggle:hover {
-		border-color: var(--color-accent);
-		background-color: var(--color-hover);
-		color: var(--color-text-primary);
+		border-color: var(--picker-accent, var(--color-accent));
+		background:
+			radial-gradient(
+				circle at 80% 80%,
+				color-mix(in srgb, var(--picker-accent, var(--color-accent)) 28%, transparent),
+				transparent 72%
+			),
+			var(--color-hover);
 		transform: translateY(-1px);
-		box-shadow: var(--shadow-sm);
+		box-shadow:
+			var(--shadow-sm),
+			0 0 0 3px color-mix(in srgb, var(--picker-accent, var(--color-accent)) 14%, transparent);
 	}
 }
 
@@ -43,22 +57,69 @@
 }
 
 .theme-toggle:active {
-	transform: scale(0.97);
+	transform: scale(0.95);
+}
+
+.theme-picker-root:has(.palette-popover:is(:popover-open, .\:popover-open, .fallback-open)) .theme-toggle {
+	border-color: var(--picker-accent, var(--color-accent));
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--picker-accent, var(--color-accent)) 18%, transparent);
 }
 
 .theme-toggle .icon-container {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--color-accent-text);
+	color: var(--picker-accent, var(--color-accent-text));
 }
 
-.theme-toggle .active-swatch-dot {
-	width: 9px;
-	height: 9px;
-	border-radius: 999px;
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-surface-solid) 80%, transparent);
-	flex-shrink: 0;
+.theme-emblem {
+	display: block;
+	overflow: visible;
+}
+
+.theme-emblem .emblem-moon {
+	fill: color-mix(in srgb, var(--picker-accent, var(--color-accent)) 22%, transparent);
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-emblem .emblem-star {
+	fill: var(--picker-highlight, var(--color-accent));
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-emblem .emblem-sun-rays {
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-emblem .emblem-sun-core {
+	fill: color-mix(in srgb, var(--picker-highlight, var(--color-accent)) 36%, transparent);
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (hover: hover) {
+	.theme-toggle:hover .emblem-moon {
+		transform: rotate(-12deg) scale(1.04);
+	}
+
+	.theme-toggle:hover .emblem-star {
+		transform: rotate(45deg) scale(1.18);
+	}
+
+	.theme-toggle:hover .emblem-sun-rays {
+		transform: rotate(30deg);
+	}
+
+	.theme-toggle:hover .emblem-sun-core {
+		transform: scale(1.08);
+	}
 }
 
 /* Popover panel */
@@ -261,18 +322,26 @@
 	border-radius: 3px;
 }
 
-.palette-preview-dots {
+.palette-preview-bars {
 	position: relative;
 	z-index: 1;
 	display: inline-flex;
+	align-items: center;
 	gap: 4px;
-	margin-left: auto;
+	width: 100%;
 }
 
-.palette-dot {
-	width: 8px;
-	height: 8px;
+.palette-bar {
+	height: 5px;
 	border-radius: 999px;
+}
+
+.palette-bar-primary {
+	flex: 1.6;
+}
+
+.palette-bar-secondary {
+	flex: 1;
 }
 
 .palette-meta {
@@ -312,6 +381,10 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.theme-toggle,
+	.theme-emblem .emblem-moon,
+	.theme-emblem .emblem-star,
+	.theme-emblem .emblem-sun-rays,
+	.theme-emblem .emblem-sun-core,
 	.palette-option,
 	.mode-segment-btn,
 	.palette-popover {
@@ -322,8 +395,9 @@
 
 @media (max-width: 765px) {
 	.theme-toggle {
+		width: 36px;
 		height: 36px;
-		padding: 0 9px;
+		padding: 0;
 		border-radius: 10px;
 	}
 }
