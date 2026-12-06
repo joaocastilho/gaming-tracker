@@ -70,6 +70,23 @@
       "tier": null
     },
     {
+      "id": "ace-attorney-investigations-2-prosecutors-gambit",
+      "title": "Ace Attorney Investigations 2 (Prosecutor's Gambit)",
+      "platform": "PC",
+      "year": 2011,
+      "genre": "Action Adventure",
+      "coOp": "No",
+      "status": "Planned",
+      "coverImage": "covers/ace-attorney-investigations-2-prosecutors-gambit.webp",
+      "playtime": "34h 0m",
+      "finishedDate": null,
+      "ratingPresentation": null,
+      "ratingStory": null,
+      "ratingGameplay": null,
+      "score": null,
+      "tier": null
+    },
+    {
       "id": "ace-combat-04-shattered-skies",
       "title": "Ace Combat 04: Shattered Skies",
       "platform": "PS2",
@@ -5634,6 +5651,23 @@
       "completionOrder": null
     },
     {
+      "id": "phoenix-wright-ace-attorney-trials-and-tribulations",
+      "title": "Phoenix Wright: Ace Attorney – Trials and Tribulations",
+      "platform": "PC",
+      "year": 2004,
+      "genre": "Action Adventure",
+      "coOp": "No",
+      "status": "Planned",
+      "coverImage": "covers/phoenix-wright-ace-attorney-trials-and-tribulations.webp",
+      "playtime": "21h 30m",
+      "finishedDate": null,
+      "ratingPresentation": null,
+      "ratingStory": null,
+      "ratingGameplay": null,
+      "score": null,
+      "tier": null
+    },
+    {
       "id": "pillars-of-eternity-ii-deadfire",
       "title": "Pillars of Eternity II: Deadfire",
       "platform": "PC",
@@ -7558,15 +7592,15 @@
       "tier": "C - Good"
     },
     {
-      "id": "the-great-ace-attorney-chronicles",
-      "title": "The Great Ace Attorney Chronicles",
+      "id": "the-great-ace-attorney-2-resolve",
+      "title": "The Great Ace Attorney 2: Resolve",
       "platform": "PC",
-      "year": 2015,
+      "year": 2017,
       "genre": "Action Adventure",
       "coOp": "No",
       "status": "Planned",
-      "coverImage": "covers/the-great-ace-attorney-chronicles.webp",
-      "playtime": "30h 0m",
+      "coverImage": "covers/the-great-ace-attorney-2-resolve.webp",
+      "playtime": "35h 0m",
       "finishedDate": null,
       "ratingPresentation": null,
       "ratingStory": null,
@@ -9225,6 +9259,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-03T21:35:52.325Z"
+    "lastUpdated": "2026-12-06T00:17:06.342Z"
   }
 }
