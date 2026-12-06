@@ -15,23 +15,15 @@
 .skeleton-card {
 	flex: 1 1 300px;
 	max-width: 300px;
-	border-radius: 4px;
+	border-radius: 10px;
 	background: var(--color-surface);
 	overflow: hidden;
 	display: flex;
 	flex-direction: column;
-	box-shadow: var(--shadow-md);
+	box-shadow:
+		0 0 0 1px var(--color-border),
+		var(--shadow-md);
 	container-type: inline-size;
-}
-
-@container (max-width: 767px) {
-	.skeleton-grid {
-		gap: 0.75rem;
-	}
-	.skeleton-card {
-		flex: 1 1 calc(50% - 0.75rem);
-		max-width: none;
-	}
 }
 
 .skeleton-cover {
@@ -47,7 +39,20 @@
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	height: 282px;
+	height: 208px;
+}
+
+@container (max-width: 767px) {
+	.skeleton-grid {
+		gap: 0.75rem;
+	}
+	.skeleton-card {
+		flex: 1 1 calc(50% - 0.75rem);
+		max-width: none;
+	}
+	.skeleton-info {
+		height: 228px;
+	}
 }
 
 .skeleton-title {

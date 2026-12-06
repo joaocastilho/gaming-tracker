@@ -1,20 +1,25 @@
 .game-card .title-section {
-	margin-bottom: clamp(4px, 2cqi, 8px);
+	margin-bottom: 0;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 2px;
+	gap: 3px;
 	text-align: center;
 	overflow: hidden;
-	padding: clamp(2px, 1cqi, 4px) 0;
-	min-height: calc(2.35 * clamp(1.2rem, 8.5cqi, 1.5rem));
+	padding: 0;
+	width: 100%;
+}
+
+.game-card.tierlist-size .title-section {
+	min-height: calc(2.25 * clamp(1.1rem, 7.5cqi, 1.35rem));
 }
 
 .game-card .game-title {
 	font-family: var(--font-display);
 	font-size: var(--title-font-size);
 	font-weight: 700;
+	letter-spacing: -0.02em;
 	margin: 0;
 	line-height: 1.2;
 	width: 100%;
@@ -40,12 +45,17 @@
 	line-height: 1.2;
 }
 
-@container game-card (max-width: 300px) {
+@container game-card (max-width: 240px) {
 	.game-card .title-section {
-		padding: clamp(1px, 0.5cqi, 2px) 0;
+		gap: 2px;
 	}
+
 	.game-card .game-title {
-		--container-scale: 0.95;
+		--container-scale: 0.94;
 		font-size: calc(var(--title-font-size) * var(--container-scale));
+	}
+
+	.game-card .game-subtitle {
+		font-size: 0.72rem;
 	}
 }

@@ -11,7 +11,7 @@
 	width: 100%;
 	height: 100%;
 	overflow: hidden;
-	border-radius: 4px 4px 0 0;
+	border-radius: 10px 10px 0 0;
 }
 
 .cover-container .skeleton-loader {
@@ -76,11 +76,11 @@
 	right: 10px;
 	display: flex;
 	align-items: center;
-	padding: 6px 12px;
-	border-radius: 4px;
+	padding: 5px 10px;
+	border-radius: 6px;
 	font-size: 0.75rem;
 	font-weight: 700;
-	letter-spacing: 0.02em;
+	letter-spacing: 0.015em;
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
 	min-width: 32px;
@@ -90,7 +90,7 @@
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-	border: 1px solid rgba(255, 255, 255, 0.2);
+	border: 1px solid rgba(255, 255, 255, 0.16);
 	cursor: pointer;
 	transition:
 		transform var(--transition-fast),
@@ -217,25 +217,5 @@
 
 	.cover-container .tier-text {
 		font-size: 0.75rem;
-	}
-}
-
-/* Cover art zooms subtly within the frame on hover (compositor-only). */
-.cover-container .cover-image {
-	transition:
-		opacity 0.4s ease-in-out,
-		transform var(--transition-slow);
-	will-change: transform;
-}
-
-@media (hover: hover) {
-	.game-card:hover .cover-container .cover-image {
-		transform: scale(1.05);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.game-card:hover .cover-container .cover-image {
-		transform: none;
 	}
 }

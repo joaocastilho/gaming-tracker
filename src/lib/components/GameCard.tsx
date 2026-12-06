@@ -100,7 +100,9 @@ export default function GameCard(props: GameCardProps): JSX.Element {
 			/>
 
 			<div class="game-info">
-				<GameCardHeader game={props.game} />
+				<div class="card-identity">
+					<GameCardHeader game={props.game} />
+				</div>
 
 				<Show when={size() === 'small'}>
 					<div class="card-content-bottom">

@@ -79,7 +79,7 @@ export default function GamesView(props: GamesViewProps): JSX.Element {
 		if (!width) return 600;
 		const cardWidth = width < 768 ? (width - 12) / 2 : 300;
 		const coverHeight = cardWidth * 1.5;
-		const infoHeight = width < 768 ? 248 : 282;
+		const infoHeight = width < 768 ? 228 : 208;
 		const paddingBottom = 20;
 		return Math.floor(coverHeight + infoHeight + paddingBottom);
 	});

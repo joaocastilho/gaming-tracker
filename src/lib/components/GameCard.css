@@ -3,11 +3,13 @@
 	flex-direction: column;
 	width: 100%;
 	height: 100%;
-	border-radius: 4px;
+	border-radius: 10px;
 	overflow: hidden;
 	background: var(--color-surface);
 	border: 0;
-	box-shadow: var(--shadow-md);
+	box-shadow:
+		0 0 0 1px var(--color-border),
+		var(--shadow-md);
 	transition:
 		background-color var(--transition-normal),
 		box-shadow var(--transition-normal),
@@ -32,7 +34,9 @@
 	.game-card:hover,
 	.game-card:focus-visible {
 		transform: translateY(-4px);
-		box-shadow: var(--shadow-xl);
+		box-shadow:
+			0 0 0 1px color-mix(in srgb, var(--color-accent) 36%, var(--color-border)),
+			var(--shadow-xl);
 		outline: none;
 	}
 }
@@ -44,31 +48,38 @@
 
 .game-card .game-info {
 	flex: 1;
-	padding: clamp(4px, 2cqi, 8px);
+	padding: clamp(10px, 3.5cqi, 12px) clamp(10px, 4.5cqi, 14px);
 	display: flex;
 	flex-direction: column;
-	gap: clamp(2px, 1cqi, 4px);
+	justify-content: space-between;
+	gap: clamp(6px, 2.5cqi, 10px);
 	user-select: text;
 	-webkit-user-select: text;
 }
 
-.game-card .card-content-bottom {
+.game-card .card-identity {
+	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: clamp(16px, 6cqi, 24px);
-	margin-top: auto;
-	padding-left: clamp(4px, 2cqi, 8px);
-	padding-right: clamp(4px, 2cqi, 8px);
-	padding-bottom: clamp(6px, 2.5cqi, 10px);
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
 }
 
-@container game-card (max-width: 300px) {
+.game-card .card-content-bottom {
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	gap: clamp(10px, 3.8cqi, 11px);
+}
+
+@container game-card (max-width: 240px) {
 	.game-card .game-info {
-		padding: clamp(4px, 2cqi, 8px);
-		gap: clamp(1px, 0.5cqi, 2px);
+		padding: 9px;
+		gap: 6px;
 	}
 
 	.game-card .card-content-bottom {
-		gap: clamp(14px, 8cqi, 18px);
+		gap: 8px;
 	}
 }
