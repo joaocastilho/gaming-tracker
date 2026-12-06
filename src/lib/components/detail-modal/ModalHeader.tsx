@@ -24,14 +24,11 @@ function getTitleLengthTier(title: string): TitleLengthTier {
 export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 	const titleId = createUniqueId();
 	const titleLengthTier = createMemo<TitleLengthTier>(() => getTitleLengthTier(props.game.mainTitle));
+	const hasEditorActions = createMemo(() => Boolean(props.onEdit || props.onDelete));
 
 	return (
-		<div class="mb-3 flex items-start gap-3 pt-4 md:pt-6 lg:mb-3.5 lg:pt-0">
-			<h1
-				id={titleId}
-				class="modal-title flex min-w-0 flex-1 flex-col items-start justify-start text-left"
-				style={{ color: 'var(--color-text-primary)' }}
-			>
+		<div class={['modal-header-row mb-3 pt-4 md:pt-6 lg:mb-3.5 lg:pt-0', { 'has-editor-actions': hasEditorActions() }]}>
+			<h1 id={titleId} class="modal-title flex min-w-0 flex-1 flex-col" style={{ color: 'var(--color-text-primary)' }}>
 				<span class="modal-title-text font-semibold" data-title-length={titleLengthTier()}>
 					{props.game.mainTitle}
 				</span>

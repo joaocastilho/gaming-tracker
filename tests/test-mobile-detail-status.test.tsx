@@ -35,25 +35,21 @@ describe('Detail modal metadata row leaves tier to the ratings panel', () => {
 	});
 });
 
-describe('Metadata badge row always packs left', () => {
-	function badgeRowClass(container: HTMLElement): string {
-		return container.querySelector('.metadata-badge-row')?.className ?? '';
-	}
+describe('Metadata badge row aligns release year on the right', () => {
+	it('places the year badge last and pushes it to the right edge for Planned and Completed games', () => {
+		for (const game of [
+			createTestGame({ status: 'Planned', tier: null, year: 2026 }),
+			createCompletedGame({ tier: 'A - Amazing', year: 2025, coOp: 'Yes' }),
+		]) {
+			const { container, unmount } = render(() => <ModalMetadata game={game} />);
+			const badges = Array.from(container.querySelectorAll('.metadata-badges .badge'));
+			const lastBadge = badges[badges.length - 1];
 
-	it('packs left when no tier is applied', () => {
-		const game = createTestGame({ status: 'Planned', tier: null });
-		const { container } = render(() => <ModalMetadata game={game} />);
-
-		expect(badgeRowClass(container)).toContain('justify-start');
-		expect(badgeRowClass(container)).not.toContain('justify-between');
-	});
-
-	it('packs left even when the game has a tier', () => {
-		const game = createCompletedGame({ tier: 'A - Amazing' });
-		const { container } = render(() => <ModalMetadata game={game} />);
-
-		expect(badgeRowClass(container)).toContain('justify-start');
-		expect(badgeRowClass(container)).not.toContain('justify-between');
+			expect(lastBadge?.classList.contains('year-badge')).toBe(true);
+			expect(lastBadge?.classList.contains('ml-auto')).toBe(true);
+			expect(container.querySelector('.metadata-badges')?.className).toContain('w-full');
+			unmount();
+		}
 	});
 
 	it('places release year with platform and genre instead of playthrough stats', () => {

@@ -1,3 +1,41 @@
+.modal-header-row {
+	display: grid;
+	grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+	align-items: start;
+	gap: 0.25rem;
+}
+
+.modal-header-row .modal-title {
+	grid-column: 2;
+}
+
+.modal-header-row .modal-header-actions {
+	grid-column: 3;
+	justify-self: end;
+}
+
+.modal-header-row.has-editor-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.modal-header-row.has-editor-actions .modal-header-actions {
+	order: -1;
+	align-self: flex-end;
+}
+
+.modal-header-row.has-editor-actions .modal-title {
+	width: 100%;
+}
+
+.modal-title {
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+
 .modal-title-text {
 	max-width: 100%;
 	font-family: var(--font-display);
@@ -23,6 +61,25 @@
 }
 
 @media (min-width: 768px) {
+	.modal-header-row,
+	.modal-header-row.has-editor-actions {
+		display: flex;
+		flex-direction: row;
+		align-items: flex-start;
+		gap: 0.75rem;
+	}
+
+	.modal-header-row.has-editor-actions .modal-header-actions {
+		order: 0;
+		align-self: auto;
+	}
+
+	.modal-title {
+		align-items: flex-start;
+		justify-content: flex-start;
+		text-align: left;
+	}
+
 	.modal-title-text {
 		font-size: 1.75rem;
 	}
@@ -131,7 +188,23 @@
 }
 
 @media (orientation: landscape) and (max-height: 1000px) and (max-width: 1200px) {
+	.modal-header-row,
+	.modal-header-row.has-editor-actions {
+		display: flex;
+		flex-direction: row;
+		align-items: flex-start;
+		gap: 0.75rem;
+	}
+
+	.modal-header-row.has-editor-actions .modal-header-actions {
+		order: 0;
+		align-self: auto;
+	}
+
 	.modal-title {
+		align-items: flex-start;
+		justify-content: flex-start;
+		text-align: left;
 		margin-bottom: 0.75rem !important;
 	}
 

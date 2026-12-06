@@ -13,21 +13,21 @@ export interface ModalMetadataProps {
 export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 	return (
 		<>
-			<div class="metadata-badge-row mb-4 flex items-center justify-start md:mb-5 lg:mb-0">
-				<div class="metadata-badges flex items-center gap-2">
+			<div class="metadata-badge-row mb-4 flex items-center md:mb-5 lg:mb-0">
+				<div class="metadata-badges flex w-full items-center gap-2">
 					<span class={['badge', getPlatformClasses(props.game.platform)]}>{props.game.platform}</span>
 					<span class={['badge', getGenreClasses(props.game.genre)]}>{props.game.genre}</span>
-					<span class="badge year-badge" title="Release Year">
-						<Calendar size={15} class="year-badge-icon shrink-0" aria-hidden="true" />
-						<span class="sr-only">Release year </span>
-						<span>{props.game.year}</span>
-					</span>
 					<Show when={props.game.coOp === 'Yes'}>
 						<span class="badge coop-pill" title="Co-op Available">
 							<Users size={15} aria-hidden="true" />
 							<span>Co-op</span>
 						</span>
 					</Show>
+					<span class="badge year-badge ml-auto shrink-0" title="Release Year">
+						<Calendar size={15} class="year-badge-icon shrink-0" aria-hidden="true" />
+						<span class="sr-only">Release year </span>
+						<span>{props.game.year}</span>
+					</span>
 				</div>
 			</div>
 
@@ -39,7 +39,7 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 					<div class="h-[1px] flex-1 opacity-50" style={{ 'background-color': 'var(--color-border)' }} />
 				</div>
 
-				<div class="metadata-grid mb-4 grid grid-cols-2 gap-4 md:mb-5 md:gap-6 lg:mb-0 lg:gap-3.5">
+				<div class="metadata-grid mb-4 grid grid-cols-2 gap-3 md:mb-5 md:gap-6 lg:mb-0 lg:gap-3.5">
 					<div class="metadata-item min-w-0">
 						<div
 							class="metadata-label mb-1.5 w-fit text-[0.7rem] font-bold tracking-[0.08em] uppercase opacity-75 md:text-xs"
@@ -48,7 +48,7 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 							Finished Date
 						</div>
 						<div
-							class="metadata-value flex w-fit items-center gap-1.5 text-[0.92rem] font-semibold md:text-[1.05rem] lg:text-[1.12rem]"
+							class="metadata-value flex min-w-0 max-w-full items-center gap-1.5 text-[0.85rem] font-semibold sm:text-[0.92rem] md:text-[1.05rem] lg:text-[1.12rem]"
 							style={{ color: 'var(--color-text-primary)', 'font-variant-numeric': 'tabular-nums' }}
 						>
 							<Flag size={15} class="metadata-icon shrink-0 opacity-75" aria-hidden="true" />
@@ -67,7 +67,7 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 									Time to Beat
 								</div>
 								<div
-									class="metadata-value flex w-fit items-center gap-1.5 text-[0.92rem] font-semibold md:text-[1.05rem] lg:text-[1.12rem]"
+									class="metadata-value flex min-w-0 max-w-full items-center gap-1.5 text-[0.85rem] font-semibold sm:text-[0.92rem] md:text-[1.05rem] lg:text-[1.12rem]"
 									style={{ color: 'var(--color-text-primary)', 'font-variant-numeric': 'tabular-nums' }}
 								>
 									<Clock size={15} class="metadata-icon shrink-0 opacity-75" aria-hidden="true" />
@@ -84,7 +84,7 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 								Hours Played
 							</div>
 							<div
-								class="metadata-value flex w-fit items-center gap-1.5 text-[0.92rem] font-semibold md:text-[1.05rem] lg:text-[1.12rem]"
+								class="metadata-value flex min-w-0 max-w-full items-center gap-1.5 text-[0.85rem] font-semibold sm:text-[0.92rem] md:text-[1.05rem] lg:text-[1.12rem]"
 								style={{ color: 'var(--color-text-primary)', 'font-variant-numeric': 'tabular-nums' }}
 							>
 								<Clock size={15} class="metadata-icon shrink-0 opacity-75" aria-hidden="true" />

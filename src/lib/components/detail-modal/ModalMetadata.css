@@ -2,12 +2,6 @@
 	flex-wrap: wrap;
 }
 
-@supports (flex-wrap: balance) {
-	.metadata-badges {
-		flex-wrap: balance;
-	}
-}
-
 .metadata-badges .badge {
 	display: inline-flex;
 	align-items: center;
@@ -23,6 +17,8 @@
 }
 
 .year-badge {
+	margin-inline-start: auto;
+	flex-shrink: 0;
 	border-color: color-mix(in srgb, var(--color-text-secondary) 20%, transparent);
 	background: color-mix(in srgb, var(--color-text-secondary) 14%, transparent);
 	color: var(--color-text-primary);

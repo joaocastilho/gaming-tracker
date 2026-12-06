@@ -86,14 +86,15 @@ describe('Design audit regression guards', () => {
 		expect(timelineCss).not.toMatch(/color:\s*#1c1917/i);
 	});
 
-	it('renders a quick-jump tier bar in TierListView and aligns mobile modal metadata cleanly', () => {
+	it('renders a quick-jump tier bar in TierListView and centers mobile modal header while keeping desktop left-aligned', () => {
 		const tierTsx = readSource('src/lib/views/TierListView.tsx');
 		const metaTsx = readSource('src/lib/components/detail-modal/ModalMetadata.tsx');
-		const headerTsx = readSource('src/lib/components/detail-modal/ModalHeader.tsx');
+		const headerCss = readSource('src/lib/components/detail-modal/ModalHeader.css');
 
 		expect(tierTsx).toContain('tier-jump-bar');
 		expect(metaTsx).toContain('grid-cols-2');
-		expect(headerTsx).not.toContain('text-center');
+		expect(headerCss).toMatch(/\.modal-title\s*\{[^}]*text-align:\s*center/);
+		expect(headerCss).toMatch(/@media\s*\(min-width:\s*768px\)\s*\{[\s\S]*?text-align:\s*left/);
 	});
 
 	it('themes LoginModal, DeleteConfirmModal, and GameEditorModal with CSS variables instead of hardcoded dark hexes', () => {
