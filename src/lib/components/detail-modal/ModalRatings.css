@@ -252,6 +252,11 @@
 		padding: 0.625rem 0.375rem;
 	}
 
+	.rating-label {
+		font-size: 0.64rem;
+		letter-spacing: 0.04em;
+	}
+
 	.score-num {
 		font-size: 1.625rem;
 	}

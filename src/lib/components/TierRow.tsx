@@ -59,8 +59,10 @@ export default function TierRow(props: TierRowProps): JSX.Element {
 		}
 	);
 
+	const sectionId = createMemo(() => `tier-${props.tierName.charAt(0).toLowerCase()}`);
+
 	return (
-		<div class="tier-section" style={{ 'contain-intrinsic-size': `1px ${estimatedRowHeight()}px` }}>
+		<div id={sectionId()} class="tier-section" style={{ 'contain-intrinsic-size': `1px ${estimatedRowHeight()}px` }}>
 			<h3 class={['tier-header', getTierClass(props.tierName)]}>
 				{getTierDisplayName(props.tierName)}{' '}
 				<span class="tier-count">

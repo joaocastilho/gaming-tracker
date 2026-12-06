@@ -51,4 +51,40 @@ describe('Design audit regression guards', () => {
 
 		expect(layoutTsx).not.toContain('timeline-btn-spark');
 	});
+
+	it('layers the filter rail above the desktop search bar so open dropdowns are never clipped', () => {
+		const layoutCss = readSource('src/pages/Layout.css');
+		const rail = layoutCss.match(/\.filter-rail\s*\{([^}]*)\}/)?.[1] ?? '';
+		const search = layoutCss.match(/\.desktop-search-row\s*\{([^}]*)\}/)?.[1] ?? '';
+
+		const railZ = Number(rail.match(/z-index:\s*(\d+)/)?.[1] ?? 0);
+		const searchZ = Number(search.match(/z-index:\s*(\d+)/)?.[1] ?? 0);
+		expect(railZ).toBeGreaterThan(searchZ);
+	});
+
+	it('keeps Timeline inspector chips on a single line without wrapping dates or tiers', () => {
+		const timelineCss = readSource('src/lib/views/TimelineView.css');
+		const meta = timelineCss.match(/\.inspector-meta\s*\{([^}]*)\}/)?.[1] ?? '';
+		const tier = timelineCss.match(/\.inspector-tier\s*\{([^}]*)\}/)?.[1] ?? '';
+
+		expect(meta).toMatch(/white-space:\s*nowrap/);
+		expect(tier).toMatch(/white-space:\s*nowrap/);
+	});
+
+	it('uses dark ink on gold tier-b badges for WCAG AA contrast', () => {
+		const appCss = readSource('src/app.css');
+		const tierB = appCss.match(/\.tier-badge\.tier-b\s*\{([^}]*)\}/)?.[1] ?? '';
+
+		expect(tierB).toMatch(/color:\s*#1c1917/i);
+	});
+
+	it('renders a quick-jump tier bar in TierListView and aligns mobile modal metadata on one row', () => {
+		const tierTsx = readSource('src/lib/views/TierListView.tsx');
+		const metaTsx = readSource('src/lib/components/detail-modal/ModalMetadata.tsx');
+		const headerTsx = readSource('src/lib/components/detail-modal/ModalHeader.tsx');
+
+		expect(tierTsx).toContain('tier-jump-bar');
+		expect(metaTsx).toContain('grid-cols-[1.35fr_0.75fr_1fr]');
+		expect(headerTsx).not.toContain('text-center');
+	});
 });

@@ -73,7 +73,7 @@ export default function ModalHeader(props: ModalHeaderProps): JSX.Element {
 			<h1
 				id={titleId}
 				ref={setHeadingEl}
-				class="modal-title flex min-w-0 flex-1 flex-col items-center justify-start text-center md:overflow-hidden md:items-start md:text-left"
+				class="modal-title flex min-w-0 flex-1 flex-col items-start justify-start text-left md:overflow-hidden"
 				style={{ color: 'var(--color-text-primary)' }}
 			>
 				<span

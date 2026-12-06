@@ -299,7 +299,7 @@
 	display: flex;
 	flex-direction: column;
 	border: 1px solid var(--color-border);
-	border-radius: 20px;
+	border-radius: 12px;
 	background: var(--color-surface);
 	box-shadow: var(--shadow-lg);
 	overflow: hidden;
@@ -308,14 +308,14 @@
 .timeline-view.is-fullscreen .timeline-card {
 	flex: 1;
 	min-height: 0;
-	border-radius: 16px;
+	border-radius: 10px;
 }
 
 .timeline-inspector {
 	display: flex;
 	align-items: center;
 	min-width: 0;
-	flex: 1 1 200px;
+	flex: 1 1 340px;
 }
 
 .inspector-range,
@@ -364,7 +364,10 @@
 	align-items: center;
 	gap: 5px;
 	font-size: 0.78rem;
+	font-variant-numeric: tabular-nums;
 	color: var(--color-text-secondary);
+	white-space: nowrap;
+	flex-shrink: 0;
 }
 
 .inspector-tier {
@@ -376,6 +379,8 @@
 	font-weight: 800;
 	color: #ffffff;
 	background: var(--color-accent-solid);
+	white-space: nowrap;
+	flex-shrink: 0;
 }
 
 .inspector-tier.tier-s {
@@ -505,7 +510,7 @@
 	font-weight: 700;
 	letter-spacing: 0.02em;
 	white-space: nowrap;
-	z-index: 4;
+	z-index: 6;
 }
 
 .timeline-tick.major .timeline-tick-label {
