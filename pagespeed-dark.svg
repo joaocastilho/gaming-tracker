@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="78" viewBox="0 0 584 78" role="img" aria-labelledby="psi-title psi-desc">
+  <title id="psi-title">Google PageSpeed Insights — Updated 2026-12-08 08:41 UTC</title>
+  <desc id="psi-desc">Mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100. Desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.</desc>
+  <text x="0" y="19" fill="#e6edf3" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Mobile</text>
+  <g aria-label="Mobile Performance: 99 out of 100">
+    <rect x="68" y="3" width="128" height="24" rx="12" fill="#161b22" stroke="#30363d" />
+    <circle cx="80" cy="15" r="4" fill="#0cce6b" />
+    <text x="90" y="19" fill="#c9d1d9" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">Performance</text>
+    <text x="186" y="19" text-anchor="end" fill="#0cce6b" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">99</text>
+  </g>
+  <g aria-label="Mobile Accessibility: 100 out of 100">
+    <rect x="204" y="3" width="134" height="24" rx="12" fill="#161b22" stroke="#30363d" />
+    <circle cx="216" cy="15" r="4" fill="#0cce6b" />
+    <text x="226" y="19" fill="#c9d1d9" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">Accessibility</text>
+    <text x="328" y="19" text-anchor="end" fill="#0cce6b" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">100</text>
+  </g>
+  <g aria-label="Mobile Best Practices: 100 out of 100">
+    <rect x="346" y="3" width="142" height="24" rx="12" fill="#161b22" stroke="#30363d" />
+    <circle cx="358" cy="15" r="4" fill="#0cce6b" />
+    <text x="368" y="19" fill="#c9d1d9" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">Best Practices</text>
+    <text x="478" y="19" text-anchor="end" fill="#0cce6b" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">100</text>
+  </g>
+  <g aria-label="Mobile SEO: 100 out of 100">
+    <rect x="496" y="3" width="86" height="24" rx="12" fill="#161b22" stroke="#30363d" />
+    <circle cx="508" cy="15" r="4" fill="#0cce6b" />
+    <text x="518" y="19" fill="#c9d1d9" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">SEO</text>
+    <text x="572" y="19" text-anchor="end" fill="#0cce6b" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">100</text>
+  </g>
+  <text x="0" y="51" fill="#e6edf3" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600">Desktop</text>
+  <g aria-label="Desktop Performance: 100 out of 100">
+    <rect x="68" y="35" width="128" height="24" rx="12" fill="#161b22" stroke="#30363d" />
+    <circle cx="80" cy="47" r="4" fill="#0cce6b" />
+    <text x="90" y="51" fill="#c9d1d9" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">Performance</text>
+    <text x="186" y="51" text-anchor="end" fill="#0cce6b" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">100</text>
+  </g>
+  <g aria-label="Desktop Accessibility: 100 out of 100">
+    <rect x="204" y="35" width="134" height="24" rx="12" fill="#161b22" stroke="#30363d" />
+    <circle cx="216" cy="47" r="4" fill="#0cce6b" />
+    <text x="226" y="51" fill="#c9d1d9" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">Accessibility</text>
+    <text x="328" y="51" text-anchor="end" fill="#0cce6b" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">100</text>
+  </g>
+  <g aria-label="Desktop Best Practices: 100 out of 100">
+    <rect x="346" y="35" width="142" height="24" rx="12" fill="#161b22" stroke="#30363d" />
+    <circle cx="358" cy="47" r="4" fill="#0cce6b" />
+    <text x="368" y="51" fill="#c9d1d9" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">Best Practices</text>
+    <text x="478" y="51" text-anchor="end" fill="#0cce6b" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">100</text>
+  </g>
+  <g aria-label="Desktop SEO: 100 out of 100">
+    <rect x="496" y="35" width="86" height="24" rx="12" fill="#161b22" stroke="#30363d" />
+    <circle cx="508" cy="47" r="4" fill="#0cce6b" />
+    <text x="518" y="51" fill="#c9d1d9" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">SEO</text>
+    <text x="572" y="51" text-anchor="end" fill="#0cce6b" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">100</text>
+  </g>
+  <text x="582" y="74" text-anchor="end" fill="#8b949e" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400">Updated 2026-12-08 08:41 UTC</text>
+</svg>
