@@ -83,6 +83,8 @@
 	letter-spacing: 0.015em;
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
+	min-inline-size: 24px;
+	min-block-size: 24px;
 	min-width: 32px;
 	justify-content: center;
 	z-index: 10;

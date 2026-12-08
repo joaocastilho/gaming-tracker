@@ -124,15 +124,17 @@
 
 /* Popover panel */
 .palette-popover {
-	width: min(320px, calc(100vw - 24px));
-	padding: 14px;
+	width: min(340px, calc(100vw - 24px));
+	max-height: min(86dvh, 720px);
+	padding: 12px;
 	border-radius: 16px;
 	border: 1px solid var(--glass-border);
 	background: var(--color-surface-solid);
 	color: var(--color-text-primary);
 	box-shadow: var(--shadow-xl);
 	transform-origin: top right;
-	overflow: visible;
+	overflow-x: hidden;
+	overflow-y: auto;
 }
 
 .palette-popover:not(:popover-open):not(.fallback-open) {
@@ -188,8 +190,8 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
-	padding-bottom: 12px;
-	margin-bottom: 12px;
+	padding-bottom: 10px;
+	margin-bottom: 10px;
 	border-bottom: 1px solid var(--color-border-subtle);
 }
 
@@ -245,12 +247,12 @@
 }
 
 .palette-group + .palette-group {
-	margin-top: 12px;
+	margin-top: 10px;
 }
 
 .palette-group-label {
 	display: block;
-	margin-bottom: 6px;
+	margin-bottom: 5px;
 	font-size: 0.75rem;
 	font-weight: 600;
 	color: var(--color-text-tertiary);
@@ -259,16 +261,16 @@
 .palette-list {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 4px;
 }
 
 .palette-option {
 	display: flex;
 	align-items: center;
-	gap: 11px;
+	gap: 10px;
 	width: 100%;
-	padding: 8px 10px;
-	border-radius: 11px;
+	padding: 6px 9px;
+	border-radius: 10px;
 	border: 1px solid var(--color-border-subtle);
 	background: var(--color-surface-elevated);
 	color: var(--color-text-primary);
@@ -306,10 +308,10 @@
 	display: flex;
 	align-items: flex-end;
 	justify-content: space-between;
-	width: 44px;
-	height: 30px;
+	width: 40px;
+	height: 26px;
 	padding: 4px;
-	border-radius: 8px;
+	border-radius: 7px;
 	border: 1.5px solid transparent;
 	overflow: hidden;
 	flex-shrink: 0;

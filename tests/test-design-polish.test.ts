@@ -145,4 +145,19 @@ describe('Design audit regression guards', () => {
 		expect(controlsRule).toMatch(/left:\s*8px/);
 		expect(artworkCss).not.toMatch(/opacity:\s*0\.42/);
 	});
+
+	it('sizes interactive game card filter badges to at least 24x24 CSS px on desktop for WCAG 2.5.8', () => {
+		const badgesCss = readSource('src/lib/components/game-card/GameCardBadges.css');
+		const artworkCss = readSource('src/lib/components/game-card/GameCardArtwork.css');
+		const badgeRule = badgesCss.match(/\.metadata-row\s+\.badge\s*\{([^}]*)\}/)?.[1] ?? '';
+		const coopRule = badgesCss.match(/\.coop-badge\s*\{([^}]*)\}/)?.[1] ?? '';
+		const tierRule = artworkCss.match(/\.cover-container\s+\.tier-badge\s*\{([^}]*)\}/)?.[1] ?? '';
+
+		expect(badgeRule).toMatch(/min-block-size:\s*24px/);
+		expect(badgeRule).toMatch(/min-inline-size:\s*24px/);
+		expect(coopRule).toMatch(/min-block-size:\s*24px/);
+		expect(coopRule).toMatch(/min-inline-size:\s*24px/);
+		expect(tierRule).toMatch(/min-block-size:\s*24px/);
+		expect(tierRule).toMatch(/min-inline-size:\s*24px/);
+	});
 });

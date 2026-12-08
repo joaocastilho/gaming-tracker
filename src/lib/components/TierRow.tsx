@@ -17,12 +17,12 @@ export default function TierRow(props: TierRowProps): JSX.Element {
 
 	return (
 		<div id={sectionId()} class="tier-section">
-			<h3 class={['tier-header', getTierClass(props.tierName)]}>
+			<h2 class={['tier-header', getTierClass(props.tierName)]}>
 				{getTierDisplayName(props.tierName)}{' '}
 				<span class="tier-count">
 					{props.games.length} {props.games.length === 1 ? 'game' : 'games'}
 				</span>
-			</h3>
+			</h2>
 			<div class="tier-games-grid">
 				<For each={props.games}>
 					{(game) => (

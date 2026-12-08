@@ -1,7 +1,7 @@
 export type ThemeMode = 'dark' | 'light';
 
-export type DarkPaletteId = 'obsidian' | 'emerald-noir' | 'crimson-velvet';
-export type LightPaletteId = 'warm-paper' | 'nordic-mist' | 'botanical-linen';
+export type DarkPaletteId = 'obsidian' | 'emerald-noir' | 'crimson-velvet' | 'amber-hearth' | 'midnight-amethyst';
+export type LightPaletteId = 'warm-paper' | 'nordic-mist' | 'botanical-linen' | 'terracotta-clay' | 'lavender-frost';
 export type PaletteId = DarkPaletteId | LightPaletteId;
 
 export interface PaletteDefinition {
@@ -42,6 +42,22 @@ export const DARK_PALETTES: readonly PaletteDefinition[] = [
 		swatches: ['#0a0608', '#1b1217', '#f43f5e', '#fb923c'],
 		themeColor: '#0a0608',
 	},
+	{
+		id: 'amber-hearth',
+		mode: 'dark',
+		name: 'Amber Hearth',
+		tagline: 'Espresso noir & burnished amber',
+		swatches: ['#0a0805', '#1e1810', '#f59e0b', '#ea580c'],
+		themeColor: '#0a0805',
+	},
+	{
+		id: 'midnight-amethyst',
+		mode: 'dark',
+		name: 'Midnight Amethyst',
+		tagline: 'Twilight plum & luminous violet',
+		swatches: ['#07050c', '#1a132a', '#a855f7', '#38bdf8'],
+		themeColor: '#07050c',
+	},
 ] as const;
 
 export const LIGHT_PALETTES: readonly PaletteDefinition[] = [
@@ -69,6 +85,22 @@ export const LIGHT_PALETTES: readonly PaletteDefinition[] = [
 		swatches: ['#e8eee7', '#f8faf7', '#047857', '#c2410c'],
 		themeColor: '#e8eee7',
 	},
+	{
+		id: 'terracotta-clay',
+		mode: 'light',
+		name: 'Terracotta Clay',
+		tagline: 'Sunlit sand & burnt sienna',
+		swatches: ['#f2ebe4', '#fdfaf7', '#c2410c', '#b45309'],
+		themeColor: '#f2ebe4',
+	},
+	{
+		id: 'lavender-frost',
+		mode: 'light',
+		name: 'Lavender Frost',
+		tagline: 'Alabaster lilac & royal plum',
+		swatches: ['#eeeaf5', '#faf8fd', '#7c3aed', '#be185d'],
+		themeColor: '#eeeaf5',
+	},
 ] as const;
 
 export const PALETTES: readonly PaletteDefinition[] = [...DARK_PALETTES, ...LIGHT_PALETTES];
@@ -81,7 +113,25 @@ export function getPaletteById(id: PaletteId): PaletteDefinition {
 	return PALETTES.find((palette) => palette.id === id) ?? DARK_PALETTES[0];
 }
 
-export function isValidPaletteForMode(id: string | null, mode: ThemeMode): id is PaletteId {
+export function isValidPaletteForMode(id: string | null | undefined, mode: 'dark'): id is DarkPaletteId;
+export function isValidPaletteForMode(id: string | null | undefined, mode: 'light'): id is LightPaletteId;
+export function isValidPaletteForMode(id: string | null | undefined, mode: ThemeMode): id is PaletteId;
+export function isValidPaletteForMode(id: string | null | undefined, mode: ThemeMode): id is PaletteId {
 	if (!id) return false;
 	return getPalettesByMode(mode).some((palette) => palette.id === id);
+}
+
+export function pickRandomPalette(mode: 'dark', exclude?: PaletteId | null, rng?: () => number): DarkPaletteId;
+export function pickRandomPalette(mode: 'light', exclude?: PaletteId | null, rng?: () => number): LightPaletteId;
+export function pickRandomPalette(mode: ThemeMode, exclude?: PaletteId | null, rng?: () => number): PaletteId;
+export function pickRandomPalette(
+	mode: ThemeMode,
+	exclude?: PaletteId | null,
+	rng: () => number = Math.random
+): PaletteId {
+	const pool = getPalettesByMode(mode);
+	const candidates = exclude && pool.length > 1 ? pool.filter((palette) => palette.id !== exclude) : pool;
+	const clamped = Math.min(0.999999999, Math.max(0, rng()));
+	const index = Math.floor(clamped * candidates.length);
+	return candidates[index].id;
 }

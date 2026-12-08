@@ -22,7 +22,7 @@ export default function ThemeToggle(): JSX.Element {
 
 	function positionPopoverFallback(panel: HTMLDivElement, trigger: HTMLButtonElement): void {
 		const rect = trigger.getBoundingClientRect();
-		const panelWidth = Math.min(320, window.innerWidth - 24);
+		const panelWidth = Math.min(340, window.innerWidth - 24);
 		const left = Math.max(12, Math.min(rect.right - panelWidth, window.innerWidth - panelWidth - 12));
 		panel.style.position = 'fixed';
 		panel.style.top = `${Math.round(rect.bottom + 8)}px`;

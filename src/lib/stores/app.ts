@@ -1,12 +1,11 @@
 import { createEffect, createRoot, runWithOwner } from 'solid-js';
 import {
 	type DarkPaletteId,
-	DEFAULT_DARK_PALETTE,
-	DEFAULT_LIGHT_PALETTE,
 	getPaletteById,
 	isValidPaletteForMode,
 	type LightPaletteId,
 	type PaletteId,
+	pickRandomPalette,
 	type ThemeMode,
 } from '#lib/constants/themes.js';
 import { createSyncSignal } from './signalHelpers.js';
@@ -26,9 +25,11 @@ const LIGHT_PALETTE_STORAGE_KEY = 'gaming-tracker-light-palette';
 
 class AppStore {
 	private _theme = createSyncSignal<ThemeValue>('dark');
-	private _darkPalette = createSyncSignal<DarkPaletteId>(DEFAULT_DARK_PALETTE);
-	private _lightPalette = createSyncSignal<LightPaletteId>(DEFAULT_LIGHT_PALETTE);
+	private _darkPalette = createSyncSignal<DarkPaletteId>(pickRandomPalette('dark'));
+	private _lightPalette = createSyncSignal<LightPaletteId>(pickRandomPalette('light'));
 	private _activeTab = createSyncSignal<TabValue>('home');
+	private _manualDarkPalette = false;
+	private _manualLightPalette = false;
 
 	constructor() {
 		if (
@@ -37,19 +38,25 @@ class AppStore {
 			typeof window.localStorage.getItem === 'function'
 		) {
 			const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-			if (savedTheme === 'dark' || savedTheme === 'light') {
-				this._theme.set(savedTheme);
-			}
+			const initialTheme: ThemeValue = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'dark';
+			this._theme.set(initialTheme);
 
-			const savedDarkPalette = window.localStorage.getItem(DARK_PALETTE_STORAGE_KEY);
-			if (isValidPaletteForMode(savedDarkPalette, 'dark')) {
-				this._darkPalette.set(savedDarkPalette as DarkPaletteId);
-			}
+			const bootPalette = typeof document !== 'undefined' ? document.documentElement.dataset.palette : undefined;
+			const lastDark = window.localStorage.getItem(DARK_PALETTE_STORAGE_KEY);
+			const lastLight = window.localStorage.getItem(LIGHT_PALETTE_STORAGE_KEY);
 
-			const savedLightPalette = window.localStorage.getItem(LIGHT_PALETTE_STORAGE_KEY);
-			if (isValidPaletteForMode(savedLightPalette, 'light')) {
-				this._lightPalette.set(savedLightPalette as LightPaletteId);
-			}
+			const initialDark: DarkPaletteId =
+				initialTheme === 'dark' && isValidPaletteForMode(bootPalette, 'dark')
+					? bootPalette
+					: pickRandomPalette('dark', isValidPaletteForMode(lastDark, 'dark') ? lastDark : null);
+
+			const initialLight: LightPaletteId =
+				initialTheme === 'light' && isValidPaletteForMode(bootPalette, 'light')
+					? bootPalette
+					: pickRandomPalette('light', isValidPaletteForMode(lastLight, 'light') ? lastLight : null);
+
+			this._darkPalette.set(initialDark);
+			this._lightPalette.set(initialLight);
 
 			runWithOwner(null, () => {
 				createRoot(() => {
@@ -88,6 +95,13 @@ class AppStore {
 	}
 
 	set theme(value: ThemeValue) {
+		if (value !== this._theme.get()) {
+			if (value === 'dark' && !this._manualDarkPalette) {
+				this._darkPalette.set(pickRandomPalette('dark', this._darkPalette.get()));
+			} else if (value === 'light' && !this._manualLightPalette) {
+				this._lightPalette.set(pickRandomPalette('light', this._lightPalette.get()));
+			}
+		}
 		this._theme.set(value);
 	}
 
@@ -129,12 +143,27 @@ class AppStore {
 
 	setPalette(paletteId: PaletteId): void {
 		const def = getPaletteById(paletteId);
-		if (def.mode === 'dark') {
-			this._darkPalette.set(def.id as DarkPaletteId);
-		} else {
-			this._lightPalette.set(def.id as LightPaletteId);
+		if (isValidPaletteForMode(def.id, 'dark')) {
+			this._manualDarkPalette = true;
+			this._darkPalette.set(def.id);
+		} else if (isValidPaletteForMode(def.id, 'light')) {
+			this._manualLightPalette = true;
+			this._lightPalette.set(def.id);
 		}
 		this._theme.set(def.mode);
+	}
+
+	randomizePalette(mode: ThemeValue = this.theme): PaletteId {
+		if (mode === 'dark') {
+			this._manualDarkPalette = false;
+			const next = pickRandomPalette('dark', this._darkPalette.get());
+			this._darkPalette.set(next);
+			return next;
+		}
+		this._manualLightPalette = false;
+		const next = pickRandomPalette('light', this._lightPalette.get());
+		this._lightPalette.set(next);
+		return next;
 	}
 
 	setActiveTab(tab: TabValue, force = false): void {

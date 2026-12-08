@@ -9,13 +9,16 @@ const THEME_INIT_SCRIPT = `if (typeof window !== "undefined" && typeof localStor
 	const savedTheme = localStorage.getItem("gaming-tracker-theme");
 	const theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
 	document.documentElement.classList.add(theme);
-	const validDark = ["obsidian", "emerald-noir", "crimson-velvet"];
-	const validLight = ["warm-paper", "nordic-mist", "botanical-linen"];
-	const savedPalette = localStorage.getItem(theme === "dark" ? "gaming-tracker-dark-palette" : "gaming-tracker-light-palette");
-	const palette = theme === "dark"
-		? (validDark.indexOf(savedPalette) !== -1 ? savedPalette : "obsidian")
-		: (validLight.indexOf(savedPalette) !== -1 ? savedPalette : "warm-paper");
+	const validDark = ["obsidian", "emerald-noir", "crimson-velvet", "amber-hearth", "midnight-amethyst"];
+	const validLight = ["warm-paper", "nordic-mist", "botanical-linen", "terracotta-clay", "lavender-frost"];
+	const list = theme === "dark" ? validDark : validLight;
+	const lastKey = theme === "dark" ? "gaming-tracker-dark-palette" : "gaming-tracker-light-palette";
+	const lastPalette = localStorage.getItem(lastKey);
+	const pool = list.filter(function(id) { return id !== lastPalette; });
+	const choices = pool.length > 0 ? pool : list;
+	const palette = choices[Math.floor(Math.random() * choices.length)];
 	document.documentElement.dataset.palette = palette;
+	localStorage.setItem(lastKey, palette);
 	if (localStorage.getItem("gaming-tracker-db-seeded") !== "1") {
 		window.__INITIAL_GAMES_PROMISE__ = fetch("/games.json", { headers: { accept: "application/json" } })
 			.then(function(r) { return r.ok ? r.json() : null; })

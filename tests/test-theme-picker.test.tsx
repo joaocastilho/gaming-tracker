@@ -19,7 +19,7 @@ describe('ThemeToggle palette picker', () => {
 		cleanup();
 	});
 
-	it('renders all 3 dark and 3 light palettes and switches palette on click', () => {
+	it('renders all 5 dark and 5 light palettes and switches palette on click', () => {
 		render(() => <ThemeToggle />);
 		flush();
 
@@ -29,19 +29,23 @@ describe('ThemeToggle palette picker', () => {
 		expect(screen.getByRole('button', { name: /^Obsidian/i })).toBeTruthy();
 		expect(screen.getByRole('button', { name: /^Verdant Noir/i })).toBeTruthy();
 		expect(screen.getByRole('button', { name: /^Crimson Dusk/i })).toBeTruthy();
+		expect(screen.getByRole('button', { name: /^Amber Hearth/i })).toBeTruthy();
+		expect(screen.getByRole('button', { name: /^Midnight Amethyst/i })).toBeTruthy();
 		expect(screen.getByRole('button', { name: /^Warm Paper/i })).toBeTruthy();
 		expect(screen.getByRole('button', { name: /^Nordic Mist/i })).toBeTruthy();
 		expect(screen.getByRole('button', { name: /^Sage Linen/i })).toBeTruthy();
+		expect(screen.getByRole('button', { name: /^Terracotta Clay/i })).toBeTruthy();
+		expect(screen.getByRole('button', { name: /^Lavender Frost/i })).toBeTruthy();
 
-		fireEvent.click(screen.getByRole('button', { name: /Verdant Noir/i }));
+		fireEvent.click(screen.getByRole('button', { name: /Amber Hearth/i }));
 		flush();
 		expect(appStore.theme).toBe('dark');
-		expect(appStore.palette).toBe('emerald-noir');
+		expect(appStore.palette).toBe('amber-hearth');
 
-		fireEvent.click(screen.getByRole('button', { name: /Nordic Mist/i }));
+		fireEvent.click(screen.getByRole('button', { name: /Lavender Frost/i }));
 		flush();
 		expect(appStore.theme).toBe('light');
-		expect(appStore.palette).toBe('nordic-mist');
+		expect(appStore.palette).toBe('lavender-frost');
 	});
 
 	it('switches mode via segmented Dark/Light control while remembering per-mode palette', () => {

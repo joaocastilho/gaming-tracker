@@ -28,10 +28,12 @@ describe('TierListView', () => {
 		render(() => <TierListView filteredGames={games} />);
 		flush();
 
-		const headers = Array.from(document.querySelectorAll('.tier-header')).map((el) =>
-			el.textContent?.replace(/\s+/g, ' ').trim()
-		);
+		const headerEls = Array.from(document.querySelectorAll('.tier-header'));
+		const headers = headerEls.map((el) => el.textContent?.replace(/\s+/g, ' ').trim());
 		expect(headers).toEqual(['S - Masterpiece 2 games', 'B - Great 1 game']);
+		for (const el of headerEls) {
+			expect(el.tagName).toBe('H2');
+		}
 
 		expect(screen.getByText('Masterpiece One')).toBeTruthy();
 		expect(screen.getByText('Masterpiece Two')).toBeTruthy();

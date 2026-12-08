@@ -488,7 +488,7 @@ body {
 	--color-text-muted: #62786d;
 
 	--color-accent: #10b981;
-	--color-accent-solid: #059669;
+	--color-accent-solid: #047857;
 	--color-accent-text: #34d399;
 	--color-accent-hover: #34d399;
 	--color-accent-secondary: #14b8a6;
@@ -562,6 +562,106 @@ body {
 }
 
 /* ============================================
+   DARK PALETTE 4 — Amber Hearth
+   ============================================ */
+:root[data-palette="amber-hearth"] {
+	--color-background: #0a0805;
+	--color-background-rgb: 10, 8, 5;
+	--color-surface: rgba(20, 16, 11, 0.93);
+	--color-surface-solid: #14100b;
+	--color-surface-elevated: rgba(30, 24, 16, 0.96);
+	--color-surface-elevated-solid: #1e1810;
+	--color-surface-completed: rgba(29, 25, 18, 0.94);
+	--color-surface-completed-solid: #1d1912;
+	--color-surface-playing: rgba(20, 34, 22, 0.94);
+	--color-surface-playing-solid: #142216;
+	--color-border: rgba(254, 243, 199, 0.11);
+	--color-border-subtle: rgba(254, 243, 199, 0.055);
+	--color-border-solid: #362b1d;
+
+	--atmosphere-1: rgba(245, 158, 11, 0.11);
+	--atmosphere-2: rgba(234, 88, 12, 0.06);
+
+	--color-text-primary: #faf6f0;
+	--color-text-secondary: #bfb5a6;
+	--color-text-tertiary: #9e9383;
+	--color-text-muted: #7c7163;
+
+	--color-accent: #f59e0b;
+	--color-accent-solid: #b45309;
+	--color-accent-text: #fbbf24;
+	--color-accent-hover: #fbbf24;
+	--color-accent-secondary: #ea580c;
+	--color-accent-secondary-hover: #fb923c;
+	--color-accent-rgb: 245, 158, 11;
+	--color-accent-foreground: #ffffff;
+	--color-highlight: #fbbf24;
+	--color-highlight-rgb: 251, 191, 36;
+
+	--color-hover: rgba(245, 158, 11, 0.13);
+	--color-active: rgba(245, 158, 11, 0.22);
+	--color-focus-ring: rgba(245, 158, 11, 0.45);
+
+	--glass-bg: rgba(18, 14, 9, 0.78);
+	--glass-border: rgba(254, 243, 199, 0.12);
+
+	--shadow-glow: 0 0 24px rgba(245, 158, 11, 0.3);
+	--shadow-glow-secondary: 0 0 24px rgba(234, 88, 12, 0.26);
+
+	--color-scrollbar-thumb: #4b3d2b;
+}
+
+/* ============================================
+   DARK PALETTE 5 — Midnight Amethyst
+   ============================================ */
+:root[data-palette="midnight-amethyst"] {
+	--color-background: #07050c;
+	--color-background-rgb: 7, 5, 12;
+	--color-surface: rgba(17, 12, 28, 0.93);
+	--color-surface-solid: #110c1c;
+	--color-surface-elevated: rgba(26, 19, 42, 0.96);
+	--color-surface-elevated-solid: #1a132a;
+	--color-surface-completed: rgba(25, 22, 46, 0.94);
+	--color-surface-completed-solid: #19162e;
+	--color-surface-playing: rgba(16, 33, 30, 0.94);
+	--color-surface-playing-solid: #10211e;
+	--color-border: rgba(233, 213, 255, 0.1);
+	--color-border-subtle: rgba(233, 213, 255, 0.055);
+	--color-border-solid: #2f2347;
+
+	--atmosphere-1: rgba(168, 85, 247, 0.12);
+	--atmosphere-2: rgba(56, 189, 248, 0.06);
+
+	--color-text-primary: #f6f3fb;
+	--color-text-secondary: #b5abc6;
+	--color-text-tertiary: #9388a6;
+	--color-text-muted: #726785;
+
+	--color-accent: #a855f7;
+	--color-accent-solid: #7e22ce;
+	--color-accent-text: #c084fc;
+	--color-accent-hover: #c084fc;
+	--color-accent-secondary: #38bdf8;
+	--color-accent-secondary-hover: #7dd3fc;
+	--color-accent-rgb: 168, 85, 247;
+	--color-accent-foreground: #ffffff;
+	--color-highlight: #38bdf8;
+	--color-highlight-rgb: 56, 189, 248;
+
+	--color-hover: rgba(168, 85, 247, 0.13);
+	--color-active: rgba(168, 85, 247, 0.22);
+	--color-focus-ring: rgba(168, 85, 247, 0.45);
+
+	--glass-bg: rgba(15, 10, 25, 0.78);
+	--glass-border: rgba(233, 213, 255, 0.11);
+
+	--shadow-glow: 0 0 24px rgba(168, 85, 247, 0.34);
+	--shadow-glow-secondary: 0 0 24px rgba(56, 189, 248, 0.28);
+
+	--color-scrollbar-thumb: #41315f;
+}
+
+/* ============================================
    LIGHT PALETTE 2 — Nordic Mist
    ============================================ */
 .light[data-palette="nordic-mist"] {
@@ -584,7 +684,7 @@ body {
 
 	--color-text-primary: #0f172a;
 	--color-text-secondary: #475569;
-	--color-text-tertiary: #64748b;
+	--color-text-tertiary: #526277;
 	--color-text-muted: #7c8ca1;
 
 	--color-accent: #0284c7;
@@ -665,6 +765,112 @@ body {
 	--shadow-glow: 0 0 24px rgba(4, 120, 87, 0.18);
 
 	--color-scrollbar-thumb: #b5c5b4;
+}
+
+/* ============================================
+   LIGHT PALETTE 4 — Terracotta Clay
+   ============================================ */
+.light[data-palette="terracotta-clay"] {
+	--color-background: #f2ebe4;
+	--color-background-rgb: 242, 235, 228;
+	--color-surface: #fdfaf7;
+	--color-surface-solid: #fdfaf7;
+	--color-surface-elevated: #f5eee7;
+	--color-surface-elevated-solid: #f5eee7;
+	--color-surface-completed: #efeae2;
+	--color-surface-completed-solid: #efeae2;
+	--color-surface-playing: #f8eadb;
+	--color-surface-playing-solid: #f8eadb;
+	--color-border: rgba(34, 23, 18, 0.13);
+	--color-border-subtle: rgba(34, 23, 18, 0.075);
+	--color-border-solid: #dfd2c6;
+
+	--atmosphere-1: rgba(194, 65, 12, 0.075);
+	--atmosphere-2: rgba(180, 83, 9, 0.065);
+
+	--color-text-primary: #221712;
+	--color-text-secondary: #5c463b;
+	--color-text-tertiary: #755c4f;
+	--color-text-muted: #8c7365;
+
+	--color-accent: #c2410c;
+	--color-accent-solid: #c2410c;
+	--color-accent-text: #9a3412;
+	--color-accent-hover: #9a3412;
+	--color-accent-secondary: #b45309;
+	--color-accent-secondary-hover: #92400e;
+	--color-accent-rgb: 194, 65, 12;
+	--color-accent-foreground: #ffffff;
+	--color-highlight: #b45309;
+	--color-highlight-rgb: 180, 83, 9;
+
+	--color-hover: rgba(194, 65, 12, 0.08);
+	--color-active: rgba(194, 65, 12, 0.15);
+	--color-focus-ring: rgba(194, 65, 12, 0.35);
+
+	--glass-bg: rgba(253, 250, 247, 0.82);
+	--glass-border: rgba(34, 23, 18, 0.11);
+
+	--shadow-sm: 0 1px 2px rgba(34, 23, 18, 0.06);
+	--shadow-md: 0 4px 10px -2px rgba(34, 23, 18, 0.09), 0 2px 5px -2px rgba(34, 23, 18, 0.05);
+	--shadow-lg: 0 12px 24px -6px rgba(34, 23, 18, 0.12), 0 5px 12px -4px rgba(34, 23, 18, 0.07);
+	--shadow-xl: 0 24px 44px -10px rgba(34, 23, 18, 0.15), 0 10px 20px -6px rgba(34, 23, 18, 0.08);
+	--shadow-glow: 0 0 24px rgba(194, 65, 12, 0.16);
+
+	--color-scrollbar-thumb: #ccbba9;
+}
+
+/* ============================================
+   LIGHT PALETTE 5 — Lavender Frost
+   ============================================ */
+.light[data-palette="lavender-frost"] {
+	--color-background: #eeeaf5;
+	--color-background-rgb: 238, 234, 245;
+	--color-surface: #faf8fd;
+	--color-surface-solid: #faf8fd;
+	--color-surface-elevated: #f2eef9;
+	--color-surface-elevated-solid: #f2eef9;
+	--color-surface-completed: #ece7f7;
+	--color-surface-completed-solid: #ece7f7;
+	--color-surface-playing: #f7e8f1;
+	--color-surface-playing-solid: #f7e8f1;
+	--color-border: rgba(26, 21, 38, 0.13);
+	--color-border-subtle: rgba(26, 21, 38, 0.075);
+	--color-border-solid: #d5cde4;
+
+	--atmosphere-1: rgba(124, 58, 237, 0.075);
+	--atmosphere-2: rgba(190, 24, 93, 0.06);
+
+	--color-text-primary: #1a1526;
+	--color-text-secondary: #4e4563;
+	--color-text-tertiary: #665c7d;
+	--color-text-muted: #7f7496;
+
+	--color-accent: #7c3aed;
+	--color-accent-solid: #6d28d9;
+	--color-accent-text: #6d28d9;
+	--color-accent-hover: #5b21b6;
+	--color-accent-secondary: #be185d;
+	--color-accent-secondary-hover: #9d174d;
+	--color-accent-rgb: 124, 58, 237;
+	--color-accent-foreground: #ffffff;
+	--color-highlight: #be185d;
+	--color-highlight-rgb: 190, 24, 93;
+
+	--color-hover: rgba(124, 58, 237, 0.08);
+	--color-active: rgba(124, 58, 237, 0.15);
+	--color-focus-ring: rgba(124, 58, 237, 0.35);
+
+	--glass-bg: rgba(250, 248, 253, 0.82);
+	--glass-border: rgba(26, 21, 38, 0.11);
+
+	--shadow-sm: 0 1px 2px rgba(26, 21, 38, 0.06);
+	--shadow-md: 0 4px 10px -2px rgba(26, 21, 38, 0.09), 0 2px 5px -2px rgba(26, 21, 38, 0.05);
+	--shadow-lg: 0 12px 24px -6px rgba(26, 21, 38, 0.12), 0 5px 12px -4px rgba(26, 21, 38, 0.07);
+	--shadow-xl: 0 24px 44px -10px rgba(26, 21, 38, 0.15), 0 10px 20px -6px rgba(26, 21, 38, 0.08);
+	--shadow-glow: 0 0 24px rgba(124, 58, 237, 0.17);
+
+	--color-scrollbar-thumb: #bfb4d4;
 }
 
 /* ============================================

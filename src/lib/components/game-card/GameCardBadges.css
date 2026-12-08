@@ -23,9 +23,12 @@
 }
 
 .metadata-row .badge {
+	box-sizing: border-box;
 	font-size: 0.74rem;
 	font-weight: 500;
 	padding: 4px 8px;
+	min-block-size: 24px;
+	min-inline-size: 24px;
 	border-radius: 5px;
 	white-space: nowrap;
 	cursor: pointer;
@@ -33,11 +36,10 @@
 		transform var(--transition-fast),
 		box-shadow var(--transition-fast);
 	border: 1px solid transparent;
-	min-width: 0;
 	max-width: 100%;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	line-height: 1.15;
+	line-height: 1.2;
 }
 
 .metadata-row .badge:hover {
@@ -46,12 +48,16 @@
 }
 
 .year-badge {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
 	font-size: 0.74rem;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 	padding: 4px 8px;
+	min-block-size: 24px;
 	border-radius: 5px;
-	line-height: 1.15;
+	line-height: 1.2;
 	color: var(--color-text-secondary);
 	background: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
 	border: 1px solid var(--color-border);
@@ -63,6 +69,8 @@
 	background: none;
 	border: none;
 	padding: 2px;
+	min-block-size: 24px;
+	min-inline-size: 24px;
 	cursor: pointer;
 	display: inline-flex;
 	align-items: center;
@@ -104,6 +112,7 @@
 		justify-self: end;
 		font-size: 0.65rem;
 		padding: 2px 5px;
+		min-block-size: auto;
 	}
 
 	.genre-badge {
@@ -115,11 +124,15 @@
 		grid-area: coop;
 		justify-self: end;
 		padding: 0;
+		min-block-size: auto;
+		min-inline-size: auto;
 	}
 
 	.metadata-row .badge {
 		font-size: 0.65rem;
 		padding: 2px 5px;
+		min-block-size: auto;
+		min-inline-size: auto;
 	}
 
 	.coop-badge svg {
