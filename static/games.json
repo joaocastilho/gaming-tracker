@@ -5582,6 +5582,23 @@
       "tier": "B - Great"
     },
     {
+      "id": "path-of-exile-2",
+      "title": "Path of Exile 2",
+      "platform": "PC",
+      "year": 2026,
+      "genre": "RPG",
+      "coOp": "Yes",
+      "status": "Playing",
+      "coverImage": "covers/path-of-exile-2.webp",
+      "playtime": "3h 0m",
+      "finishedDate": null,
+      "ratingPresentation": null,
+      "ratingStory": null,
+      "ratingGameplay": null,
+      "score": null,
+      "tier": null
+    },
+    {
       "id": "pathologic-2",
       "title": "Pathologic 2",
       "platform": "PC",
@@ -9259,6 +9276,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-06T00:26:10.966Z"
+    "lastUpdated": "2026-12-15T11:41:14.911Z"
   }
 }
