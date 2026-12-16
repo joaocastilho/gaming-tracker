@@ -35,5 +35,8 @@ jobs:
       - name: Build
         run: bun run build
 
+      - name: Lighthouse Mobile & Desktop Audit
+        run: bun run audit:lighthouse -- --skip-build --routes=/,/library
+
       - name: Build Cloudflare Functions
         run: bun run check:functions

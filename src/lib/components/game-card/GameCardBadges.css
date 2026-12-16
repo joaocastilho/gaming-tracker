@@ -24,6 +24,9 @@
 
 .metadata-row .badge {
 	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	font-size: 0.74rem;
 	font-weight: 500;
 	padding: 4px 8px;
@@ -104,8 +107,8 @@
 		grid-area: year;
 		justify-self: end;
 		font-size: 0.65rem;
-		padding: 2px 5px;
-		min-block-size: auto;
+		padding: 2px 6px;
+		min-block-size: 24px;
 	}
 
 	.genre-badge {
@@ -117,15 +120,15 @@
 		grid-area: coop;
 		justify-self: end;
 		padding: 0;
-		min-block-size: auto;
-		min-inline-size: auto;
+		min-block-size: 24px;
+		min-inline-size: 24px;
 	}
 
 	.metadata-row .badge {
 		font-size: 0.65rem;
-		padding: 2px 5px;
-		min-block-size: auto;
-		min-inline-size: auto;
+		padding: 2px 6px;
+		min-block-size: 24px;
+		min-inline-size: 24px;
 	}
 
 	.coop-badge svg {

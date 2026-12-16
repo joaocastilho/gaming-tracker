@@ -42,6 +42,7 @@ Layer direction: `types` ← `utils` ← `stores` ← `components`/`pages`. Neve
 | `bun run test` / `bunx vitest run <file>` | Full / focused tests                                   |
 | `bun run check:functions`                 | Real wrangler Functions build (pinned wrangler 3 line) |
 | `bun run build`                           | Static production build to `dist/client/`              |
+| `bun run audit:lighthouse`                | Lighthouse Mobile & Desktop gate (100 A11y/BP/SEO)     |
 
 ## Non-negotiables
 
@@ -142,6 +143,7 @@ Conventional commits, imperative, ≤ 72 chars, no trailing period:
 ## Definition of done
 
 - [ ] `bun run validate` green; run `check:functions` + `build` too if `functions/`, routing, `vite.config.ts`, or dependencies changed
+- [ ] Run `bun run audit:lighthouse` after UI, layout, or interactive control changes to verify Mobile & Desktop stay at 100 Accessibility / Best Practices / SEO
 - [ ] New behavior has a test written before the implementation
 - [ ] No `any`, `@ts-ignore`, `console.*`, or debug leftovers
 - [ ] Diff scoped — no drive-by reformatting or unrelated files
