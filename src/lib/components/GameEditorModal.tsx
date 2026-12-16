@@ -4,6 +4,7 @@ import { editorStore } from '#lib/stores/editor.js';
 import { gamesStore } from '#lib/stores/games.js';
 import type { Game } from '#lib/types/game.js';
 import { dev } from '#lib/utils/env.js';
+import { generateUniqueGameId } from '#lib/utils/slugUtils.js';
 import { computeScore, GameSchema } from '#lib/validation/game.js';
 import GameFormBasicInfo from './game-editor/GameFormBasicInfo.js';
 import GameFormCover from './game-editor/GameFormCover.js';
@@ -113,6 +114,22 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 	let fileInputRef: HTMLInputElement | undefined;
 	let modalRef: HTMLDivElement | undefined;
 
+	function getExistingGameIds(): Set<string> {
+		const ids = new Set<string>();
+		const pendingDeletes = editorStore.pendingDeletes;
+		for (const game of props.allGames) {
+			if (game.id && !pendingDeletes?.has(game.id)) {
+				ids.add(game.id.toLowerCase());
+			}
+		}
+		for (const pending of editorStore.pendingAdds ?? []) {
+			if (pending.id) {
+				ids.add(pending.id.toLowerCase());
+			}
+		}
+		return ids;
+	}
+
 	function deriveWorking(
 		base: Game,
 		mode: EditorMode,
@@ -129,13 +146,13 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 		if (mode === 'create') {
 			next.mainTitle = next.title;
 			next.subtitle = null;
-			if (next.title) {
-				const slug = next.title
-					.toLowerCase()
-					.replace(/[^a-z0-9]+/g, '-')
-					.replace(/^-|-$/g, '');
-				next.id = slug;
-				next.coverImage = `covers/${slug}.webp`;
+			if (next.title.trim()) {
+				const uniqueId = generateUniqueGameId(next.title, getExistingGameIds(), next.year);
+				next.id = uniqueId;
+				next.coverImage = `covers/${uniqueId}.webp`;
+			} else {
+				next.id = '';
+				next.coverImage = '';
 			}
 		}
 
@@ -314,6 +331,12 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 		}
 
 		if (!game.title) return 'Title is required.';
+		if (props.mode === 'create') {
+			if (!game.id) return 'Game ID is required.';
+			if (getExistingGameIds().has(game.id.toLowerCase())) {
+				return `A game with ID "${game.id}" already exists.`;
+			}
+		}
 		if (!game.platform) return 'Platform is required.';
 		if (!game.genre) return 'Genre is required.';
 		if (!game.year) return 'Year is required.';

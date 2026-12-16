@@ -149,4 +149,44 @@ describe('GameEditorModal Component', () => {
 			expect(mockOnClose).toHaveBeenCalled();
 		});
 	});
+
+	describe('Unique Game ID Generation', () => {
+		it('appends release year when a new game title collides with an existing game ID', async () => {
+			render(() => (
+				<GameEditorModal mode="create" initialGame={undefined} allGames={mockAllGames} onClose={mockOnClose} />
+			));
+			flush();
+
+			const titleInput = screen.getByLabelText(/title/i) as HTMLInputElement;
+			const yearInput = screen.getByLabelText(/year/i) as HTMLInputElement;
+
+			await fireEvent.input(yearInput, { target: { value: '2018' } });
+			await fireEvent.input(titleInput, { target: { value: 'Test Game' } });
+			flush();
+
+			expect(screen.getByText('test-game-2018')).toBeInTheDocument();
+		});
+
+		it('falls back to numeric suffix when both base and year IDs already exist', async () => {
+			const existingWithYear: Game = { ...mockGame, id: 'test-game-2018' };
+			render(() => (
+				<GameEditorModal
+					mode="create"
+					initialGame={undefined}
+					allGames={[mockGame, existingWithYear]}
+					onClose={mockOnClose}
+				/>
+			));
+			flush();
+
+			const titleInput = screen.getByLabelText(/title/i) as HTMLInputElement;
+			const yearInput = screen.getByLabelText(/year/i) as HTMLInputElement;
+
+			await fireEvent.input(yearInput, { target: { value: '2018' } });
+			await fireEvent.input(titleInput, { target: { value: 'Test Game' } });
+			flush();
+
+			expect(screen.getByText('test-game-2')).toBeInTheDocument();
+		});
+	});
 });
