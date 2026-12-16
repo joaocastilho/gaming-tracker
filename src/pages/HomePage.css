@@ -385,6 +385,15 @@
 	border-color: var(--color-border);
 }
 
+.homepage .chip-coop {
+	align-items: center;
+	justify-content: center;
+	padding-inline: 7px;
+	background: var(--color-status-planned-bg);
+	color: var(--color-status-planned-text);
+	border-color: var(--color-status-planned-border);
+}
+
 .np-playtime {
 	display: inline-flex;
 	align-items: center;
@@ -447,14 +456,22 @@
 
 	.np-meta {
 		gap: 4px;
-		flex-wrap: nowrap;
-		overflow: hidden;
+		flex-wrap: wrap;
 	}
 
 	.homepage .chip {
 		padding: 2px 5px;
 		font-size: 0.62rem;
 		white-space: nowrap;
+	}
+
+	.homepage .chip-coop {
+		padding: 2px 5px;
+	}
+
+	.homepage .chip-coop svg {
+		width: 11px;
+		height: 11px;
 	}
 
 	.np-playtime {

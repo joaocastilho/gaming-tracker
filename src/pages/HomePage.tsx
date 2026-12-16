@@ -1,6 +1,6 @@
-import { BarChart3, ChevronRight, Clock, Gamepad2, Sparkles } from '@lucide/solid';
+import { BarChart3, ChevronRight, Clock, Gamepad2, Sparkles, Users } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, For, Match, Switch } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import GameCard from '#lib/components/GameCard.js';
 import { gamesStore } from '#lib/stores/games.js';
 import { imageErrorStore } from '#lib/stores/imageErrors.js';
@@ -182,6 +182,12 @@ export default function HomePage(): JSX.Element {
 												<div class="np-meta">
 													<span class={['chip', getPlatformClasses(game.platform)]}>{game.platform}</span>
 													<span class={['chip', getGenreClasses(game.genre)]}>{game.genre}</span>
+													<Show when={game.coOp === 'Yes'}>
+														<span class="chip chip-coop" title="Co-op Available">
+															<Users size={13} aria-hidden="true" />
+															<span class="sr-only">Co-op</span>
+														</span>
+													</Show>
 													<span class="chip chip-neutral">{game.year}</span>
 												</div>
 												<div class="np-playtime" title="Time to Beat">
