@@ -54,6 +54,7 @@ Manually assigned tiers to games based on overall assessment:
 
 - Real-time title search with a precomputed lowercase index (no re-lowercasing per keystroke)
 - Browse by status tab (Library, Completed, Planned) and filter by platform, genre, tier, or co-op
+- Click platform, genre, or co-op badges directly on game cards or inside the detail modal to filter the library
 - Sort by score, ratings, finished date, playtime, or title — all persisted in the URL
 
 ### 🎨 UI
@@ -68,6 +69,7 @@ Manually assigned tiers to games based on overall assessment:
 ### ✏️ Editing
 
 - Authenticated in-app editor that commits changes back to `static/games.json` in the GitHub repository
+- Integrated **SteamGridDB** cover picker (pre-filled with the game title, matched game switcher, style filters, and `600×900` vertical grid via a server-side `STEAMGRIDDB_API_KEY` proxy) alongside direct URL paste and local file upload
 - Offline saves queue in IndexedDB and retry when the editor is back online
 
 ### 📊 Stats & Backlog Journey
@@ -101,16 +103,16 @@ Updates apply on the next natural page load — no forced reloads mid-session. I
 
 | Category             | Technology                                     | Version   |
 | -------------------- | ---------------------------------------------- | --------- |
-| **UI Library**       | [SolidJS](https://www.solidjs.com/)            | `v2.0.4`  |
+| **UI Library**       | [SolidJS](https://www.solidjs.com/)            | `v2.0.5`  |
 | **Router**           | [Solid Router](https://docs.solidjs.com/)      | `v2.0.1`  |
 | **Styling**          | [Tailwind CSS](https://tailwindcss.com/)       | `v4.3.5`  |
-| **Linter / Format**  | [Biome](https://biomejs.dev/)                  | `v2.6.10` |
-| **Build Tool**       | [Vite](https://vite.dev/)                      | `v8.4.1`  |
+| **Linter / Format**  | [Biome](https://biomejs.dev/)                  | `v2.6.11` |
+| **Build Tool**       | [Vite](https://vite.dev/)                      | `v8.4.4`  |
 | **TypeScript**       | [TypeScript](https://www.typescriptlang.org/)  | `v7.0.2`  |
 | **Test Runner**      | [Vitest](https://vitest.dev/)                  | `v5.1.0`  |
 | **Text Measurement** | [Pretext](https://github.com/chenglou/pretext) | `v1.0.0`  |
-| **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.87.0` |
+| **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.93.0` |
 | **Runtime**          | [Bun](https://bun.sh/)                         | `v1.4+`   |
-| **Charts**           | [Chart.js](https://www.chartjs.org/)           | `v4.6.2`  |
+| **Charts**           | [Chart.js](https://www.chartjs.org/)           | `v4.6.3`  |
 | **IndexedDB**        | [Dexie](https://dexie.org/)                    | `v4.4.7`  |
 | **Validation**       | [Zod](https://zod.dev/)                        | `v4.6.7`  |
