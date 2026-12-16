@@ -79,13 +79,6 @@
 	flex-shrink: 0;
 }
 
-@media (max-width: 768px) {
-	.metadata-row .badge,
-	.coop-badge {
-		pointer-events: none;
-	}
-}
-
 @container game-card (max-width: 240px) {
 	.metadata-row {
 		display: grid;

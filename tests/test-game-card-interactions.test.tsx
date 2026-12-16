@@ -320,20 +320,22 @@ describe('GameCard Component', () => {
 			});
 		});
 
-		it('should NOT toggle platform filter when platform badge is clicked on mobile', async () => {
+		it('should toggle platform filter when platform badge is clicked on mobile without opening modal', async () => {
 			render(() => <GameCard game={mockGame} displayedGames={mockDisplayedGames} />);
 			const platformBadge = screen.getByText('PC');
 			await fireEvent.click(platformBadge);
 			flush();
-			expect(filtersStore.togglePlatform).not.toHaveBeenCalled();
+			expect(filtersStore.togglePlatform).toHaveBeenCalledWith('PC');
+			expect(modalStore.openViewModal).not.toHaveBeenCalled();
 		});
 
-		it('should NOT toggle genre filter when genre badge is clicked on mobile', async () => {
+		it('should toggle genre filter when genre badge is clicked on mobile without opening modal', async () => {
 			render(() => <GameCard game={mockGame} displayedGames={mockDisplayedGames} />);
 			const genreBadge = screen.getByText('RPG');
 			await fireEvent.click(genreBadge);
 			flush();
-			expect(filtersStore.toggleGenre).not.toHaveBeenCalled();
+			expect(filtersStore.toggleGenre).toHaveBeenCalledWith('RPG');
+			expect(modalStore.openViewModal).not.toHaveBeenCalled();
 		});
 
 		it('should NOT toggle tier filter when tier badge is clicked on mobile', async () => {
@@ -344,12 +346,13 @@ describe('GameCard Component', () => {
 			expect(filtersStore.toggleTier).not.toHaveBeenCalled();
 		});
 
-		it('should NOT toggle co-op filter when co-op badge is clicked on mobile', async () => {
+		it('should toggle co-op filter when co-op badge is clicked on mobile without opening modal', async () => {
 			render(() => <GameCard game={mockGame} displayedGames={mockDisplayedGames} />);
 			const coOpBadge = screen.getByTitle(/co-op/i);
 			await fireEvent.click(coOpBadge);
 			flush();
-			expect(filtersStore.toggleCoOp).not.toHaveBeenCalled();
+			expect(filtersStore.toggleCoOp).toHaveBeenCalledWith('Yes');
+			expect(modalStore.openViewModal).not.toHaveBeenCalled();
 		});
 
 		it('should adjust title styles on mobile', async () => {

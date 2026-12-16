@@ -2,7 +2,6 @@ import { Users } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { filtersStore } from '#lib/stores/filters.js';
-import { windowSize } from '#lib/stores/window.js';
 import type { Game } from '#lib/types/game.js';
 import { getGenreClasses, getPlatformClasses } from '#lib/utils/colorConstants.js';
 import './GameCardBadges.css';
@@ -18,22 +17,28 @@ function isValidKeyboardAction(event: KeyboardEvent): boolean {
 export default function GameCardBadges(props: GameCardBadgesProps): JSX.Element {
 	function handlePlatformClick(event: MouseEvent | KeyboardEvent): void {
 		event.stopPropagation();
-		if (typeof window !== 'undefined' && window.innerWidth < 768) return;
-		if (event instanceof KeyboardEvent && !isValidKeyboardAction(event)) return;
+		if (event instanceof KeyboardEvent) {
+			if (!isValidKeyboardAction(event)) return;
+			event.preventDefault();
+		}
 		filtersStore.togglePlatform(props.game.platform);
 	}
 
 	function handleGenreClick(event: MouseEvent | KeyboardEvent): void {
 		event.stopPropagation();
-		if (typeof window !== 'undefined' && window.innerWidth < 768) return;
-		if (event instanceof KeyboardEvent && !isValidKeyboardAction(event)) return;
+		if (event instanceof KeyboardEvent) {
+			if (!isValidKeyboardAction(event)) return;
+			event.preventDefault();
+		}
 		filtersStore.toggleGenre(props.game.genre);
 	}
 
 	function handleCoOpClick(event: MouseEvent | KeyboardEvent): void {
 		event.stopPropagation();
-		if (typeof window !== 'undefined' && window.innerWidth < 768) return;
-		if (event instanceof KeyboardEvent && !isValidKeyboardAction(event)) return;
+		if (event instanceof KeyboardEvent) {
+			if (!isValidKeyboardAction(event)) return;
+			event.preventDefault();
+		}
 		filtersStore.toggleCoOp('Yes');
 	}
 
@@ -47,7 +52,6 @@ export default function GameCardBadges(props: GameCardBadgesProps): JSX.Element 
 					onKeyDown={handlePlatformClick}
 					aria-label={`Filter by ${props.game.platform}`}
 					title={`Platform: ${props.game.platform}`}
-					disabled={windowSize.isMobile}
 				>
 					{props.game.platform}
 				</button>
@@ -58,7 +62,6 @@ export default function GameCardBadges(props: GameCardBadgesProps): JSX.Element 
 					onKeyDown={handleGenreClick}
 					aria-label={`Filter by ${props.game.genre}`}
 					title={`Genre: ${props.game.genre}`}
-					disabled={windowSize.isMobile}
 				>
 					{props.game.genre}
 				</button>
@@ -72,7 +75,6 @@ export default function GameCardBadges(props: GameCardBadgesProps): JSX.Element 
 						onKeyDown={handleCoOpClick}
 						aria-label="Filter by Co-op"
 						title="Co-op Available"
-						disabled={windowSize.isMobile}
 					>
 						<Users size={15} class="text-blue-500" />
 					</button>

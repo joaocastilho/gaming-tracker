@@ -17,6 +17,56 @@
 	outline-offset: -2px;
 }
 
+.modal-cover-editor-controls {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	z-index: 20;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px;
+	border-radius: 10px;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	background: rgba(10, 12, 18, 0.72);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.modal-cover-editor-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: none;
+	border-radius: 7px;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.92);
+	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		background-color var(--transition-fast),
+		color var(--transition-fast);
+}
+
+.modal-cover-editor-btn:active {
+	background: rgba(255, 255, 255, 0.18);
+}
+
+.modal-cover-delete-btn:active {
+	background: rgba(239, 68, 68, 0.85);
+	color: #ffffff;
+}
+
+.modal-cover-editor-btn:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 1px;
+}
+
 @media (max-width: 767px) and (orientation: portrait) {
 	.modal-image-container {
 		flex: 1 1 auto;

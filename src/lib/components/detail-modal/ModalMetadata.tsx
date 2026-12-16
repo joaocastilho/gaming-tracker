@@ -1,9 +1,13 @@
 import { Calendar, Clock, Flag, Users } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { filtersStore } from '#lib/stores/filters.js';
+import { modalStore } from '#lib/stores/modal.js';
 import type { Game } from '#lib/types/game.js';
 import { getGenreClasses, getPlatformClasses } from '#lib/utils/colorConstants.js';
 import { formatDate } from '#lib/utils/dateUtils.js';
+import { navigateTo } from '#lib/utils/navigationUtils.js';
+import { getCurrentPageState } from '#lib/utils/routerBridge.js';
 import './ModalMetadata.css';
 
 export interface ModalMetadataProps {
@@ -11,17 +15,56 @@ export interface ModalMetadataProps {
 }
 
 export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
+	function filterLibraryBy(
+		patch: { platforms?: string[]; genres?: string[]; coOp?: string[] },
+		event: MouseEvent
+	): void {
+		event.stopPropagation();
+		modalStore.closeModal();
+		filtersStore.setFilters({
+			searchTerm: '',
+			platforms: patch.platforms ?? [],
+			genres: patch.genres ?? [],
+			statuses: [],
+			tiers: [],
+			coOp: patch.coOp ?? [],
+		});
+		void navigateTo('library', { state: getCurrentPageState() });
+	}
+
 	return (
 		<>
 			<div class="metadata-badge-row mb-4 flex items-center md:mb-5 lg:mb-0">
 				<div class="metadata-badges flex w-full items-center gap-2">
-					<span class={['badge', getPlatformClasses(props.game.platform)]}>{props.game.platform}</span>
-					<span class={['badge', getGenreClasses(props.game.genre)]}>{props.game.genre}</span>
+					<button
+						type="button"
+						class={['badge modal-filter-badge', getPlatformClasses(props.game.platform)]}
+						onClick={(e) => filterLibraryBy({ platforms: [props.game.platform] }, e)}
+						aria-label={`Filter library by platform: ${props.game.platform}`}
+						title={`Filter library by ${props.game.platform}`}
+					>
+						{props.game.platform}
+					</button>
+					<button
+						type="button"
+						class={['badge modal-filter-badge', getGenreClasses(props.game.genre)]}
+						onClick={(e) => filterLibraryBy({ genres: [props.game.genre] }, e)}
+						aria-label={`Filter library by genre: ${props.game.genre}`}
+						title={`Filter library by ${props.game.genre}`}
+					>
+						{props.game.genre}
+					</button>
 					<Show when={props.game.coOp === 'Yes'}>
-						<span class="badge coop-pill" title="Co-op Available">
+						<button
+							type="button"
+							class="badge modal-filter-badge coop-pill"
+							onClick={(e) => filterLibraryBy({ coOp: ['Yes'] }, e)}
+							aria-label="Filter library by Co-op"
+							title="Co-op Available — filter library"
+						>
 							<Users size={15} aria-hidden="true" />
 							<span>Co-op</span>
-						</span>
+						</button>
 					</Show>
 					<span class="badge year-badge ml-auto shrink-0" title="Release Year">
 						<Calendar size={15} class="year-badge-icon shrink-0" aria-hidden="true" />

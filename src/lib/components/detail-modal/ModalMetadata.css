@@ -16,6 +16,36 @@
 	box-sizing: border-box;
 }
 
+.metadata-badges .modal-filter-badge,
+.continuum-card .metadata-badges .modal-filter-badge {
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		transform var(--transition-fast),
+		box-shadow var(--transition-fast),
+		filter var(--transition-fast);
+}
+
+@media (hover: hover) {
+	.metadata-badges .modal-filter-badge:hover {
+		transform: translateY(-1px);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+		filter: brightness(1.06);
+	}
+}
+
+.metadata-badges .modal-filter-badge:active {
+	transform: scale(0.97);
+}
+
+.metadata-badges .modal-filter-badge:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
 .year-badge {
 	margin-inline-start: auto;
 	flex-shrink: 0;

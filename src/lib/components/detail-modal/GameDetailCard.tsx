@@ -1,9 +1,11 @@
+import { Pencil, Trash2 } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, onSettled } from 'solid-js';
+import { createMemo, createSignal, onSettled, Show } from 'solid-js';
 import { editorStore } from '#lib/stores/editor.js';
 import { imageErrorStore } from '#lib/stores/imageErrors.js';
 import { modalStore } from '#lib/stores/modal.js';
 import { offlineStore } from '#lib/stores/offline.js';
+import { windowSize } from '#lib/stores/window.js';
 import type { Game } from '#lib/types/game.js';
 import { browser } from '#lib/utils/env.js';
 import { createGameSlug } from '#lib/utils/slugUtils.js';
@@ -44,6 +46,10 @@ export default function GameDetailCard(props: GameDetailCardProps): JSX.Element 
 	}
 
 	const isOffline = createMemo(() => !offlineStore.isOnline);
+	const isMobileViewport = createMemo(() => windowSize.width < 768);
+	const hasMobileEditorActions = createMemo(
+		() => isMobileViewport() && editorStore.editorMode && Boolean(props.onEditGame || props.onDeleteGame)
+	);
 
 	const detailImageSrc = createMemo(() => {
 		if (isOffline()) return OFFLINE_FALLBACK_DATA_URI;
@@ -113,6 +119,45 @@ export default function GameDetailCard(props: GameDetailCardProps): JSX.Element 
 							onError={handleImageError}
 						/>
 					</button>
+
+					<Show when={hasMobileEditorActions()}>
+						<div class="modal-cover-editor-controls">
+							<Show when={props.onEditGame}>
+								{(editFn) => (
+									<button
+										type="button"
+										class="modal-cover-editor-btn"
+										onClick={(e) => {
+											e.stopPropagation();
+											modalStore.closeModal();
+											editFn()(props.game);
+										}}
+										title="Edit game"
+										aria-label={`Edit ${props.game.title}`}
+									>
+										<Pencil size={15} aria-hidden="true" />
+									</button>
+								)}
+							</Show>
+							<Show when={props.onDeleteGame}>
+								{(deleteFn) => (
+									<button
+										type="button"
+										class="modal-cover-editor-btn modal-cover-delete-btn"
+										onClick={(e) => {
+											e.stopPropagation();
+											modalStore.closeModal();
+											deleteFn()(props.game);
+										}}
+										title="Delete game"
+										aria-label={`Delete ${props.game.title}`}
+									>
+										<Trash2 size={15} aria-hidden="true" />
+									</button>
+								)}
+							</Show>
+						</div>
+					</Show>
 				</div>
 			</div>
 
@@ -123,7 +168,7 @@ export default function GameDetailCard(props: GameDetailCardProps): JSX.Element 
 						onShare={() => void shareGame()}
 						linkCopied={linkCopied()}
 						onEdit={
-							editorStore.editorMode && props.onEditGame
+							!isMobileViewport() && editorStore.editorMode && props.onEditGame
 								? () => {
 										modalStore.closeModal();
 										props.onEditGame?.(props.game);
@@ -131,7 +176,7 @@ export default function GameDetailCard(props: GameDetailCardProps): JSX.Element 
 								: undefined
 						}
 						onDelete={
-							editorStore.editorMode && props.onDeleteGame
+							!isMobileViewport() && editorStore.editorMode && props.onDeleteGame
 								? () => {
 										modalStore.closeModal();
 										props.onDeleteGame?.(props.game);
