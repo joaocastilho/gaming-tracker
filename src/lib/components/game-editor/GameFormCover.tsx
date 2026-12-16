@@ -1,4 +1,4 @@
-import { Image, X } from '@lucide/solid';
+import { Image, Sparkles, Upload, X } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import './GameFormCover.css';
@@ -10,6 +10,7 @@ export interface GameFormCoverProps {
 	onUrlChange: (url: string) => void;
 	onFileSelect: (event: Event) => void;
 	onClear: () => void;
+	onOpenSteamGridDB?: () => void;
 	onFileInputRef?: (el: HTMLInputElement) => void;
 }
 
@@ -42,9 +43,18 @@ export default function GameFormCover(props: GameFormCoverProps): JSX.Element {
 					class="file-input-hidden"
 					onChange={(e) => props.onFileSelect(e)}
 				/>
-				<button type="button" class="browse-btn" onClick={() => fileInputEl?.click()}>
-					Browse
-				</button>
+				<div class="cover-input-actions">
+					<Show when={props.onOpenSteamGridDB}>
+						<button type="button" class="sgdb-trigger-btn" onClick={() => props.onOpenSteamGridDB?.()}>
+							<Sparkles size={14} aria-hidden="true" />
+							<span>SteamGridDB</span>
+						</button>
+					</Show>
+					<button type="button" class="browse-btn" onClick={() => fileInputEl?.click()}>
+						<Upload size={14} aria-hidden="true" />
+						<span>Browse</span>
+					</button>
+				</div>
 			</div>
 
 			<Show when={props.coverError}>
@@ -57,7 +67,7 @@ export default function GameFormCover(props: GameFormCoverProps): JSX.Element {
 				{(preview) => (
 					<div class="cover-preview-container">
 						<div class="cover-preview">
-							<img src={preview()} alt="Cover preview" />
+							<img src={preview()} alt="Cover preview" referrerpolicy="no-referrer" />
 							<button type="button" class="clear-btn" onClick={() => props.onClear()} aria-label="Remove cover image">
 								<X size={16} />
 							</button>

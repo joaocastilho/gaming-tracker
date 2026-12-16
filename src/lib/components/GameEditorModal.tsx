@@ -9,6 +9,7 @@ import GameFormBasicInfo from './game-editor/GameFormBasicInfo.js';
 import GameFormCover from './game-editor/GameFormCover.js';
 import GameFormIdDisplay from './game-editor/GameFormIdDisplay.js';
 import GameFormRatings from './game-editor/GameFormRatings.js';
+import SteamGridDBPickerModal from './game-editor/SteamGridDBPickerModal.js';
 import './GameEditorModal.css';
 
 function formatDuration(decimalHours: number): string {
@@ -106,6 +107,7 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 	const [coverFile, setCoverFile] = createSignal<File | null>(null);
 	const [coverPreview, setCoverPreview] = createSignal<string | null>(null);
 	const [coverError, setCoverError] = createSignal<string | null>(null);
+	const [sgdbPickerOpen, setSgdbPickerOpen] = createSignal(false);
 
 	let blobUrls: string[] = [];
 	let fileInputRef: HTMLInputElement | undefined;
@@ -170,6 +172,7 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 
 		const onWinKeyDown = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
+				if (sgdbPickerOpen()) return;
 				e.preventDefault();
 				props.onClose();
 			}
@@ -193,6 +196,7 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 
 	function handleKeyDown(event: KeyboardEvent): void {
 		if (event.key === 'Escape') {
+			if (sgdbPickerOpen()) return;
 			event.preventDefault();
 			props.onClose();
 			return;
@@ -383,183 +387,196 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 	}
 
 	return (
-		// biome-ignore lint/a11y/noStaticElementInteractions: modal backdrop dismisses on outside click
-		<div
-			class="backdrop game-editor-backdrop"
-			role="presentation"
-			onClick={() => props.onClose()}
-			onKeyDown={handleKeyDown}
-			tabindex="-1"
-		>
+		<>
+			{/* biome-ignore lint/a11y/noStaticElementInteractions: modal backdrop dismisses on outside click */}
 			<div
-				ref={(el) => {
-					modalRef = el;
-				}}
-				class="modal game-editor-modal"
-				role="dialog"
-				aria-modal="true"
-				aria-labelledby="editor-title"
-				tabindex="-1"
-				onClick={(event) => event.stopPropagation()}
+				class="backdrop game-editor-backdrop"
+				role="presentation"
+				onClick={() => props.onClose()}
 				onKeyDown={handleKeyDown}
+				tabindex="-1"
 			>
-				<h2 id="editor-title">{props.mode === 'create' ? 'Add Game' : 'Edit Game'}</h2>
+				<div
+					ref={(el) => {
+						modalRef = el;
+					}}
+					class="modal game-editor-modal"
+					role="dialog"
+					aria-modal="true"
+					aria-labelledby="editor-title"
+					tabindex="-1"
+					onClick={(event) => event.stopPropagation()}
+					onKeyDown={handleKeyDown}
+				>
+					<h2 id="editor-title">{props.mode === 'create' ? 'Add Game' : 'Edit Game'}</h2>
 
-				<Show when={error()}>
-					<div class="error" role="alert">
-						{error()}
-					</div>
-				</Show>
+					<Show when={error()}>
+						<div class="error" role="alert">
+							{error()}
+						</div>
+					</Show>
 
-				<Show when={working()} fallback={<div class="loading">Loading...</div>}>
-					{(w) => (
-						<>
-							<div class="form-fields">
-								<GameFormBasicInfo working={w()} allGames={props.allGames} onUpdate={patchWorking} />
+					<Show when={working()} fallback={<div class="loading">Loading...</div>}>
+						{(w) => (
+							<>
+								<div class="form-fields">
+									<GameFormBasicInfo working={w()} allGames={props.allGames} onUpdate={patchWorking} />
 
-								<div class="row-status">
-									<div class="field-col">
-										<label for="status">Status</label>
-										<select
-											id="status"
-											value={w().status}
-											onChange={(e) => {
-												const val = e.currentTarget.value;
-												if (val === 'Planned' || val === 'Playing' || val === 'Completed') {
-													patchWorking({ status: val });
-												}
-											}}
-										>
-											<option value="Planned">Planned</option>
-											<option value="Playing">Playing</option>
-											<option value="Completed">Completed</option>
-										</select>
-									</div>
+									<div class="row-status">
+										<div class="field-col">
+											<label for="status">Status</label>
+											<select
+												id="status"
+												value={w().status}
+												onChange={(e) => {
+													const val = e.currentTarget.value;
+													if (val === 'Planned' || val === 'Playing' || val === 'Completed') {
+														patchWorking({ status: val });
+													}
+												}}
+											>
+												<option value="Planned">Planned</option>
+												<option value="Playing">Playing</option>
+												<option value="Completed">Completed</option>
+											</select>
+										</div>
 
-									<Show when={w().status === 'Completed'}>
-										<div class="field-col date-col">
-											<label for="finishedDate">Finished Date *</label>
+										<Show when={w().status === 'Completed'}>
+											<div class="field-col date-col">
+												<label for="finishedDate">Finished Date *</label>
+												<input
+													id="finishedDate"
+													type="date"
+													value={dateInput()}
+													onInput={(e) => {
+														const next = e.currentTarget.value;
+														setDateInput(next);
+														patchWorking({});
+													}}
+													required
+												/>
+											</div>
+										</Show>
+
+										<div class="field-col">
+											<span class="field-label" id="playtime-label">
+												{w().status === 'Completed' ? 'Hours Played *' : 'Time to Beat *'}
+											</span>
+											<div class="playtime-inputs">
+												<div class="input-group">
+													<input
+														type="number"
+														value={hours()}
+														onInput={(e) => {
+															setHours(Number(e.currentTarget.value));
+															patchWorking({});
+														}}
+														name="hours"
+														min={0}
+														placeholder="0"
+														required
+														aria-label={w().status === 'Completed' ? 'Hours played (hours)' : 'Time to beat (hours)'}
+													/>
+													<span class="unit" aria-hidden="true">
+														h
+													</span>
+												</div>
+												<div class="input-group">
+													<input
+														type="number"
+														value={minutes()}
+														onInput={(e) => {
+															setMinutes(Number(e.currentTarget.value));
+															patchWorking({});
+														}}
+														name="minutes"
+														min={0}
+														max={59}
+														placeholder="0"
+														required
+														aria-label={
+															w().status === 'Completed' ? 'Hours played (minutes)' : 'Time to beat (minutes)'
+														}
+													/>
+													<span class="unit" aria-hidden="true">
+														m
+													</span>
+												</div>
+											</div>
+										</div>
+
+										<div class="field-col narrow">
+											<label for="order">Order</label>
 											<input
-												id="finishedDate"
-												type="date"
-												value={dateInput()}
+												id="order"
+												type="number"
+												value={completionOrderInput() ?? ''}
 												onInput={(e) => {
-													const next = e.currentTarget.value;
-													setDateInput(next);
+													const raw = e.currentTarget.value;
+													setCompletionOrderInput(raw === '' ? null : Number(raw));
 													patchWorking({});
 												}}
-												required
+												placeholder="0"
 											/>
 										</div>
+
+										<div class="field-col coop-col">
+											<span class="field-label" id="coop-label">
+												Co-op
+											</span>
+											<div class="checkbox-simple">
+												<input
+													type="checkbox"
+													name="coOp"
+													aria-labelledby="coop-label"
+													checked={w().coOp === 'Yes'}
+													onChange={(e) => patchWorking({ coOp: e.currentTarget.checked ? 'Yes' : 'No' })}
+												/>
+											</div>
+										</div>
+									</div>
+
+									<GameFormCover
+										coverUrl={coverUrl()}
+										coverPreview={coverPreview()}
+										coverError={coverError()}
+										onUrlChange={handleCoverUrlChange}
+										onFileSelect={handleFileSelect}
+										onClear={clearCover}
+										onOpenSteamGridDB={() => setSgdbPickerOpen(true)}
+										onFileInputRef={(el) => {
+											fileInputRef = el;
+										}}
+									/>
+
+									<Show when={w().status === 'Completed'}>
+										<GameFormRatings working={w()} onUpdate={patchWorking} />
 									</Show>
 
-									<div class="field-col">
-										<span class="field-label" id="playtime-label">
-											{w().status === 'Completed' ? 'Hours Played *' : 'Time to Beat *'}
-										</span>
-										<div class="playtime-inputs">
-											<div class="input-group">
-												<input
-													type="number"
-													value={hours()}
-													onInput={(e) => {
-														setHours(Number(e.currentTarget.value));
-														patchWorking({});
-													}}
-													name="hours"
-													min={0}
-													placeholder="0"
-													required
-													aria-label={w().status === 'Completed' ? 'Hours played (hours)' : 'Time to beat (hours)'}
-												/>
-												<span class="unit" aria-hidden="true">
-													h
-												</span>
-											</div>
-											<div class="input-group">
-												<input
-													type="number"
-													value={minutes()}
-													onInput={(e) => {
-														setMinutes(Number(e.currentTarget.value));
-														patchWorking({});
-													}}
-													name="minutes"
-													min={0}
-													max={59}
-													placeholder="0"
-													required
-													aria-label={w().status === 'Completed' ? 'Hours played (minutes)' : 'Time to beat (minutes)'}
-												/>
-												<span class="unit" aria-hidden="true">
-													m
-												</span>
-											</div>
-										</div>
-									</div>
-
-									<div class="field-col narrow">
-										<label for="order">Order</label>
-										<input
-											id="order"
-											type="number"
-											value={completionOrderInput() ?? ''}
-											onInput={(e) => {
-												const raw = e.currentTarget.value;
-												setCompletionOrderInput(raw === '' ? null : Number(raw));
-												patchWorking({});
-											}}
-											placeholder="0"
-										/>
-									</div>
-
-									<div class="field-col coop-col">
-										<span class="field-label" id="coop-label">
-											Co-op
-										</span>
-										<div class="checkbox-simple">
-											<input
-												type="checkbox"
-												name="coOp"
-												aria-labelledby="coop-label"
-												checked={w().coOp === 'Yes'}
-												onChange={(e) => patchWorking({ coOp: e.currentTarget.checked ? 'Yes' : 'No' })}
-											/>
-										</div>
-									</div>
+									<GameFormIdDisplay gameId={w().id} onCopy={copyGameId} copied={copied()} />
 								</div>
 
-								<GameFormCover
-									coverUrl={coverUrl()}
-									coverPreview={coverPreview()}
-									coverError={coverError()}
-									onUrlChange={handleCoverUrlChange}
-									onFileSelect={handleFileSelect}
-									onClear={clearCover}
-									onFileInputRef={(el) => {
-										fileInputRef = el;
-									}}
-								/>
-
-								<Show when={w().status === 'Completed'}>
-									<GameFormRatings working={w()} onUpdate={patchWorking} />
-								</Show>
-
-								<GameFormIdDisplay gameId={w().id} onCopy={copyGameId} copied={copied()} />
-							</div>
-
-							<div class="actions">
-								<button type="button" class="secondary" onClick={() => props.onClose()} disabled={saving()}>
-									Cancel
-								</button>
-								<button type="button" class="primary" onClick={() => void handleSave()} disabled={saving()}>
-									{saving() ? 'Saving...' : 'Save'}
-								</button>
-							</div>
-						</>
-					)}
-				</Show>
+								<div class="actions">
+									<button type="button" class="secondary" onClick={() => props.onClose()} disabled={saving()}>
+										Cancel
+									</button>
+									<button type="button" class="primary" onClick={() => void handleSave()} disabled={saving()}>
+										{saving() ? 'Saving...' : 'Save'}
+									</button>
+								</div>
+							</>
+						)}
+					</Show>
+				</div>
 			</div>
-		</div>
+
+			<Show when={sgdbPickerOpen()}>
+				<SteamGridDBPickerModal
+					initialQuery={working()?.title ?? ''}
+					onSelect={(url) => handleCoverUrlChange(url)}
+					onClose={() => setSgdbPickerOpen(false)}
+				/>
+			</Show>
+		</>
 	);
 }

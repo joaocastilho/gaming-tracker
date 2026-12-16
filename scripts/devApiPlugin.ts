@@ -2,7 +2,8 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
+import { handleSteamGridDBRequest } from '../src/lib/utils/steamgriddb.js';
 
 function normalizeGamesForFile(rawGames: Record<string, unknown>[]): Record<string, unknown>[] {
 	const gamesForFile = rawGames.map((g) => {
@@ -80,9 +81,8 @@ async function optimizeCover(sanitizedGameId: string): Promise<void> {
 }
 
 /**
- * Dev-only middleware exposing /api/games and /api/games-local locally.
- * src/routes/api/games-local endpoints. Production uses Cloudflare Pages
- * Functions under functions/api/.
+ * Dev-only middleware exposing /api/games, /api/games-local, and /api/steamgriddb locally.
+ * Production uses Cloudflare Pages Functions under functions/api/.
  */
 export function devApiPlugin(): Plugin {
 	return {
@@ -90,6 +90,24 @@ export function devApiPlugin(): Plugin {
 		apply: 'serve',
 		configureServer(server) {
 			server.middlewares.use(async (req, res, next) => {
+				if (req.method === 'GET' && req.url?.startsWith('/api/steamgriddb')) {
+					try {
+						const parsedUrl = new URL(req.url, 'http://localhost');
+						const envVars = loadEnv(server.config.mode, process.cwd(), '');
+						const apiKey = process.env.STEAMGRIDDB_API_KEY || envVars.STEAMGRIDDB_API_KEY;
+						const result = await handleSteamGridDBRequest({
+							searchParams: parsedUrl.searchParams,
+							apiKey,
+						});
+						sendJson(res, result.status, result.body);
+					} catch (error) {
+						sendJson(res, 500, {
+							error: error instanceof Error ? error.message : 'SteamGridDB proxy failed',
+						});
+					}
+					return;
+				}
+
 				if (req.method !== 'POST' || (req.url !== '/api/games' && req.url !== '/api/games-local')) {
 					next();
 					return;
@@ -116,7 +134,31 @@ export function devApiPlugin(): Plugin {
 						payload = JSON.parse(gamesText) as Record<string, unknown>;
 
 						for (const [key, value] of formData.entries()) {
-							if (key.startsWith('cover_') && isBlobLike(value)) {
+							if (key.startsWith('cover_url_') && typeof value === 'string' && value.trim()) {
+								const gameIdForCover = key.substring(10);
+								try {
+									const parsedCoverUrl = new URL(value.trim());
+									if (gameIdForCover && (parsedCoverUrl.protocol === 'http:' || parsedCoverUrl.protocol === 'https:')) {
+										const fetchRes = await fetch(parsedCoverUrl.toString(), {
+											headers: { 'User-Agent': 'gaming-tracker/1.0' },
+										});
+										if (fetchRes.ok) {
+											const sanitizedGameId = gameIdForCover.replace(/[^a-z0-9-]/gi, '-').toLowerCase();
+											const coversRawDir = path.join(process.cwd(), 'static', 'covers_raw');
+											await fs.mkdir(coversRawDir, { recursive: true });
+											await fs.writeFile(
+												path.join(coversRawDir, `${sanitizedGameId}.png`),
+												Buffer.from(await fetchRes.arrayBuffer())
+											);
+											await optimizeCover(sanitizedGameId).catch(() => {
+												// Optimization failure is non-fatal in local dev
+											});
+										}
+									}
+								} catch {
+									// Invalid or unreachable cover URL is non-fatal in local dev
+								}
+							} else if (key.startsWith('cover_') && !key.startsWith('cover_url_') && isBlobLike(value)) {
 								const gameIdForCover = key.substring(6);
 								if (gameIdForCover) {
 									const sanitizedGameId = gameIdForCover.replace(/[^a-z0-9-]/gi, '-').toLowerCase();
