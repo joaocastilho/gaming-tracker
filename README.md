@@ -112,7 +112,7 @@ Updates apply on the next natural page load — no forced reloads mid-session. I
 | **Test Runner**      | [Vitest](https://vitest.dev/)                  | `v5.1.0`  |
 | **Text Measurement** | [Pretext](https://github.com/chenglou/pretext) | `v1.0.0`  |
 | **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.93.0` |
-| **Runtime**          | [Bun](https://bun.sh/)                         | `v1.4+`   |
+| **Runtime**          | [Bun](https://bun.com/)                        | `v1.5+`   |
 | **Charts**           | [Chart.js](https://www.chartjs.org/)           | `v4.6.3`  |
 | **IndexedDB**        | [Dexie](https://dexie.org/)                    | `v4.4.7`  |
 | **Validation**       | [Zod](https://zod.dev/)                        | `v4.6.7`  |
