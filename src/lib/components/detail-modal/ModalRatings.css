@@ -40,15 +40,15 @@
 	opacity: 0.45;
 }
 
-.rating-card[data-tone="presentation"] {
+.rating-card[data-tone='presentation'] {
 	--rating-accent: var(--color-rating-presentation);
 }
 
-.rating-card[data-tone="story"] {
+.rating-card[data-tone='story'] {
 	--rating-accent: var(--color-rating-story);
 }
 
-.rating-card[data-tone="gameplay"] {
+.rating-card[data-tone='gameplay'] {
 	--rating-accent: var(--color-rating-gameplay);
 }
 

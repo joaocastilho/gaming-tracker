@@ -75,8 +75,6 @@ export default function GameCard(props: GameCardProps): JSX.Element {
 	}
 
 	return (
-		// biome-ignore lint/a11y/useFocusableInteractive: Solid 2.0 uses lowercase tabindex="0"
-		// biome-ignore lint/a11y/useSemanticElements: card contains nested interactive badge buttons
 		<div
 			ref={(el) => {
 				cardElement = el;

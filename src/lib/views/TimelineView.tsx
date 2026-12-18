@@ -934,13 +934,11 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 							</div>
 						</div>
 
-						{/* biome-ignore lint/a11y/useSemanticElements: interactive pan/zoom canvas uses role="region" with keyboard navigation */}
 						<div
 							ref={setStageEl}
 							class={['timeline-stage', { dragging: isDragging(), panning: isPanning() }]}
 							role="region"
 							aria-label="Interactive game completion timeline. Drag to pan, scroll or pinch to zoom, or use arrow keys."
-							// biome-ignore lint/a11y/noNoninteractiveTabindex: timeline pan/zoom canvas requires keyboard focus for arrow-key navigation
 							tabindex="0"
 							onClick={handleStageClick}
 							onDragStart={(e) => e.preventDefault()}
@@ -1071,7 +1069,6 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 							</Show>
 						</div>
 
-						{/* biome-ignore lint/a11y/useFocusableInteractive: Solid 2.0 uses lowercase tabindex="0" */}
 						<div
 							ref={setMinimapEl}
 							class="timeline-minimap"

@@ -45,12 +45,12 @@
 	overflow-wrap: break-word;
 }
 
-.modal-title-text[data-title-length="medium"] {
+.modal-title-text[data-title-length='medium'] {
 	font-size: 1.25rem;
 	line-height: 1.22;
 }
 
-.modal-title-text[data-title-length="long"] {
+.modal-title-text[data-title-length='long'] {
 	font-size: 1.125rem;
 	line-height: 1.25;
 }
@@ -84,11 +84,11 @@
 		font-size: 1.75rem;
 	}
 
-	.modal-title-text[data-title-length="medium"] {
+	.modal-title-text[data-title-length='medium'] {
 		font-size: 1.5rem;
 	}
 
-	.modal-title-text[data-title-length="long"] {
+	.modal-title-text[data-title-length='long'] {
 		font-size: 1.35rem;
 	}
 }
@@ -98,11 +98,11 @@
 		font-size: 2rem;
 	}
 
-	.modal-title-text[data-title-length="medium"] {
+	.modal-title-text[data-title-length='medium'] {
 		font-size: 1.65rem;
 	}
 
-	.modal-title-text[data-title-length="long"] {
+	.modal-title-text[data-title-length='long'] {
 		font-size: 1.45rem;
 	}
 }

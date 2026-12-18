@@ -411,7 +411,6 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 
 	return (
 		<>
-			{/* biome-ignore lint/a11y/noStaticElementInteractions: modal backdrop dismisses on outside click */}
 			<div
 				class="backdrop game-editor-backdrop"
 				role="presentation"

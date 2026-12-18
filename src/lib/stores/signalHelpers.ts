@@ -29,7 +29,7 @@ export function runWithoutFlush<T>(fn: () => T): T {
  * store callers and unit tests observe updated values immediately while
  * preserving fine-grained reactivity for memos, effects, and JSX.
  */
-// biome-ignore lint/complexity/noBannedTypes: matches Solid 2.0's createSignal Exclude<T, Function> overload
+// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- matches Solid 2.0's createSignal Exclude<T, Function> overload
 export function createSyncSignal<T>(initial: Exclude<T, Function>): SyncSignal<T> {
 	const [get, rawSet] = createSignal<T>(initial, { ownedWrite: true });
 	return {

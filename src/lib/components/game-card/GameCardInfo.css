@@ -71,15 +71,15 @@
 		background-color var(--transition-fast);
 }
 
-.ratings-compact .rating-item[data-tone="presentation"] {
+.ratings-compact .rating-item[data-tone='presentation'] {
 	--rating-accent: var(--color-rating-presentation);
 }
 
-.ratings-compact .rating-item[data-tone="story"] {
+.ratings-compact .rating-item[data-tone='story'] {
 	--rating-accent: var(--color-rating-story);
 }
 
-.ratings-compact .rating-item[data-tone="gameplay"] {
+.ratings-compact .rating-item[data-tone='gameplay'] {
 	--rating-accent: var(--color-rating-gameplay);
 }
 

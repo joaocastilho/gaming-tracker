@@ -87,8 +87,8 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 		grid-template-areas:
-			"platform year"
-			"genre coop";
+			'platform year'
+			'genre coop';
 		gap: 5px 6px;
 		align-items: center;
 	}

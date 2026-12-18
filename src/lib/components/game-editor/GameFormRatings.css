@@ -50,7 +50,7 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.ratings-section input[type="range"] {
+.ratings-section input[type='range'] {
 	width: 100%;
 	accent-color: var(--color-accent-solid);
 	cursor: pointer;

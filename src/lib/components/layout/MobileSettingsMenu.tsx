@@ -141,7 +141,6 @@ export default function MobileSettingsMenu(props: MobileSettingsMenuProps): JSX.
 			</div>
 
 			<Show when={props.isOpen}>
-				{/* biome-ignore lint/a11y/noStaticElementInteractions: bottom sheet backdrop dismisses on click */}
 				<div
 					class="settings-bottom-sheet-overlay md:hidden"
 					onClick={() => props.onClose()}

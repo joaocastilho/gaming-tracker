@@ -95,7 +95,7 @@
 	width: calc(100% + 1600px);
 }
 
-.modal-card-layer[data-continuum-pos="0"] {
+.modal-card-layer[data-continuum-pos='0'] {
 	will-change: transform;
 }
 

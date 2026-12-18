@@ -24,11 +24,11 @@
 	color: var(--color-status-score-text);
 }
 
-.preview-score[data-status="Playing"] {
+.preview-score[data-status='Playing'] {
 	color: var(--color-status-playing-text);
 }
 
-.preview-score[data-status="Planned"] {
+.preview-score[data-status='Planned'] {
 	color: var(--color-status-planned-text);
 }
 

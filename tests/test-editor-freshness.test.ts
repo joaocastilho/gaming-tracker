@@ -37,7 +37,6 @@ describe('editor freshness guard (stale games.json overwrite)', () => {
 
 	it('fetchLatestGames transforms raw storage format (strips nothing, derives computed fields)', async () => {
 		const transformed = createTestGame({ id: 'raw-1', title: 'Raw Title: Sub', status: 'Planned' });
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		const { mainTitle, subtitle, ...raw } = transformed as unknown as Record<string, unknown>;
 		vi.mocked(globalThis.fetch).mockResolvedValueOnce({
 			ok: true,
@@ -96,7 +95,6 @@ describe('editor freshness guard (stale games.json overwrite)', () => {
 		const staleGames = [staleUntouched, staleEdited];
 
 		const freshUntouchedBase = createTestGame({ id: 'untouched', title: 'Untouched', genre: 'FPS' });
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		const {
 			mainTitle: _u,
 			subtitle: _us,

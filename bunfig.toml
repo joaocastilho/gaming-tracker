@@ -1,2 +1,19 @@
 [test]
 preload = ["./tests/setup.ts"]
+
+[lint]
+ignorePatterns = ["static/games.json", ".agents/", "work/", "qa-captures/"]
+
+[lint.rules]
+"@typescript-eslint/no-explicit-any" = "error"
+"no-unassigned-vars" = "off" # SolidJS JSX ref={el} assigns these variables
+
+[fmt]
+useTabs = true
+tabWidth = 2
+printWidth = 120
+singleQuote = true
+trailingComma = "es5"
+semi = true
+endOfLine = "lf"
+ignorePatterns = ["static/games.json", ".agents/", "work/", "qa-captures/"]

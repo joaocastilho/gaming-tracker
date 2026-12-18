@@ -106,7 +106,7 @@ Updates apply on the next natural page load — no forced reloads mid-session. I
 | **UI Library**       | [SolidJS](https://www.solidjs.com/)            | `v2.0.5`  |
 | **Router**           | [Solid Router](https://docs.solidjs.com/)      | `v2.0.1`  |
 | **Styling**          | [Tailwind CSS](https://tailwindcss.com/)       | `v4.3.5`  |
-| **Linter / Format**  | [Biome](https://biomejs.dev/)                  | `v2.6.11` |
+| **Linter / Format**  | [Bun](https://bun.com/)                        | `v1.5`    |
 | **Build Tool**       | [Vite](https://vite.dev/)                      | `v8.4.4`  |
 | **TypeScript**       | [TypeScript](https://www.typescriptlang.org/)  | `v7.0.2`  |
 | **Test Runner**      | [Vitest](https://vitest.dev/)                  | `v5.1.0`  |

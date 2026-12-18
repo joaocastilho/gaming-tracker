@@ -131,7 +131,7 @@ Conventional commits, imperative, ≤ 72 chars, no trailing period:
 | `test`                   | Tests                           | `test(auth): add login tests`      |
 | `docs`                   | Documentation                   | `docs: update README`              |
 | `chore` / `build` / `ci` | Deps, tooling, pipelines        | `build: upgrade vite`              |
-| `style`                  | Formatting only                 | `style: format with biome`         |
+| `style`                  | Formatting only                 | `style: format with bun fmt`       |
 
 ## When things go wrong
 

@@ -65,13 +65,13 @@
 	background: var(--color-surface);
 }
 
-.game-form-basic input[type="number"]::-webkit-inner-spin-button,
-.game-form-basic input[type="number"]::-webkit-outer-spin-button {
+.game-form-basic input[type='number']::-webkit-inner-spin-button,
+.game-form-basic input[type='number']::-webkit-outer-spin-button {
 	-webkit-appearance: none;
 	margin: 0;
 }
 
-.game-form-basic input[type="number"] {
+.game-form-basic input[type='number'] {
 	-moz-appearance: textfield;
 	appearance: textfield;
 }

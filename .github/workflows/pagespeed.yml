@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: "URL to audit (defaults to production URL)"
+        description: 'URL to audit (defaults to production URL)'
         required: false
         type: string
 

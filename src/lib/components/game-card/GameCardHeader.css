@@ -33,7 +33,7 @@
 }
 
 .game-card .game-subtitle {
-	font-family: "Inter", sans-serif;
+	font-family: 'Inter', sans-serif;
 	font-weight: 500;
 	color: var(--color-text-secondary);
 	font-size: var(--subtitle-font-size);

@@ -21,22 +21,19 @@ function barItem(label: string, raw: number, dataIndex = 0): TooltipItem<'bar'> 
 
 function tooltipLabel(config: ChartConfig): (item: TooltipItem<'bar'>) => string | string[] {
 	const callbacks = config.options.plugins?.tooltip?.callbacks as
-		| { label?: (item: TooltipItem<'bar'>) => string | string[] }
-		| undefined;
+		{ label?: (item: TooltipItem<'bar'>) => string | string[] } | undefined;
 	return callbacks?.label ?? (() => []);
 }
 
 function tooltipAfterBody(config: ChartConfig): (items: TooltipItem<'bar'>[]) => string | string[] {
 	const callbacks = config.options.plugins?.tooltip?.callbacks as
-		| { afterBody?: (items: TooltipItem<'bar'>[]) => string | string[] }
-		| undefined;
+		{ afterBody?: (items: TooltipItem<'bar'>[]) => string | string[] } | undefined;
 	return callbacks?.afterBody ?? (() => []);
 }
 
 function datalabelsFormatter(config: ChartConfig): (value: number) => string | number {
 	const datalabels = config.options.plugins?.datalabels as
-		| { formatter?: (value: number) => string | number }
-		| undefined;
+		{ formatter?: (value: number) => string | number } | undefined;
 	return datalabels?.formatter ?? ((value) => value);
 }
 
@@ -207,8 +204,7 @@ describe('buildYearChart', () => {
 	it('shows counts on the bar dataset only', () => {
 		const config = buildYearChart(games, 'light');
 		const display = config.options.plugins?.datalabels?.display as
-			| ((ctx: { datasetIndex: number }) => boolean)
-			| undefined;
+			((ctx: { datasetIndex: number }) => boolean) | undefined;
 
 		expect(display?.({ datasetIndex: 0 })).toBe(true);
 		expect(display?.({ datasetIndex: 1 })).toBe(false);

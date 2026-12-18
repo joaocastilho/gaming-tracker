@@ -91,9 +91,9 @@ describe('Theme palette catalog', () => {
 
 		const rootBlock = css.match(/:root\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
 		const lightBlock = css.match(/\.light\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
-		const paletteBlocks = Array.from(css.matchAll(/(?::root|\.light)\[data-palette="([^"]+)"\]\s*\{[\s\S]*?\n\}/g)).map(
-			(m) => [m[1], m[0]] as const
-		);
+		const paletteBlocks = Array.from(
+			css.matchAll(/(?::root|\.light)\[data-palette=["']([^"']+)["']\]\s*\{[\s\S]*?\n\}/g)
+		).map((m) => [m[1], m[0]] as const);
 		const allBlocks = [['obsidian', rootBlock] as const, ['warm-paper', lightBlock] as const, ...paletteBlocks];
 		expect(allBlocks).toHaveLength(10);
 

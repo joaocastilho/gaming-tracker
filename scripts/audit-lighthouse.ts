@@ -100,13 +100,22 @@ function findChromeExecutable(): string | undefined {
 			'/Applications/Chromium.app/Contents/MacOS/Chromium'
 		);
 	} else {
-		candidates.push('/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser');
+		candidates.push(
+			'/usr/bin/google-chrome',
+			'/usr/bin/google-chrome-stable',
+			'/usr/bin/chromium',
+			'/usr/bin/chromium-browser'
+		);
 	}
 
 	return candidates.find((candidate) => existsSync(candidate));
 }
 
-function runProcess(command: string, args: string[], env: NodeJS.ProcessEnv): Promise<{ code: number; stderr: string }> {
+function runProcess(
+	command: string,
+	args: string[],
+	env: NodeJS.ProcessEnv
+): Promise<{ code: number; stderr: string }> {
 	return new Promise((resolvePromise, rejectPromise) => {
 		const child = spawn(command, args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
 		let stderr = '';
@@ -242,11 +251,15 @@ function formatFailingAudits(report: LighthouseReport, categories: CategoryId[])
 			if (ref.weight <= 0) continue;
 			const audit = report.audits[ref.id];
 			if (!audit || audit.score === null || audit.score >= 1) continue;
-			lines.push(`    - [${category}] ${ref.id} (weight ${ref.weight}): ${audit.title}${audit.displayValue ? ` — ${audit.displayValue}` : ''}`);
+			lines.push(
+				`    - [${category}] ${ref.id} (weight ${ref.weight}): ${audit.title}${audit.displayValue ? ` — ${audit.displayValue}` : ''}`
+			);
 			const items = audit.details?.items?.slice(0, 3) ?? [];
 			for (const item of items) {
 				if (item.node?.selector) {
-					lines.push(`      • ${item.node.selector}${item.node.explanation ? ` (${item.node.explanation.split('\n')[1]?.trim() || item.node.explanation.split('\n')[0]})` : ''}`);
+					lines.push(
+						`      • ${item.node.selector}${item.node.explanation ? ` (${item.node.explanation.split('\n')[1]?.trim() || item.node.explanation.split('\n')[0]})` : ''}`
+					);
 				}
 			}
 		}
