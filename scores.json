@@ -1,0 +1,16 @@
+{
+  "url": "https://gaming-tracker.pages.dev",
+  "updatedAt": "2026-12-18 23:10 UTC",
+  "mobile": {
+    "performance": 98,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  "desktop": {
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100
+  }
+}
