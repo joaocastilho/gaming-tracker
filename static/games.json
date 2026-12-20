@@ -899,9 +899,27 @@
       "year": 2010,
       "genre": "Shooter",
       "coOp": "No",
-      "status": "Playing",
+      "status": "Completed",
       "coverImage": "covers/bioshock-2.webp",
-      "playtime": "15h 0m",
+      "playtime": "13h 38m",
+      "finishedDate": "20/12/2026",
+      "ratingPresentation": 9,
+      "ratingStory": 7,
+      "ratingGameplay": 7,
+      "score": 15,
+      "tier": "B - Great",
+      "completionOrder": null
+    },
+    {
+      "id": "bioshock-2-minerva-s-den-dlc",
+      "title": "BioShock 2: Minerva's Den [DLC]",
+      "platform": "PC",
+      "year": 2006,
+      "genre": "Shooter",
+      "coOp": "No",
+      "status": "Playing",
+      "coverImage": "covers/bioshock-2-minerva-s-den-dlc.webp",
+      "playtime": "3h 30m",
       "finishedDate": null,
       "ratingPresentation": null,
       "ratingStory": null,
@@ -9276,6 +9294,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-15T11:41:14.911Z"
+    "lastUpdated": "2026-12-20T21:12:15.032Z"
   }
 }
