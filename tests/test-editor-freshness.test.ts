@@ -163,4 +163,100 @@ describe('editor freshness guard (stale games.json overwrite)', () => {
 		const postCall = vi.mocked(globalThis.fetch).mock.calls.find((call) => String(call[0]).includes('/api/games'));
 		expect(postCall).toBeDefined();
 	});
+
+	it('does not downgrade to a stale /games.json snapshot after a recent save (Cloudflare Pages rebuild race)', async () => {
+		const initialBioshock = createTestGame({
+			id: 'bioshock-2',
+			title: 'BioShock 2',
+			status: 'Playing',
+			playtime: '15h 0m',
+		});
+		const completedBioshock = createTestGame({
+			id: 'bioshock-2',
+			title: 'BioShock 2',
+			status: 'Completed',
+			playtime: '13h 38m',
+			finishedDate: '2026-12-20T00:00:00.000Z',
+			ratingPresentation: 9,
+			ratingStory: 7,
+			ratingGameplay: 7,
+			score: 15,
+			tier: 'B - Great',
+		});
+		const minervasDenWrongYear = createTestGame({
+			id: 'bioshock-2-minerva-s-den-dlc',
+			title: "BioShock 2: Minerva's Den",
+			year: 2006,
+			status: 'Playing',
+			dlc: 'Yes',
+		});
+		const minervasDenFixedYear = { ...minervasDenWrongYear, year: 2010 };
+
+		// Save 1: mark BioShock 2 Completed + add Minerva's Den (year 2006).
+		editorStore.editPendingGame('bioshock-2', completedBioshock);
+		editorStore.addPendingGame(minervasDenWrongYear);
+
+		vi.mocked(globalThis.fetch)
+			// Save 1 GET /games.json (pre-save)
+			.mockResolvedValueOnce({
+				ok: true,
+				json: () =>
+					Promise.resolve({
+						games: [initialBioshock],
+						meta: { lastUpdated: '2026-12-15T11:41:14.911Z' },
+					}),
+			} as Response)
+			// Save 1 POST /api/games returns newer lastUpdated
+			.mockResolvedValueOnce({
+				ok: true,
+				json: () =>
+					Promise.resolve({
+						ok: true,
+						meta: { lastUpdated: '2026-12-20T21:12:15.032Z' },
+					}),
+			} as Response);
+
+		const firstSaveOk = await editorStore.applyAllChanges([initialBioshock]);
+		expect(firstSaveOk).toBe(true);
+
+		// Save 2 (14s later): user fixes Minerva's Den year to 2010.
+		// Cloudflare Pages is STILL serving the old pre-Save-1 /games.json!
+		editorStore.editPendingGame('bioshock-2-minerva-s-den-dlc', minervasDenFixedYear);
+
+		vi.mocked(globalThis.fetch)
+			// Save 2 GET /games.json returns stale CDN snapshot
+			.mockResolvedValueOnce({
+				ok: true,
+				json: () =>
+					Promise.resolve({
+						games: [initialBioshock],
+						meta: { lastUpdated: '2026-12-15T11:41:14.911Z' },
+					}),
+			} as Response)
+			// Save 2 POST /api/games
+			.mockResolvedValueOnce({
+				ok: true,
+				json: () =>
+					Promise.resolve({
+						ok: true,
+						meta: { lastUpdated: '2026-12-20T21:12:30.111Z' },
+					}),
+			} as Response);
+
+		const secondSaveOk = await editorStore.applyAllChanges([completedBioshock, minervasDenWrongYear]);
+		expect(secondSaveOk).toBe(true);
+
+		const postCalls = vi.mocked(globalThis.fetch).mock.calls.filter((call) => String(call[0]).includes('/api/games'));
+		expect(postCalls).toHaveLength(2);
+		const secondFormData = postCalls[1]?.[1]?.body as FormData;
+		const secondBlob = secondFormData.get('games') as Blob;
+		const secondPayload = JSON.parse(await secondBlob.text()) as {
+			games: Array<{ id: string; status: string; year: number }>;
+		};
+
+		const savedBioshock = secondPayload.games.find((g) => g.id === 'bioshock-2');
+		const savedDlc = secondPayload.games.find((g) => g.id === 'bioshock-2-minerva-s-den-dlc');
+		expect(savedBioshock?.status).toBe('Completed');
+		expect(savedDlc?.year).toBe(2010);
+	});
 });

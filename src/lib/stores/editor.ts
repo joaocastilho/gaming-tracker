@@ -6,6 +6,7 @@ import { offlineStore } from './offline.js';
 import { createSyncSignal } from './signalHelpers.js';
 
 const SESSION_STORAGE_KEY = 'gaming-tracker-editor-mode';
+const LAST_SAVED_AT_KEY = 'gaming-tracker-last-saved-at';
 
 type EditorState = {
 	editorMode: boolean;
@@ -37,6 +38,7 @@ const initialState: EditorState = {
 
 class EditorStore {
 	private _state = createSyncSignal<EditorState>({ ...initialState });
+	private lastSavedUpdatedAt: string | null = null;
 	private _pending = createSyncSignal<PendingChanges>({
 		adds: [],
 		edits: new Map(),
@@ -220,19 +222,69 @@ class EditorStore {
 		return result;
 	}
 
-	async fetchLatestGames(): Promise<Game[] | null> {
+	private recordSavedUpdatedAt(isoTimestamp: string): void {
+		this.lastSavedUpdatedAt = isoTimestamp;
+		if (browser) {
+			try {
+				sessionStorage.setItem(LAST_SAVED_AT_KEY, isoTimestamp);
+			} catch {
+				// Ignore storage errors
+			}
+		}
+	}
+
+	private clearSavedUpdatedAt(): void {
+		this.lastSavedUpdatedAt = null;
+		if (browser) {
+			try {
+				sessionStorage.removeItem(LAST_SAVED_AT_KEY);
+			} catch {
+				// Ignore storage errors
+			}
+		}
+	}
+
+	private getSavedUpdatedAt(): string | null {
+		if (this.lastSavedUpdatedAt) return this.lastSavedUpdatedAt;
+		if (browser) {
+			try {
+				const stored = sessionStorage.getItem(LAST_SAVED_AT_KEY);
+				if (stored) {
+					this.lastSavedUpdatedAt = stored;
+					return stored;
+				}
+			} catch {
+				// Ignore storage errors
+			}
+		}
+		return null;
+	}
+
+	private async fetchLatestSnapshot(): Promise<{ games: Game[]; lastUpdated: string | null } | null> {
 		try {
 			const res = await fetch(`/games.json?t=${Date.now()}`, {
 				cache: 'no-store',
 				headers: { accept: 'application/json' },
 			});
 			if (!res.ok) return null;
-			const data = (await res.json()) as { games?: unknown };
+			const data = (await res.json()) as { games?: unknown; meta?: { lastUpdated?: unknown } };
 			if (!data || !Array.isArray(data.games)) return null;
-			return data.games.map((gameRaw) => transformGameData(gameRaw as RawGameData));
+			const lastUpdated =
+				data.meta && typeof data.meta.lastUpdated === 'string' && data.meta.lastUpdated.trim()
+					? data.meta.lastUpdated
+					: null;
+			return {
+				games: data.games.map((gameRaw) => transformGameData(gameRaw as RawGameData)),
+				lastUpdated,
+			};
 		} catch {
 			return null;
 		}
+	}
+
+	async fetchLatestGames(): Promise<Game[] | null> {
+		const snapshot = await this.fetchLatestSnapshot();
+		return snapshot ? snapshot.games : null;
 	}
 
 	private async resolveBaseGames(currentGames: Game[]): Promise<Game[]> {
@@ -244,8 +296,22 @@ class EditorStore {
 			return currentGames;
 		}
 		try {
-			const latest = await this.fetchLatestGames();
-			if (latest && latest.length > 0) return latest;
+			const snapshot = await this.fetchLatestSnapshot();
+			if (snapshot && snapshot.games.length > 0) {
+				const savedAt = this.getSavedUpdatedAt();
+				if (savedAt) {
+					const savedMs = Date.parse(savedAt);
+					const fetchedMs = snapshot.lastUpdated ? Date.parse(snapshot.lastUpdated) : Number.NaN;
+					// Never downgrade to a stale deployed /games.json while a Pages rebuild is still in flight.
+					if (Number.isFinite(savedMs) && (!Number.isFinite(fetchedMs) || fetchedMs < savedMs)) {
+						return currentGames;
+					}
+					if (Number.isFinite(fetchedMs) && fetchedMs >= savedMs) {
+						this.clearSavedUpdatedAt();
+					}
+				}
+				return snapshot.games;
+			}
 		} catch {
 			// Fall through to stale base
 		}
@@ -421,6 +487,7 @@ class EditorStore {
 
 	async logout(): Promise<void> {
 		this._state.set({ ...initialState, editorMode: false });
+		this.clearSavedUpdatedAt();
 		this.discardAllChanges();
 
 		if (browser) {
@@ -498,6 +565,15 @@ class EditorStore {
 					saveError: 'Save failed. Please try again.',
 				});
 				return false;
+			}
+
+			try {
+				const data = (await res.json()) as { meta?: { lastUpdated?: unknown } };
+				if (data?.meta && typeof data.meta.lastUpdated === 'string' && data.meta.lastUpdated.trim()) {
+					this.recordSavedUpdatedAt(data.meta.lastUpdated);
+				}
+			} catch {
+				// Response body may be empty or mocked without JSON
 			}
 
 			this.patchState({ savePending: false, saveSuccess: true, saveError: null });
