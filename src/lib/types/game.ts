@@ -4,6 +4,8 @@ export type TierValue = 'S - Masterpiece' | 'A - Amazing' | 'B - Great' | 'C - G
 
 export type CoOpStatus = 'Yes' | 'No';
 
+export type DlcStatus = 'Yes' | 'No';
+
 export interface Game {
 	id: string;
 	title: string;
@@ -13,6 +15,7 @@ export interface Game {
 	year: number;
 	genre: string;
 	coOp: CoOpStatus;
+	dlc?: DlcStatus;
 	status: GameStatus;
 	coverImage: string;
 	playtime: string;

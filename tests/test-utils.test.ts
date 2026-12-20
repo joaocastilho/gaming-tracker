@@ -4,6 +4,7 @@ import { debounce } from '#lib/utils/debounce.js';
 import {
 	extractFilterOptions,
 	getCoOpColor,
+	getDlcColor,
 	getGenreColor,
 	getPlatformColor,
 	getTierColor,
@@ -243,6 +244,17 @@ describe('Utility Tests', () => {
 
 		it('returns fallback for unknown values', () => {
 			expect(getCoOpColor('Maybe')).toBe('bg-gray-600 text-white');
+		});
+	});
+
+	describe('DLC Color', () => {
+		it('returns correct colors for known values', () => {
+			expect(getDlcColor('Yes')).toBe('dlc-yes');
+			expect(getDlcColor('No')).toBe('dlc-no');
+		});
+
+		it('returns fallback for unknown values', () => {
+			expect(getDlcColor('Maybe')).toBe('bg-gray-600 text-white');
 		});
 	});
 });

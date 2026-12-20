@@ -1,4 +1,4 @@
-import type { Game, CoOpStatus } from '#lib/types/game.js';
+import type { Game, CoOpStatus, DlcStatus } from '#lib/types/game.js';
 
 export interface RawGameData extends Record<string, unknown> {
 	title?: string;
@@ -7,6 +7,7 @@ export interface RawGameData extends Record<string, unknown> {
 	hoursPlayed?: number | string;
 	timeToBeat?: string;
 	coOp?: CoOpStatus;
+	dlc?: DlcStatus;
 }
 
 export function transformGameData(game: RawGameData): Game {
@@ -60,6 +61,10 @@ export function transformGameData(game: RawGameData): Game {
 
 	if (!gameData.coOp) {
 		gameData.coOp = 'No';
+	}
+
+	if (!gameData.dlc) {
+		gameData.dlc = 'No';
 	}
 
 	if (data.title) {

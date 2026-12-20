@@ -11,6 +11,7 @@ export interface BaseFilters {
 	statuses: string[];
 	tiers: string[];
 	coOp: string[];
+	dlc?: string[];
 }
 
 export interface SortOption {
@@ -32,6 +33,7 @@ export function filterGamesWithBaseFilters(games: Game[], filters: BaseFilters |
 	const genres = new Set(filters.genres);
 	const statuses = new Set(filters.statuses);
 	const coOp = new Set(filters.coOp);
+	const dlc = new Set(filters.dlc ?? []);
 	const tiers = new Set(filters.tiers);
 
 	return games.filter((game) => {
@@ -44,6 +46,7 @@ export function filterGamesWithBaseFilters(games: Game[], filters: BaseFilters |
 		if (genres.size > 0 && !genres.has(game.genre)) return false;
 		if (statuses.size > 0 && !statuses.has(game.status)) return false;
 		if (coOp.size > 0 && !coOp.has(game.coOp)) return false;
+		if (dlc.size > 0 && !dlc.has(game.dlc ?? 'No')) return false;
 
 		if (tiers.size > 0) {
 			if (!game.tier || !tiers.has(getTierDisplayName(game.tier))) return false;

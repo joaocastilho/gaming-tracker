@@ -189,6 +189,9 @@ body {
 	--color-status-planned-text: #60a5fa;
 	--color-status-planned-bg: rgba(59, 130, 246, 0.16);
 	--color-status-planned-border: rgba(59, 130, 246, 0.3);
+	--color-dlc-text: #c084fc;
+	--color-dlc-bg: rgba(168, 85, 247, 0.16);
+	--color-dlc-border: rgba(168, 85, 247, 0.3);
 
 	/* Heat scale */
 	--heat-1-bg: rgba(99, 102, 241, 0.22);
@@ -373,6 +376,9 @@ body {
 	--color-status-planned-text: #1d4ed8;
 	--color-status-planned-bg: rgba(59, 130, 246, 0.1);
 	--color-status-planned-border: rgba(59, 130, 246, 0.22);
+	--color-dlc-text: #7e22ce;
+	--color-dlc-bg: rgba(168, 85, 247, 0.1);
+	--color-dlc-border: rgba(168, 85, 247, 0.24);
 
 	--heat-1-bg: rgba(99, 102, 241, 0.14);
 	--heat-1-text: #4338ca;

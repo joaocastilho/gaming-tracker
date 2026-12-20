@@ -37,6 +37,7 @@ export async function navigateTo(target: NavTarget, options: NavigationOptions =
 			state.statuses.forEach((s) => url.searchParams.append('status', toSlug(s)));
 			state.tiers.forEach((t) => url.searchParams.append('tier', toSlug(t)));
 			state.coOp.forEach((c) => url.searchParams.append('coop', toSlug(c)));
+			state.dlc.forEach((d) => url.searchParams.append('dlc', toSlug(d)));
 
 			if (state.sortOption) {
 				url.searchParams.set('sort', state.sortOption.key);

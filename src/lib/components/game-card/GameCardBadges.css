@@ -68,6 +68,13 @@
 	flex-shrink: 0;
 }
 
+.flag-badges {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
 .coop-badge {
 	background: none;
 	border: none;
@@ -80,6 +87,31 @@
 	justify-content: center;
 	transition: opacity 0.2s;
 	flex-shrink: 0;
+}
+
+.dlc-badge {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	line-height: 1.2;
+	padding: 4px 6px;
+	min-block-size: 24px;
+	min-inline-size: 24px;
+	border-radius: 5px;
+	border: 1px solid var(--color-dlc-border);
+	background: var(--color-dlc-bg);
+	color: var(--color-dlc-text);
+	cursor: pointer;
+	white-space: nowrap;
+	flex-shrink: 0;
+	transition:
+		transform var(--transition-fast),
+		box-shadow var(--transition-fast),
+		opacity 0.2s;
 }
 
 @container game-card (max-width: 240px) {
@@ -116,10 +148,20 @@
 		justify-self: start;
 	}
 
-	.coop-badge {
+	.flag-badges {
 		grid-area: coop;
 		justify-self: end;
+	}
+
+	.coop-badge {
 		padding: 0;
+		min-block-size: 24px;
+		min-inline-size: 24px;
+	}
+
+	.dlc-badge {
+		font-size: 0.6rem;
+		padding: 2px 5px;
 		min-block-size: 24px;
 		min-inline-size: 24px;
 	}

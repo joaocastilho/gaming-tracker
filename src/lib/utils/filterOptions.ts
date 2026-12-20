@@ -1,5 +1,5 @@
 import type { Game } from '#lib/types/game.js';
-import { COOP_COLORS, GENRE_COLORS, PLATFORM_COLORS } from './colorConstants.js';
+import { COOP_COLORS, DLC_COLORS, GENRE_COLORS, PLATFORM_COLORS } from './colorConstants.js';
 import { getTierClass, getTierDisplayName, TIER_ORDER } from './tierUtils';
 
 export function getPlatformColor(platform: string): string {
@@ -30,11 +30,16 @@ export function getCoOpColor(coOp: string): string {
 	return COOP_COLORS[coOp] || 'bg-gray-600 text-white';
 }
 
+export function getDlcColor(dlc: string): string {
+	return DLC_COLORS[dlc] || 'bg-gray-600 text-white';
+}
+
 export function extractFilterOptions(games: Game[]): {
 	platforms: string[];
 	genres: string[];
 	tiers: string[];
 	coOp: string[];
+	dlc: string[];
 } {
 	// Return empty arrays if no games to avoid blocking
 	if (!games || games.length === 0) {
@@ -43,6 +48,7 @@ export function extractFilterOptions(games: Game[]): {
 			genres: [],
 			tiers: [],
 			coOp: [],
+			dlc: [],
 		};
 	}
 
@@ -50,6 +56,7 @@ export function extractFilterOptions(games: Game[]): {
 	const genres = new Set<string>();
 	const tiers = new Set<string>();
 	const coOp = new Set<string>();
+	const dlc = new Set<string>();
 
 	// Use for...of loop instead of forEach for better performance with large arrays
 	for (const game of games) {
@@ -57,6 +64,7 @@ export function extractFilterOptions(games: Game[]): {
 		if (game.genre) genres.add(game.genre);
 		if (game.tier) tiers.add(getTierDisplayName(game.tier));
 		if (game.coOp) coOp.add(game.coOp);
+		dlc.add(game.dlc ?? 'No');
 	}
 
 	return {
@@ -67,5 +75,6 @@ export function extractFilterOptions(games: Game[]): {
 			return order.indexOf(a) - order.indexOf(b);
 		}),
 		coOp: Array.from(coOp).toSorted().toReversed(), // 'Yes' before 'No'
+		dlc: Array.from(dlc).toSorted().toReversed(), // 'Yes' before 'No'
 	};
 }

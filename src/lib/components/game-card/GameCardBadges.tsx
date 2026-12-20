@@ -42,6 +42,15 @@ export default function GameCardBadges(props: GameCardBadgesProps): JSX.Element 
 		filtersStore.toggleCoOp('Yes');
 	}
 
+	function handleDlcClick(event: MouseEvent | KeyboardEvent): void {
+		event.stopPropagation();
+		if (event instanceof KeyboardEvent) {
+			if (!isValidKeyboardAction(event)) return;
+			event.preventDefault();
+		}
+		filtersStore.toggleDlc('Yes');
+	}
+
 	return (
 		<div class="metadata-row">
 			<div class="badges-left">
@@ -67,17 +76,33 @@ export default function GameCardBadges(props: GameCardBadgesProps): JSX.Element 
 				</button>
 			</div>
 			<div class="badges-right">
-				<Show when={props.game.coOp === 'Yes'}>
-					<button
-						type="button"
-						class="coop-badge"
-						onClick={handleCoOpClick}
-						onKeyDown={handleCoOpClick}
-						aria-label="Filter by Co-op"
-						title="Co-op Available"
-					>
-						<Users size={15} class="text-blue-500" />
-					</button>
+				<Show when={props.game.dlc === 'Yes' || props.game.coOp === 'Yes'}>
+					<div class="flag-badges">
+						<Show when={props.game.dlc === 'Yes'}>
+							<button
+								type="button"
+								class="dlc-badge"
+								onClick={handleDlcClick}
+								onKeyDown={handleDlcClick}
+								aria-label="Filter by DLC"
+								title="DLC"
+							>
+								DLC
+							</button>
+						</Show>
+						<Show when={props.game.coOp === 'Yes'}>
+							<button
+								type="button"
+								class="coop-badge"
+								onClick={handleCoOpClick}
+								onKeyDown={handleCoOpClick}
+								aria-label="Filter by Co-op"
+								title="Co-op Available"
+							>
+								<Users size={15} class="text-blue-500" />
+							</button>
+						</Show>
+					</div>
 				</Show>
 				<Show when={props.game.year}>
 					<span class="year-badge" title={`Release Year: ${props.game.year}`}>

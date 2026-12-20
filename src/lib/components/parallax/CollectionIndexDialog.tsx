@@ -291,6 +291,11 @@ export default function CollectionIndexDialog(props: CollectionIndexDialogProps)
 															<span class="sr-only">Co-op</span>
 														</span>
 													</Show>
+													<Show when={game.dlc === 'Yes'}>
+														<span class="chip index-dlc-chip" title="DLC">
+															DLC
+														</span>
+													</Show>
 												</div>
 												<div class="index-playing-time">
 													<Clock size={13} aria-hidden="true" />

@@ -65,6 +65,12 @@
 	color: var(--color-status-planned-text);
 }
 
+.dlc-pill {
+	border-color: var(--color-dlc-border);
+	background: var(--color-dlc-bg);
+	color: var(--color-dlc-text);
+}
+
 .metadata-grid {
 	padding-block: 0.85rem;
 	border-block-start: 1px solid var(--color-border);

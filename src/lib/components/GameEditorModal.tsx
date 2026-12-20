@@ -78,6 +78,7 @@ function createInitialWorking(
 			year: now.getFullYear(),
 			coverImage: '',
 			coOp: 'No',
+			dlc: 'No',
 			ratingPresentation: null,
 			ratingStory: null,
 			ratingGameplay: null,
@@ -553,6 +554,21 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 													aria-labelledby="coop-label"
 													checked={w().coOp === 'Yes'}
 													onChange={(e) => patchWorking({ coOp: e.currentTarget.checked ? 'Yes' : 'No' })}
+												/>
+											</div>
+										</div>
+
+										<div class="field-col coop-col">
+											<span class="field-label" id="dlc-label">
+												DLC
+											</span>
+											<div class="checkbox-simple">
+												<input
+													type="checkbox"
+													name="dlc"
+													aria-labelledby="dlc-label"
+													checked={(w().dlc ?? 'No') === 'Yes'}
+													onChange={(e) => patchWorking({ dlc: e.currentTarget.checked ? 'Yes' : 'No' })}
 												/>
 											</div>
 										</div>

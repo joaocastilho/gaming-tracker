@@ -1,11 +1,12 @@
 import * as z from 'zod';
-import type { CoOpStatus, GameStatus } from '#lib/types/game.js';
+import type { CoOpStatus, DlcStatus, GameStatus } from '#lib/types/game.js';
 import { TIER_VALUES } from '../utils/tierUtils';
 
 export { TIER_VALUES };
 
 export const GAME_STATUS_VALUES = ['Planned', 'Completed', 'Playing'] as const satisfies GameStatus[];
 export const COOP_VALUES = ['Yes', 'No'] as const satisfies CoOpStatus[];
+export const DLC_VALUES = ['Yes', 'No'] as const satisfies DlcStatus[];
 
 export const BaseGameSchema = z.object({
 	id: z.string().regex(/^[\w-]+$/),
@@ -16,6 +17,7 @@ export const BaseGameSchema = z.object({
 	year: z.number().int().min(1970).max(2099),
 	genre: z.string().min(1),
 	coOp: z.enum(COOP_VALUES),
+	dlc: z.enum(DLC_VALUES).optional(),
 	status: z.enum(GAME_STATUS_VALUES),
 	coverImage: z.string().regex(/^covers\/[\w-]+\.webp$/),
 	playtime: z.string().regex(/^\d+h \d+m$/),

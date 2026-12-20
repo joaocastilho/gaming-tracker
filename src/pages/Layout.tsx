@@ -168,7 +168,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 	const filterOptions = createMemo(() => {
 		const games = gamesStore.games;
 		if (!games || games.length === 0) {
-			return { platforms: [], genres: [], tiers: [], coOp: [] };
+			return { platforms: [], genres: [], tiers: [], coOp: [], dlc: [] };
 		}
 		return extractFilterOptions(games);
 	});
@@ -177,6 +177,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 	const selectedGenres = createMemo(() => filtersStore.state?.genres ?? []);
 	const selectedTiers = createMemo(() => filtersStore.state?.tiers ?? []);
 	const selectedCoOp = createMemo(() => filtersStore.state?.coOp ?? []);
+	const selectedDlc = createMemo(() => filtersStore.state?.dlc ?? []);
 	const hasActiveFilters = createMemo(() => filtersStore.isAnyFilterApplied());
 	const canReset = createMemo(() => hasActiveFilters() || filtersStore.isSortModified());
 
@@ -498,6 +499,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 										</Loading>
 
 										<FilterToggle label="Co-op" value="Yes" isSelected={selectedCoOp().includes('Yes')} />
+										<FilterToggle type="dlc" label="DLC" value="Yes" isSelected={selectedDlc().includes('Yes')} />
 										<span class="filter-divider" aria-hidden="true" />
 
 										<Loading>
@@ -691,6 +693,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 							filterOptions={filterOptions()}
 							showTiersFilter={showTiersFilter()}
 							showCoOpFilter={true}
+							showDlcFilter={true}
 							onClose={() => setIsFiltersOpen(false)}
 						/>
 					</Loading>

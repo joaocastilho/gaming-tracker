@@ -22,6 +22,7 @@ export function filterGamesByContext(allGames: Game[], filterContext: FilterCont
 		statuses: filterContext.statuses,
 		tiers: filterContext.tiers,
 		coOp: [],
+		dlc: [],
 	};
 
 	let filtered = filterGamesWithBaseFilters(allGames, baseFilters);

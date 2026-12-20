@@ -16,7 +16,7 @@ export interface ModalMetadataProps {
 
 export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 	function filterLibraryBy(
-		patch: { platforms?: string[]; genres?: string[]; coOp?: string[] },
+		patch: { platforms?: string[]; genres?: string[]; coOp?: string[]; dlc?: string[] },
 		event: MouseEvent
 	): void {
 		event.stopPropagation();
@@ -28,6 +28,7 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 			statuses: [],
 			tiers: [],
 			coOp: patch.coOp ?? [],
+			dlc: patch.dlc ?? [],
 		});
 		void navigateTo('library', { state: getCurrentPageState() });
 	}
@@ -64,6 +65,17 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 						>
 							<Users size={15} aria-hidden="true" />
 							<span>Co-op</span>
+						</button>
+					</Show>
+					<Show when={props.game.dlc === 'Yes'}>
+						<button
+							type="button"
+							class="badge modal-filter-badge dlc-pill"
+							onClick={(e) => filterLibraryBy({ dlc: ['Yes'] }, e)}
+							aria-label="Filter library by DLC"
+							title="DLC — filter library"
+						>
+							<span>DLC</span>
 						</button>
 					</Show>
 					<span class="badge year-badge ml-auto shrink-0" title="Release Year">

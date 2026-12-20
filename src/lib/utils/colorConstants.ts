@@ -67,3 +67,8 @@ export const COOP_COLORS: Record<string, string> = {
 	Yes: 'coop-yes',
 	No: 'coop-no',
 };
+
+export const DLC_COLORS: Record<string, string> = {
+	Yes: 'dlc-yes',
+	No: 'dlc-no',
+};

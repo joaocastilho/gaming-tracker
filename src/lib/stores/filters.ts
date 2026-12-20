@@ -44,6 +44,7 @@ export function createInitialFilters(): FilterState {
 		statuses: [],
 		tiers: [],
 		coOp: [],
+		dlc: [],
 		sortOption: null,
 	};
 }
@@ -55,6 +56,7 @@ export interface FilterState {
 	statuses: string[];
 	tiers: string[];
 	coOp: string[];
+	dlc: string[];
 	sortOption: SortOption | null;
 }
 
@@ -69,6 +71,7 @@ const initialFilters: FilterState = {
 	statuses: [],
 	tiers: [],
 	coOp: [],
+	dlc: [],
 	sortOption: null,
 };
 
@@ -142,6 +145,10 @@ class FiltersStore {
 		return this._state.get()?.coOp ?? [];
 	}
 
+	get selectedDlc(): string[] {
+		return this._state.get()?.dlc ?? [];
+	}
+
 	get searchQuery(): string {
 		return this._state.get()?.searchTerm ?? '';
 	}
@@ -161,8 +168,9 @@ class FiltersStore {
 		const hasStatuses = state.statuses.length > 0;
 		const hasTiers = state.tiers.length > 0;
 		const hasCoOp = state.coOp.length > 0;
+		const hasDlc = state.dlc.length > 0;
 
-		return hasSearch || hasPlatforms || hasGenres || hasStatuses || hasTiers || hasCoOp;
+		return hasSearch || hasPlatforms || hasGenres || hasStatuses || hasTiers || hasCoOp || hasDlc;
 	}
 
 	isSortModified(): boolean {
@@ -232,6 +240,14 @@ class FiltersStore {
 		this.state = { ...current, coOp };
 	}
 
+	toggleDlc(dlcValue: string): void {
+		const current = this._state.get();
+		if (!current) return;
+		this.startInternalUpdate();
+		const dlc = current.dlc.includes(dlcValue) ? current.dlc.filter((d) => d !== dlcValue) : [...current.dlc, dlcValue];
+		this.state = { ...current, dlc };
+	}
+
 	removePlatform(platform: string): void {
 		const current = this._state.get();
 		if (!current) return;
@@ -261,6 +277,13 @@ class FiltersStore {
 		if (!current) return;
 		this.startInternalUpdate();
 		this.state = { ...current, coOp: current.coOp.filter((c) => c !== coOpValue) };
+	}
+
+	removeDlc(dlcValue: string): void {
+		const current = this._state.get();
+		if (!current) return;
+		this.startInternalUpdate();
+		this.state = { ...current, dlc: current.dlc.filter((d) => d !== dlcValue) };
 	}
 
 	setFilters(filters: Partial<FilterState>): void {
@@ -378,6 +401,7 @@ class FiltersStore {
 			statuses: [],
 			tiers: [],
 			coOp: [],
+			dlc: [],
 			sortOption: null,
 		};
 
@@ -424,6 +448,11 @@ class FiltersStore {
 			.map((slug) => fromSlug(slug, ['Yes', 'No']))
 			.filter((v): v is string => !!v);
 
+		newState.dlc = searchParams
+			.getAll('dlc')
+			.map((slug) => fromSlug(slug, ['Yes', 'No']))
+			.filter((v): v is string => !!v);
+
 		const rawSortKey = searchParams.get('sort');
 		const rawSortDir = searchParams.get('dir');
 		const sortKey = isSortKey(rawSortKey) ? rawSortKey : null;
@@ -452,6 +481,7 @@ class FiltersStore {
 			state.statuses.forEach((s) => newParams.append('status', toSlug(s)));
 			state.tiers.forEach((t) => newParams.append('tier', toSlug(t)));
 			state.coOp.forEach((c) => newParams.append('coop', toSlug(c)));
+			state.dlc.forEach((d) => newParams.append('dlc', toSlug(d)));
 			if (state.sortOption) {
 				newParams.set('sort', state.sortOption.key);
 				newParams.set('dir', state.sortOption.direction);

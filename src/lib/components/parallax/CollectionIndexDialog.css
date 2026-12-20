@@ -272,6 +272,16 @@
 	color: var(--color-status-planned-text);
 }
 
+.index-playing-chips .index-dlc-chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2px 6px;
+	border-color: var(--color-dlc-border);
+	background: var(--color-dlc-bg);
+	color: var(--color-dlc-text);
+}
+
 .index-playing-time {
 	display: inline-flex;
 	align-items: center;

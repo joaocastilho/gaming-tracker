@@ -1,13 +1,13 @@
-import { ChevronDown, Monitor, RotateCcw, Tag, Trophy, Users } from '@lucide/solid';
+import { ChevronDown, Monitor, PackagePlus, RotateCcw, Tag, Trophy, Users } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { filtersStore } from '#lib/stores/filters.js';
-import { getCoOpColor, getGenreColor, getPlatformColor, getTierColor } from '#lib/utils/filterOptions.js';
+import { getCoOpColor, getDlcColor, getGenreColor, getPlatformColor, getTierColor } from '#lib/utils/filterOptions.js';
 import { getTierDisplayName } from '#lib/utils/tierUtils.js';
 import './FilterDropdown.css';
 
 export interface FilterDropdownProps {
-	type: 'platforms' | 'genres' | 'tiers' | 'coOp';
+	type: 'platforms' | 'genres' | 'tiers' | 'coOp' | 'dlc';
 	label: string;
 	options: string[];
 	selectedOptions?: string[];
@@ -52,6 +52,7 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 		else if (props.type === 'genres') filtersStore.toggleGenre(option);
 		else if (props.type === 'tiers') filtersStore.toggleTier(option);
 		else if (props.type === 'coOp') filtersStore.toggleCoOp(option);
+		else if (props.type === 'dlc') filtersStore.toggleDlc(option);
 	}
 
 	function selectAll(): void {
@@ -60,6 +61,7 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 			else if (props.type === 'genres') filtersStore.removeGenre(option);
 			else if (props.type === 'tiers') filtersStore.removeTier(option);
 			else if (props.type === 'coOp') filtersStore.removeCoOp(option);
+			else if (props.type === 'dlc') filtersStore.removeDlc(option);
 		});
 	}
 
@@ -68,6 +70,7 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 		if (props.type === 'genres') return getGenreColor(option);
 		if (props.type === 'tiers') return getTierColor(option);
 		if (props.type === 'coOp') return getCoOpColor(option);
+		if (props.type === 'dlc') return getDlcColor(option);
 		return 'bg-gray-600 text-white';
 	}
 
@@ -149,6 +152,9 @@ export default function FilterDropdown(props: FilterDropdownProps): JSX.Element 
 					</Match>
 					<Match when={props.type === 'coOp'}>
 						<Users size={16} class="text-gray-600 dark:text-gray-400" />
+					</Match>
+					<Match when={props.type === 'dlc'}>
+						<PackagePlus size={16} class="text-gray-600 dark:text-gray-400" />
 					</Match>
 				</Switch>
 				<span class="filter-label">{props.label}</span>

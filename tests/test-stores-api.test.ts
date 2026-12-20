@@ -178,6 +178,36 @@ describe('FiltersStore API', () => {
 		});
 	});
 
+	describe('DLC Toggle', () => {
+		it('toggleDlc adds value when not present', () => {
+			filtersStore.toggleDlc('Yes');
+			const state = filtersStore.state;
+			expect(state?.dlc).toContain('Yes');
+		});
+
+		it('toggleDlc removes value when present', () => {
+			filtersStore.toggleDlc('Yes');
+			filtersStore.toggleDlc('Yes');
+			const state = filtersStore.state;
+			expect(state?.dlc).not.toContain('Yes');
+		});
+
+		it('removeDlc removes specific value', () => {
+			filtersStore.toggleDlc('Yes');
+			filtersStore.toggleDlc('No');
+			filtersStore.removeDlc('Yes');
+			const state = filtersStore.state;
+			expect(state?.dlc).not.toContain('Yes');
+			expect(state?.dlc).toContain('No');
+		});
+
+		it('selectedDlc reflects dlc', () => {
+			filtersStore.toggleDlc('Yes');
+			const dlc = filtersStore.selectedDlc;
+			expect(dlc).toContain('Yes');
+		});
+	});
+
 	describe('Sort Options', () => {
 		it('setSort updates sortOption', () => {
 			filtersStore.setSort({ key: 'score', direction: 'desc' });
@@ -201,6 +231,7 @@ describe('FiltersStore API', () => {
 			filtersStore.toggleGenre('RPG');
 			filtersStore.toggleTier('S - Masterpiece');
 			filtersStore.toggleCoOp('Yes');
+			filtersStore.toggleDlc('Yes');
 			filtersStore.setSort({ key: 'score', direction: 'desc' });
 
 			filtersStore.resetFilters();
@@ -211,6 +242,7 @@ describe('FiltersStore API', () => {
 			expect(state?.genres).toEqual([]);
 			expect(state?.tiers).toEqual([]);
 			expect(state?.coOp).toEqual([]);
+			expect(state?.dlc).toEqual([]);
 			expect(state?.sortOption).toBeNull();
 		});
 
@@ -271,6 +303,11 @@ describe('FiltersStore API', () => {
 
 		it('returns true when coOp filter applied', () => {
 			filtersStore.toggleCoOp('Yes');
+			expect(filtersStore.isAnyFilterApplied()).toBe(true);
+		});
+
+		it('returns true when dlc filter applied', () => {
+			filtersStore.toggleDlc('Yes');
 			expect(filtersStore.isAnyFilterApplied()).toBe(true);
 		});
 

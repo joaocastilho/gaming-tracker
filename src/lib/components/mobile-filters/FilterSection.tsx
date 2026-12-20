@@ -7,14 +7,17 @@ import './FilterSection.css';
 export interface FilterSectionProps {
 	showTiersFilter?: boolean;
 	showCoOpFilter?: boolean;
+	showDlcFilter?: boolean;
 	platformCount?: number;
 	genreCount?: number;
 	tierCount?: number;
 	coOpSelected?: boolean;
+	dlcSelected?: boolean;
 	onPlatformClick: () => void;
 	onGenreClick: () => void;
 	onTierClick: () => void;
 	onCoOpClick: () => void;
+	onDlcClick?: () => void;
 }
 
 export default function FilterSection(props: FilterSectionProps): JSX.Element {
@@ -32,6 +35,9 @@ export default function FilterSection(props: FilterSectionProps): JSX.Element {
 				</Show>
 				<Show when={props.showCoOpFilter !== false}>
 					<FilterCategoryButton type="coOp" count={props.coOpSelected ? 1 : 0} onClick={props.onCoOpClick} />
+				</Show>
+				<Show when={props.showDlcFilter !== false && props.onDlcClick}>
+					<FilterCategoryButton type="dlc" count={props.dlcSelected ? 1 : 0} onClick={() => props.onDlcClick?.()} />
 				</Show>
 			</div>
 		</div>

@@ -15,6 +15,7 @@ export interface MobileFiltersProps {
 	};
 	showTiersFilter?: boolean;
 	showCoOpFilter?: boolean;
+	showDlcFilter?: boolean;
 	title?: string;
 	isOpen?: boolean;
 	onClose?: () => void;
@@ -28,6 +29,7 @@ export default function MobileFilters(props: MobileFiltersProps): JSX.Element {
 	const [pendingGenres, setPendingGenres] = createSignal<string[]>([]);
 	const [pendingTiers, setPendingTiers] = createSignal<string[]>([]);
 	const [pendingCoOp, setPendingCoOp] = createSignal<string[]>([]);
+	const [pendingDlc, setPendingDlc] = createSignal<string[]>([]);
 
 	const isOpen = createMemo(() => props.isOpen ?? false);
 
@@ -38,13 +40,15 @@ export default function MobileFilters(props: MobileFiltersProps): JSX.Element {
 			genres: filtersStore.state?.genres ?? [],
 			tiers: filtersStore.state?.tiers ?? [],
 			coOp: filtersStore.state?.coOp ?? [],
+			dlc: filtersStore.state?.dlc ?? [],
 		}),
-		({ open, platforms, genres, tiers, coOp }) => {
+		({ open, platforms, genres, tiers, coOp, dlc }) => {
 			if (open) {
 				setPendingPlatforms([...platforms]);
 				setPendingGenres([...genres]);
 				setPendingTiers([...tiers]);
 				setPendingCoOp([...coOp]);
+				setPendingDlc([...dlc]);
 			}
 		}
 	);
@@ -62,13 +66,14 @@ export default function MobileFilters(props: MobileFiltersProps): JSX.Element {
 	);
 
 	function applyPendingFilters(
-		next?: Partial<{ platforms: string[]; genres: string[]; tiers: string[]; coOp: string[] }>
+		next?: Partial<{ platforms: string[]; genres: string[]; tiers: string[]; coOp: string[]; dlc: string[] }>
 	): void {
 		filtersStore.setFilters({
 			platforms: [...(next?.platforms ?? pendingPlatforms())],
 			genres: [...(next?.genres ?? pendingGenres())],
 			tiers: [...(next?.tiers ?? pendingTiers())],
 			coOp: [...(next?.coOp ?? pendingCoOp())],
+			dlc: [...(next?.dlc ?? pendingDlc())],
 		});
 	}
 
@@ -100,11 +105,19 @@ export default function MobileFilters(props: MobileFiltersProps): JSX.Element {
 		applyPendingFilters({ coOp: next });
 	}
 
+	function toggleAndApplyDlc(dlc: string): void {
+		const curr = pendingDlc();
+		const next = curr.includes(dlc) ? curr.filter((d) => d !== dlc) : [...curr, dlc];
+		setPendingDlc(next);
+		applyPendingFilters({ dlc: next });
+	}
+
 	function resetFilters(): void {
 		setPendingPlatforms([]);
 		setPendingGenres([]);
 		setPendingTiers([]);
 		setPendingCoOp([]);
+		setPendingDlc([]);
 		filtersStore.resetAllFilters();
 		filtersStore.setSearchTerm('');
 		filtersStore.setSort(null);
@@ -143,14 +156,17 @@ export default function MobileFilters(props: MobileFiltersProps): JSX.Element {
 						<FilterSection
 							showTiersFilter={props.showTiersFilter}
 							showCoOpFilter={props.showCoOpFilter}
+							showDlcFilter={props.showDlcFilter}
 							platformCount={pendingPlatforms().length}
 							genreCount={pendingGenres().length}
 							tierCount={pendingTiers().length}
 							coOpSelected={pendingCoOp().includes('Yes')}
+							dlcSelected={pendingDlc().includes('Yes')}
 							onPlatformClick={() => setActiveFilterPopup('platforms')}
 							onGenreClick={() => setActiveFilterPopup('genres')}
 							onTierClick={() => setActiveFilterPopup('tiers')}
 							onCoOpClick={() => toggleAndApplyCoOp('Yes')}
+							onDlcClick={() => toggleAndApplyDlc('Yes')}
 						/>
 
 						<SortSection />
