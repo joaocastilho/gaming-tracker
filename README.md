@@ -53,8 +53,8 @@ Manually assigned tiers to games based on overall assessment:
 ### 🔍 Search & Filter
 
 - Real-time title search with a precomputed lowercase index (no re-lowercasing per keystroke)
-- Browse by status tab (Library, Completed, Planned) and filter by platform, genre, tier, or co-op
-- Click platform, genre, or co-op badges directly on game cards or inside the detail modal to filter the library
+- Browse by status tab (Library, Completed, Planned) and filter by platform, genre, tier, co-op, or DLC
+- Click platform, genre, co-op, or DLC badges directly on game cards or inside the detail modal to filter the library
 - Sort by score, ratings, finished date, playtime, or title — all persisted in the URL
 
 ### 🎨 UI
@@ -103,15 +103,15 @@ Updates apply on the next natural page load — no forced reloads mid-session. I
 
 | Category             | Technology                                     | Version   |
 | -------------------- | ---------------------------------------------- | --------- |
-| **UI Library**       | [SolidJS](https://www.solidjs.com/)            | `v2.0.5`  |
+| **UI Library**       | [SolidJS](https://www.solidjs.com/)            | `v2.0.6`  |
 | **Router**           | [Solid Router](https://docs.solidjs.com/)      | `v2.0.1`  |
 | **Styling**          | [Tailwind CSS](https://tailwindcss.com/)       | `v4.3.5`  |
 | **Linter / Format**  | [Bun](https://bun.com/)                        | `v1.5`    |
 | **Build Tool**       | [Vite](https://vite.dev/)                      | `v8.4.4`  |
-| **TypeScript**       | [TypeScript](https://www.typescriptlang.org/)  | `v7.0.2`  |
+| **TypeScript**       | [TypeScript](https://www.typescriptlang.org/)  | `v7.1.2`  |
 | **Test Runner**      | [Vitest](https://vitest.dev/)                  | `v5.1.0`  |
 | **Text Measurement** | [Pretext](https://github.com/chenglou/pretext) | `v1.0.0`  |
-| **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.93.0` |
+| **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.94.0` |
 | **Runtime**          | [Bun](https://bun.com/)                        | `v1.5+`   |
 | **Charts**           | [Chart.js](https://www.chartjs.org/)           | `v4.6.3`  |
 | **IndexedDB**        | [Dexie](https://dexie.org/)                    | `v4.4.7`  |
