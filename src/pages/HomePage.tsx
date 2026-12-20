@@ -180,15 +180,24 @@ export default function HomePage(): JSX.Element {
 											<div class="np-overlay">
 												<h2 class="np-title">{game.title}</h2>
 												<div class="np-meta">
-													<span class={['chip', getPlatformClasses(game.platform)]}>{game.platform}</span>
-													<span class={['chip', getGenreClasses(game.genre)]}>{game.genre}</span>
-													<Show when={game.coOp === 'Yes'}>
-														<span class="chip chip-coop" title="Co-op Available">
-															<Users size={13} aria-hidden="true" />
-															<span class="sr-only">Co-op</span>
-														</span>
-													</Show>
-													<span class="chip chip-neutral">{game.year}</span>
+													<div class="np-meta-left">
+														<span class={['chip', getPlatformClasses(game.platform)]}>{game.platform}</span>
+														<span class={['chip', getGenreClasses(game.genre)]}>{game.genre}</span>
+													</div>
+													<div class="np-meta-right">
+														<Show when={game.dlc === 'Yes'}>
+															<span class="chip chip-dlc" title="DLC">
+																DLC
+															</span>
+														</Show>
+														<Show when={game.coOp === 'Yes'}>
+															<span class="chip chip-coop" title="Co-op Available">
+																<Users size={13} aria-hidden="true" />
+																<span class="sr-only">Co-op</span>
+															</span>
+														</Show>
+														<span class="chip chip-neutral">{game.year}</span>
+													</div>
 												</div>
 												<div class="np-playtime" title="Time to Beat">
 													<Clock size={14} />

@@ -36,6 +36,7 @@ describe('HomePage Now Playing co-op indicator', () => {
 					title: 'BioShock 2',
 					status: 'Playing',
 					coOp: 'No',
+					dlc: 'Yes',
 					platform: 'PC',
 					genre: 'Shooter',
 					year: 2010,
@@ -55,7 +56,10 @@ describe('HomePage Now Playing co-op indicator', () => {
 		const poeCard = cards.find((c) => c.textContent?.includes('Path of Exile 2'));
 		const bioshockCard = cards.find((c) => c.textContent?.includes('BioShock 2'));
 
-		expect(poeCard?.querySelector('.chip-coop[title="Co-op Available"]')).toBeTruthy();
-		expect(bioshockCard?.querySelector('.chip-coop[title="Co-op Available"]')).toBeNull();
+		expect(poeCard?.querySelector('.np-meta-right .chip-coop[title="Co-op Available"]')).toBeTruthy();
+		expect(poeCard?.querySelector('.np-meta-right .chip-dlc')).toBeNull();
+		expect(bioshockCard?.querySelector('.np-meta-right .chip-coop[title="Co-op Available"]')).toBeNull();
+		expect(bioshockCard?.querySelector('.np-meta-right .chip-dlc')?.textContent?.trim()).toBe('DLC');
+		expect(bioshockCard?.querySelector('.np-meta-right .chip-neutral')?.textContent?.trim()).toBe('2010');
 	});
 });

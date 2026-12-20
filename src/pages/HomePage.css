@@ -365,8 +365,24 @@
 
 .np-meta {
 	display: flex;
+	align-items: center;
 	flex-wrap: wrap;
 	gap: 6px;
+	width: 100%;
+}
+
+.np-meta-left {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.np-meta-right {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
 }
 
 .homepage .chip {
@@ -392,6 +408,17 @@
 	background: var(--color-status-planned-bg);
 	color: var(--color-status-planned-text);
 	border-color: var(--color-status-planned-border);
+}
+
+.homepage .chip-dlc {
+	align-items: center;
+	justify-content: center;
+	padding-inline: 7px;
+	background: var(--color-dlc-bg);
+	color: var(--color-dlc-text);
+	border-color: var(--color-dlc-border);
+	letter-spacing: 0.04em;
+	font-weight: 700;
 }
 
 .np-playtime {
@@ -459,13 +486,19 @@
 		flex-wrap: wrap;
 	}
 
+	.np-meta-left,
+	.np-meta-right {
+		gap: 4px;
+	}
+
 	.homepage .chip {
 		padding: 2px 5px;
 		font-size: 0.62rem;
 		white-space: nowrap;
 	}
 
-	.homepage .chip-coop {
+	.homepage .chip-coop,
+	.homepage .chip-dlc {
 		padding: 2px 5px;
 	}
 
