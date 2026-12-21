@@ -1001,6 +1001,24 @@
       "tier": null
     },
     {
+      "id": "bioshock-infinite-burial-at-sea",
+      "title": "BioShock Infinite: Burial at Sea",
+      "platform": "PC",
+      "year": 2013,
+      "genre": "Shooter",
+      "coOp": "No",
+      "dlc": "Yes",
+      "status": "Planned",
+      "coverImage": "covers/bioshock-infinite-burial-at-sea.webp",
+      "playtime": "5h 3m",
+      "finishedDate": null,
+      "ratingPresentation": null,
+      "ratingStory": null,
+      "ratingGameplay": null,
+      "score": null,
+      "tier": null
+    },
+    {
       "id": "black-mesa",
       "title": "Black Mesa (Definitive Edition)",
       "platform": "PC",
@@ -9840,6 +9858,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-21T02:14:04.049Z"
+    "lastUpdated": "2026-12-21T14:13:14.239Z"
   }
 }
