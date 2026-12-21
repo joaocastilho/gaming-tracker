@@ -971,15 +971,16 @@
       "genre": "Shooter",
       "coOp": "No",
       "dlc": "Yes",
-      "status": "Playing",
+      "status": "Completed",
       "coverImage": "covers/bioshock-2-minerva-s-den-dlc.webp",
-      "playtime": "3h 30m",
-      "finishedDate": null,
-      "ratingPresentation": null,
-      "ratingStory": null,
-      "ratingGameplay": null,
-      "score": null,
-      "tier": null
+      "playtime": "4h 5m",
+      "finishedDate": "21/12/2026",
+      "ratingPresentation": 9,
+      "ratingStory": 8,
+      "ratingGameplay": 7,
+      "score": 16,
+      "tier": "B - Great",
+      "completionOrder": null
     },
     {
       "id": "bioshock-infinite",
@@ -989,7 +990,7 @@
       "genre": "Shooter",
       "coOp": "No",
       "dlc": "No",
-      "status": "Planned",
+      "status": "Playing",
       "coverImage": "covers/bioshock-infinite.webp",
       "playtime": "11h 30m",
       "finishedDate": null,
@@ -9839,6 +9840,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-20T21:27:37.803Z"
+    "lastUpdated": "2026-12-21T02:14:04.049Z"
   }
 }
