@@ -990,15 +990,16 @@
       "genre": "Shooter",
       "coOp": "No",
       "dlc": "No",
-      "status": "Playing",
+      "status": "Completed",
       "coverImage": "covers/bioshock-infinite.webp",
-      "playtime": "11h 30m",
-      "finishedDate": null,
-      "ratingPresentation": null,
-      "ratingStory": null,
-      "ratingGameplay": null,
-      "score": null,
-      "tier": null
+      "playtime": "15h 30m",
+      "finishedDate": "30/12/2026",
+      "ratingPresentation": 10,
+      "ratingStory": 8,
+      "ratingGameplay": 7,
+      "score": 17,
+      "tier": "A - Amazing",
+      "completionOrder": null
     },
     {
       "id": "bioshock-infinite-burial-at-sea",
@@ -1008,7 +1009,7 @@
       "genre": "Shooter",
       "coOp": "No",
       "dlc": "Yes",
-      "status": "Planned",
+      "status": "Playing",
       "coverImage": "covers/bioshock-infinite-burial-at-sea.webp",
       "playtime": "5h 3m",
       "finishedDate": null,
@@ -9858,6 +9859,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-21T14:13:14.239Z"
+    "lastUpdated": "2026-12-30T02:45:25.233Z"
   }
 }
