@@ -154,14 +154,14 @@ describe('WrappedPage', () => {
 
 			expect(screen.getByText(/1 \/ 8/)).toBeInTheDocument();
 
-			vi.advanceTimersByTime(7000);
+			vi.advanceTimersByTime(9000);
 			flush();
 			expect(screen.getByText(/2 \/ 8/)).toBeInTheDocument();
 
 			await fireEvent.click(screen.getByRole('button', { name: /pause auto-play/i }));
 			flush();
 
-			vi.advanceTimersByTime(14000);
+			vi.advanceTimersByTime(20000);
 			flush();
 			expect(screen.getByText(/2 \/ 8/)).toBeInTheDocument();
 		} finally {

@@ -64,10 +64,17 @@ export interface WrappedSuperlatives {
 	backToBackPair: { first: Game; second: Game; daysApart: number } | null;
 }
 
+export interface WrappedPersonaHighlight {
+	game: Game;
+	role: string;
+	detail: string;
+}
+
 export interface WrappedPersona {
 	title: string;
 	tagline: string;
 	traits: string[];
+	highlights: WrappedPersonaHighlight[];
 }
 
 export interface WrappedSummary {
@@ -177,6 +184,52 @@ function buildCategoryStats(
 		.sort((a, b) => b.count - a.count || b.minutes - a.minutes || a.name.localeCompare(b.name));
 }
 
+function buildPersonaHighlights(
+	crownJewels: Game[],
+	perfectPresentation: Game[],
+	longest: WrappedSuperlatives['longest'],
+	oldestRelease: WrappedSuperlatives['oldestRelease'],
+	lastGame: Game | null,
+	topGames: Game[]
+): WrappedPersonaHighlight[] {
+	const highlights: WrappedPersonaHighlight[] = [];
+	const used = new Set<string>();
+
+	function pushUnique(game: Game | null | undefined, role: string, detail: string): void {
+		if (!game || used.has(game.id) || highlights.length >= 5) return;
+		used.add(game.id);
+		highlights.push({ game, role, detail });
+	}
+
+	if (crownJewels[0]) {
+		pushUnique(
+			crownJewels[0],
+			'Top Rated',
+			`${crownJewels[0].score}/20 · ${crownJewels[0].tier?.charAt(0) ?? ''} Tier`
+		);
+	}
+	if (perfectPresentation[0]) {
+		const candidate = perfectPresentation.find((g) => !used.has(g.id)) ?? perfectPresentation[0];
+		pushUnique(candidate, '10/10 Visuals', 'Perfect Presentation');
+	}
+	if (longest) {
+		pushUnique(longest.game, 'Longest Odyssey', longest.formattedTime);
+	}
+	if (oldestRelease) {
+		pushUnique(oldestRelease.game, 'Time Machine', `Released ${oldestRelease.game.year}`);
+	}
+	if (lastGame) {
+		pushUnique(lastGame, '2026 Finale', lastGame.playtime || 'Final finish');
+	}
+
+	for (const g of topGames) {
+		if (highlights.length >= 5) break;
+		pushUnique(g, 'Standout Pick', g.score !== null ? `${g.score}/20` : g.genre);
+	}
+
+	return highlights;
+}
+
 function computePersona(
 	totalGames: number,
 	totalHours: number,
@@ -185,7 +238,8 @@ function computePersona(
 	platforms: WrappedCategoryStat[],
 	averages: WrappedAverages,
 	releaseSpanYears: number,
-	perfectPresentationCount: number
+	perfectPresentationCount: number,
+	highlights: WrappedPersonaHighlight[]
 ): WrappedPersona {
 	const topGenre = genres[0]?.name ?? 'Action';
 	const traits: string[] = [];
@@ -222,6 +276,7 @@ function computePersona(
 			tagline:
 				'You rolled credits all year long with an unerring eye for atmosphere, art direction, and unforgettable worlds.',
 			traits,
+			highlights,
 		};
 	}
 
@@ -230,6 +285,7 @@ function computePersona(
 			title: 'The Grand Odyssey Architect',
 			tagline: 'Short detours are fine, but you live for sprawling worlds you can sink dozens of hours into.',
 			traits,
+			highlights,
 		};
 	}
 
@@ -238,6 +294,7 @@ function computePersona(
 			title: 'The Era-Hopping Archivist',
 			tagline: 'From retro legends to brand-new releases, you treat all of gaming history as your playground.',
 			traits,
+			highlights,
 		};
 	}
 
@@ -245,6 +302,7 @@ function computePersona(
 		title: `The ${topGenre} Virtuoso`,
 		tagline: `${topGenre} led your year, anchored by sharp taste and a steady pace from January to December.`,
 		traits,
+		highlights,
 	};
 }
 
@@ -431,6 +489,15 @@ export function computeWrappedSummary(allGames: Game[], year = WRAPPED_YEAR): Wr
 	const platforms = buildCategoryStats(games, (g) => g.platform, totalGames);
 	const spanYears = oldestYear !== null && newestYear !== null ? Math.max(0, newestYear - oldestYear) : 0;
 
+	const personaHighlights = buildPersonaHighlights(
+		crownJewels,
+		perfectPresentation,
+		longest,
+		oldestRelease,
+		games[games.length - 1] ?? null,
+		sortedByRating.slice(0, 5)
+	);
+
 	const persona = computePersona(
 		totalGames,
 		totalHours,
@@ -439,7 +506,8 @@ export function computeWrappedSummary(allGames: Game[], year = WRAPPED_YEAR): Wr
 		platforms,
 		averages,
 		spanYears,
-		perfectPresentation.length
+		perfectPresentation.length,
+		personaHighlights
 	);
 
 	return {
