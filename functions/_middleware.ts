@@ -46,7 +46,59 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 		let modifiedHtml = html;
 
 		const gameSlug = url.searchParams.get('game');
-		if (gameSlug) {
+		const isWrappedRoute = url.pathname === '/wrapped' || url.pathname === '/wrapped/2026';
+
+		if (isWrappedRoute) {
+			const gamesRes = await env.ASSETS.fetch(new URL('/games.json', url));
+			if (gamesRes.ok) {
+				const { games } = (await gamesRes.json()) as { games: Array<Record<string, unknown>> };
+				const completed2026 = games.filter(
+					(g) =>
+						g.status === 'Completed' &&
+						typeof g.finishedDate === 'string' &&
+						(g.finishedDate.endsWith('/2026') || g.finishedDate.startsWith('2026-'))
+				);
+
+				let totalMinutes = 0;
+				for (const g of completed2026) {
+					if (typeof g.playtime === 'string') {
+						const m = g.playtime.match(/^(\d+)h\s*(\d+)m$/);
+						if (m) totalMinutes += parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+					}
+				}
+				const totalHours = Math.round(totalMinutes / 60);
+
+				const topGame = [...completed2026].sort((a, b) => Number(b.score ?? -1) - Number(a.score ?? -1))[0];
+				const coverUrl =
+					topGame && typeof topGame.coverImage === 'string'
+						? `${origin}/${topGame.coverImage}`
+						: `${origin}/covers/placeholder_cover.webp`;
+
+				const ogTitle = '2026 Gaming Wrapped — Gaming Tracker';
+				const ogDescription = `${completed2026.length} games finished and ${totalHours}h+ played in 2026. Explore top scores, genres, awards, and the 2026 Wrapped summary card.`;
+
+				const ogTags = [
+					`<meta property="og:title" content="${escapeHtml(ogTitle)}" />`,
+					`<meta property="og:description" content="${escapeHtml(ogDescription)}" />`,
+					`<meta property="og:image" content="${escapeHtml(coverUrl)}" />`,
+					`<meta property="og:image:width" content="300" />`,
+					`<meta property="og:image:height" content="450" />`,
+					`<meta property="og:image:alt" content="2026 Gaming Wrapped" />`,
+					`<meta property="og:url" content="${escapeHtml(request.url)}" />`,
+					`<meta property="og:type" content="website" />`,
+					`<meta name="twitter:card" content="summary_large_image" />`,
+					`<meta name="twitter:title" content="${escapeHtml(ogTitle)}" />`,
+					`<meta name="twitter:description" content="${escapeHtml(ogDescription)}" />`,
+					`<meta name="twitter:image" content="${escapeHtml(coverUrl)}" />`,
+				].join('\n    ');
+
+				modifiedHtml = modifiedHtml.replace(
+					/<meta[\s\S]*?(?:property="og:(?:title|type|description|url|site_name|image(?::width|:height|:alt)?)"|name="twitter:(?:card|title|description|image)")[\s\S]*?\/?>/g,
+					''
+				);
+				modifiedHtml = modifiedHtml.replace('</head>', `    ${ogTags}\n  </head>`);
+			}
+		} else if (gameSlug) {
 			const gamesRes = await env.ASSETS.fetch(new URL('/games.json', url));
 			if (gamesRes.ok) {
 				const { games } = (await gamesRes.json()) as { games: Array<Record<string, unknown>> };

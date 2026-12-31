@@ -1,4 +1,5 @@
 import {
+	ArrowRight,
 	BarChart3,
 	Calendar,
 	Clock,
@@ -9,6 +10,7 @@ import {
 	NotebookPen,
 	Play,
 	Presentation,
+	Sparkles,
 	Star,
 	Timer,
 	TrendingUp,
@@ -38,6 +40,7 @@ import {
 	buildYearChart,
 } from '#lib/utils/statsCharts.js';
 import { computeAverageScore, computeGenreStats, type GenreStat, getNextMilestone } from '#lib/utils/statsUtils.js';
+import { goto } from '#lib/utils/routerBridge.js';
 import './StatsPage.css';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -171,6 +174,28 @@ export default function StatsPage(): JSX.Element {
 						<span class="library-total-caption">tracked games</span>
 					</div>
 				</header>
+
+				<button
+					type="button"
+					class="wrapped-promo-banner"
+					onClick={() => void goto('/wrapped/2026')}
+					aria-label="Open 2026 Gaming Wrapped"
+				>
+					<div class="wrapped-promo-left">
+						<span class="wrapped-promo-badge">
+							<Sparkles size={14} aria-hidden="true" />
+							<span>2026 Wrapped</span>
+						</span>
+						<div class="wrapped-promo-text">
+							<strong>Your 2026 Year in Gaming is ready</strong>
+							<span>Replay your top games, hours, genres, awards, and shareable summary card.</span>
+						</div>
+					</div>
+					<span class="wrapped-promo-cta">
+						<span>Open Wrapped</span>
+						<ArrowRight size={16} aria-hidden="true" />
+					</span>
+				</button>
 
 				<section class="stats-grid" aria-label="Library summary">
 					<article class="stat-card stat-card--playtime">

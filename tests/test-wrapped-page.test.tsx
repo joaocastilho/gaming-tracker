@@ -1,0 +1,148 @@
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { gamesStore } from '#lib/stores/games.js';
+import { modalStore } from '#lib/stores/modal.js';
+import WrappedPage from '../src/pages/WrappedPage.js';
+import { createCompletedGame } from './helpers/factories.js';
+
+const navMocks = vi.hoisted(() => ({
+	goto: vi.fn(),
+}));
+
+vi.mock('#lib/utils/routerBridge.js', () => ({
+	goto: navMocks.goto,
+	getCurrentPageState: () => ({}),
+	getCurrentPathname: () => '/wrapped/2026',
+	onUrlChange: () => () => {},
+}));
+
+describe('WrappedPage', () => {
+	const sample2026Games = [
+		createCompletedGame({
+			id: 'oot',
+			title: 'The Legend of Zelda: Ocarina of Time',
+			finishedDate: '2026-01-03T00:00:00.000Z',
+			playtime: '38h 8m',
+			genre: 'Action Adventure',
+			platform: 'N64',
+			score: 16,
+			tier: 'B - Great',
+			ratingPresentation: 9,
+			ratingStory: 7,
+			ratingGameplay: 8,
+			year: 1998,
+		}),
+		createCompletedGame({
+			id: 'alan-wake-2',
+			title: 'Alan Wake 2',
+			finishedDate: '2026-08-02T00:00:00.000Z',
+			playtime: '26h 29m',
+			genre: 'Horror',
+			platform: 'PC',
+			score: 17,
+			tier: 'A - Amazing',
+			ratingPresentation: 10,
+			ratingStory: 8,
+			ratingGameplay: 7,
+			year: 2023,
+		}),
+		createCompletedGame({
+			id: 'bioshock-infinite',
+			title: 'BioShock Infinite',
+			finishedDate: '2026-12-30T00:00:00.000Z',
+			playtime: '15h 30m',
+			genre: 'Shooter',
+			platform: 'PC',
+			score: 17,
+			tier: 'A - Amazing',
+			ratingPresentation: 10,
+			ratingStory: 8,
+			ratingGameplay: 7,
+			year: 2013,
+		}),
+	];
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		gamesStore.initializeGames(sample2026Games, { persist: false });
+	});
+
+	afterEach(() => {
+		cleanup();
+		modalStore.reset();
+	});
+
+	it('renders the 2026 Wrapped intro and navigates across all 8 slides', async () => {
+		render(() => <WrappedPage />);
+		flush();
+
+		expect(screen.getByText('2026')).toBeInTheDocument();
+		expect(screen.getByText('WRAPPED')).toBeInTheDocument();
+		expect(screen.getByText(/1 \/ 8/)).toBeInTheDocument();
+
+		await fireEvent.click(screen.getByRole('button', { name: /start your 2026 wrapped/i }));
+		flush();
+		expect(screen.getByText(/3 games/i)).toBeInTheDocument();
+
+		// Jump directly to Crown Jewels slide (slide 5 / index 4)
+		await fireEvent.click(screen.getByRole('tab', { name: /slide 5/i }));
+		flush();
+		expect(screen.getByText(/crown jewels/i)).toBeInTheDocument();
+		expect(screen.getByText('Alan Wake 2')).toBeInTheDocument();
+
+		// Jump directly to Shareable Poster slide (slide 8 / index 7)
+		await fireEvent.click(screen.getByRole('tab', { name: /slide 8/i }));
+		flush();
+		expect(screen.getByText('2026 WRAPPED')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /copy shareable link/i })).toBeInTheDocument();
+	});
+
+	it('copies the shareable /wrapped/2026 URL when Share is clicked', async () => {
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'clipboard', {
+			configurable: true,
+			value: { writeText },
+		});
+
+		render(() => <WrappedPage />);
+		flush();
+
+		await fireEvent.click(screen.getByRole('button', { name: /share 2026 wrapped link/i }));
+		flush();
+
+		expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/wrapped\/2026$/));
+		expect(screen.getByText('Copied!')).toBeInTheDocument();
+	});
+
+	it('opens DetailModal when clicking a game inside Wrapped', async () => {
+		const openSpy = vi.spyOn(modalStore, 'openViewModal');
+		render(() => <WrappedPage />);
+		flush();
+
+		await fireEvent.click(screen.getByRole('tab', { name: /slide 8/i }));
+		flush();
+
+		await fireEvent.click(screen.getByRole('button', { name: /alan wake 2/i }));
+		flush();
+
+		expect(openSpy).toHaveBeenCalledTimes(1);
+	});
+
+	it('navigates to latest played games and the main website', async () => {
+		render(() => <WrappedPage />);
+		flush();
+
+		await fireEvent.click(screen.getByRole('button', { name: /go to gaming tracker main website/i }));
+		expect(navMocks.goto).toHaveBeenCalledWith('/');
+
+		await fireEvent.click(screen.getByRole('tab', { name: /slide 8/i }));
+		flush();
+
+		await fireEvent.click(screen.getByRole('button', { name: /latest played games/i }));
+		expect(navMocks.goto).toHaveBeenCalledWith('/completed');
+
+		await fireEvent.click(screen.getByRole('button', { name: /^main website$/i }));
+		expect(navMocks.goto).toHaveBeenCalledWith('/');
+	});
+});

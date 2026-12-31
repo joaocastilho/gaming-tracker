@@ -1,4 +1,4 @@
-export type RouteKey = 'home' | 'stats' | 'all' | 'completed' | 'planned' | 'tierlist' | 'other';
+export type RouteKey = 'home' | 'stats' | 'all' | 'completed' | 'planned' | 'tierlist' | 'wrapped' | 'other';
 
 const GAMES_ROUTES: ReadonlySet<RouteKey> = new Set(['all', 'completed', 'planned']);
 
@@ -13,6 +13,7 @@ export function routeKeyFromPath(pathname: string): RouteKey {
 	if (pathname === '/planned') return 'planned';
 	if (pathname === '/tierlist') return 'tierlist';
 	if (pathname === '/stats') return 'stats';
+	if (pathname === '/wrapped' || pathname === '/wrapped/2026') return 'wrapped';
 	return 'other';
 }
 

@@ -88,6 +88,104 @@
 	align-items: stretch;
 }
 
+.wrapped-promo-banner {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 16px 20px;
+	border-radius: 16px;
+	border: 1px solid color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+	background: linear-gradient(
+		125deg,
+		color-mix(in srgb, var(--color-accent) 18%, var(--color-surface)) 0%,
+		var(--color-surface-elevated) 100%
+	);
+	color: var(--color-text-primary);
+	text-align: left;
+	cursor: pointer;
+	transition:
+		transform var(--transition-fast),
+		border-color var(--transition-fast),
+		box-shadow var(--transition-fast);
+}
+
+.wrapped-promo-banner:hover {
+	transform: translateY(-2px);
+	border-color: var(--color-accent);
+	box-shadow: var(--shadow-md);
+}
+
+.wrapped-promo-banner:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+.wrapped-promo-left {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.wrapped-promo-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: var(--color-accent-solid);
+	color: var(--color-accent-foreground);
+	font-size: 0.78rem;
+	font-weight: 800;
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+.wrapped-promo-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.wrapped-promo-text strong {
+	font-size: 0.98rem;
+	font-weight: 700;
+	color: var(--color-text-primary);
+}
+
+.wrapped-promo-text span {
+	font-size: 0.84rem;
+	color: var(--color-text-secondary);
+}
+
+.wrapped-promo-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.86rem;
+	font-weight: 700;
+	color: var(--color-accent-text);
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+	.wrapped-promo-banner {
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 14px 16px;
+	}
+
+	.wrapped-promo-left {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
+}
+
 .stat-card {
 	--stat-color: var(--color-accent);
 	position: relative;

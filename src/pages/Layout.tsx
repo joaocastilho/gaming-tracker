@@ -157,6 +157,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 	const currentPage = createMemo(() => routeKeyFromPath(pathname()));
 	const currentFilteredGames = createMemo(() => filteredGamesStore.games);
 	const isHomePage = createMemo(() => currentPage() === 'home');
+	const isWrappedPage = createMemo(() => currentPage() === 'wrapped');
 	const isGamesPage = createMemo(() => isGamesRoute(currentPage()));
 	const isCompletedPage = createMemo(() => currentPage() === 'completed');
 	const isPlannedPage = createMemo(() => currentPage() === 'planned');
@@ -185,6 +186,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 		const path = pathname();
 		if (path === '/') return 'Home';
 		if (path === '/stats') return 'Stats';
+		if (path === '/wrapped' || path === '/wrapped/2026') return '2026 Wrapped';
 		if (path === '/library') return 'All Games';
 		if (path === '/completed') return 'Completed Games';
 		if (path === '/planned') return 'Planned Games';
@@ -462,12 +464,14 @@ export default function Layout(props: LayoutProps): JSX.Element {
 			/>
 
 			<div class="bg-background text-foreground min-h-screen bg-[var(--color-background)]">
-				<div class="scroll-progress" aria-hidden="true" />
-				<Header
-					onAddGame={() => editorModalState.handleAddGame()}
-					onApplyChanges={() => void editorModalState.handleApplyChanges()}
-					onOpenLogin={() => setLoginModalOpen(true)}
-				/>
+				<Show when={!isWrappedPage()}>
+					<div class="scroll-progress" aria-hidden="true" />
+					<Header
+						onAddGame={() => editorModalState.handleAddGame()}
+						onApplyChanges={() => void editorModalState.handleApplyChanges()}
+						onOpenLogin={() => setLoginModalOpen(true)}
+					/>
+				</Show>
 
 				<Show when={showFilterSection()}>
 					<section class="filter-section hidden md:block" aria-label="Filters" style={{ 'min-height': '44px' }}>
@@ -542,12 +546,16 @@ export default function Layout(props: LayoutProps): JSX.Element {
 				<main
 					id="main-content"
 					class={[
-						'bg-[var(--color-background)] px-2 pt-0 pb-6 md:px-6',
-						isCompletedPage() ? 'md:pt-1' : 'md:pt-4',
-						{ 'search-open-mobile': isSearchOpen() },
+						'bg-[var(--color-background)]',
+						isWrappedPage() ? 'p-0' : 'px-2 pt-0 pb-6 md:px-6',
+						!isWrappedPage() && (isCompletedPage() ? 'md:pt-1' : 'md:pt-4'),
+						{ 'search-open-mobile': !isWrappedPage() && isSearchOpen() },
 					]}
 				>
-					<div class="mx-auto" style={{ 'max-width': '1800px' }}>
+					<div
+						class={isWrappedPage() ? 'w-full' : 'mx-auto'}
+						style={isWrappedPage() ? undefined : { 'max-width': '1800px' }}
+					>
 						<Show when={isGamesPage() || isTierlistPage()}>
 							<h1 class="sr-only">{pageTitle()}</h1>
 						</Show>
@@ -704,7 +712,7 @@ export default function Layout(props: LayoutProps): JSX.Element {
 					</Loading>
 				</Show>
 
-				<Show when={windowSize.width < 768}>
+				<Show when={!isWrappedPage() && windowSize.width < 768}>
 					<Loading>
 						<MobileSettingsMenu
 							isOpen={isSettingsMenuOpen()}
@@ -721,8 +729,10 @@ export default function Layout(props: LayoutProps): JSX.Element {
 					</Loading>
 				</Show>
 
-				<BottomNavigation onSearchToggle={onSearchToggle} />
-				<ScrollToTopButton hideWhenFiltersOpen={isFiltersOpen()} />
+				<Show when={!isWrappedPage()}>
+					<BottomNavigation onSearchToggle={onSearchToggle} />
+					<ScrollToTopButton hideWhenFiltersOpen={isFiltersOpen()} />
+				</Show>
 			</div>
 		</>
 	);
