@@ -83,7 +83,7 @@ describe('Cloudflare Pages OG middleware', () => {
 
 	it('returns HTTP 200 with 2026 Wrapped OG tags even when static fallback returned 404', async () => {
 		const baseHtml =
-			'<!doctype html><html><head><title>Gaming Tracker</title><meta name="description" content="Default desc" /></head><body></body></html>';
+			'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Gaming Tracker</title><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="Default desc" /><link rel="icon" href="/f.png"></head><body></body></html>';
 		const gamesJson = {
 			games: [
 				{
@@ -117,7 +117,15 @@ describe('Cloudflare Pages OG middleware', () => {
 		const html = await res.text();
 		expect(html).toContain('<title>2026 Gaming Wrapped — Gaming Tracker</title>');
 		expect(html).toContain('property="og:title" content="2026 Gaming Wrapped — Gaming Tracker"');
-		expect(html).toContain('property="og:image" content="https://example.com/covers/alan-wake-2.webp"');
+		expect(html).toContain('property="og:image" content="https://example.com/og/wrapped-2026.jpg"');
+		expect(html).toContain('property="og:image:width" content="1200"');
+		expect(html).toContain('property="og:image:height" content="630"');
+		// Stripping stale tags must not swallow unrelated head elements
+		expect(html).toContain('<meta charset="utf-8">');
+		expect(html).toContain('<meta name="viewport" content="width=device-width">');
+		expect(html).toContain('<meta name="mobile-web-app-capable" content="yes">');
+		expect(html.match(/<title>/g)).toHaveLength(1);
+		expect(html).not.toContain('Default desc');
 		expect(html).toContain('1 games finished and 26h+ played in 2026');
 	});
 

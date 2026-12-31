@@ -86,11 +86,7 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 				}
 				const totalHours = Math.round(totalMinutes / 60);
 
-				const topGame = [...completed2026].sort((a, b) => Number(b.score ?? -1) - Number(a.score ?? -1))[0];
-				const coverUrl =
-					topGame && typeof topGame.coverImage === 'string'
-						? `${origin}/${topGame.coverImage}`
-						: `${origin}/covers/placeholder_cover.webp`;
+				const coverUrl = `${origin}/og/wrapped-2026.jpg`;
 
 				const ogTitle = '2026 Gaming Wrapped — Gaming Tracker';
 				const ogDescription = `${completed2026.length} games finished and ${totalHours}h+ played in 2026. Explore top scores, genres, awards, and the 2026 Wrapped summary card.`;
@@ -101,8 +97,10 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 					`<meta property="og:title" content="${escapeHtml(ogTitle)}" />`,
 					`<meta property="og:description" content="${escapeHtml(ogDescription)}" />`,
 					`<meta property="og:image" content="${escapeHtml(coverUrl)}" />`,
-					`<meta property="og:image:width" content="300" />`,
-					`<meta property="og:image:height" content="450" />`,
+					`<meta property="og:image:secure_url" content="${escapeHtml(coverUrl)}" />`,
+					`<meta property="og:image:type" content="image/jpeg" />`,
+					`<meta property="og:image:width" content="1200" />`,
+					`<meta property="og:image:height" content="630" />`,
 					`<meta property="og:image:alt" content="2026 Gaming Wrapped" />`,
 					`<meta property="og:url" content="${escapeHtml(request.url)}" />`,
 					`<meta property="og:type" content="website" />`,
@@ -113,8 +111,9 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 				].join('\n    ');
 
 				modifiedHtml = modifiedHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(ogTitle)}</title>`);
+				// Per-tag match: a lazy cross-tag span here previously swallowed <title>, charset and viewport.
 				modifiedHtml = modifiedHtml.replace(
-					/<meta[\s\S]*?(?:name="description"|property="og:(?:title|type|description|url|site_name|image(?::width|:height|:alt)?)"|name="twitter:(?:card|title|description|image)")[\s\S]*?\/?>/g,
+					/<meta\b[^>]*?(?:name="description"|property="og:[a-z_:]+"|name="twitter:[a-z_:]+")[^>]*>/g,
 					''
 				);
 				modifiedHtml = modifiedHtml.replace('</head>', `    ${ogTags}\n  </head>`);
@@ -158,7 +157,7 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 
 					// Strip existing OG/twitter meta tags
 					modifiedHtml = modifiedHtml.replace(
-						/<meta[\s\S]*?(?:property="og:(?:title|type|description|url|site_name|image(?::width|:height|:alt)?)"|name="twitter:(?:card|title|description|image)")[\s\S]*?\/?>/g,
+						/<meta\b[^>]*?(?:property="og:[a-z_:]+"|name="twitter:[a-z_:]+")[^>]*>/g,
 						''
 					);
 
