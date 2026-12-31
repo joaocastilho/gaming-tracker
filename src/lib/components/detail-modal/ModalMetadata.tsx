@@ -94,7 +94,7 @@ export default function ModalMetadata(props: ModalMetadataProps): JSX.Element {
 					<div class="h-[1px] flex-1 opacity-50" style={{ 'background-color': 'var(--color-border)' }} />
 				</div>
 
-				<div class="metadata-grid mb-4 grid grid-cols-2 gap-3 md:mb-5 md:gap-6 lg:mb-0 lg:gap-3.5">
+				<div class="metadata-grid mb-4 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3 md:mb-5 md:grid-cols-2 md:gap-6 lg:mb-0 lg:gap-3.5">
 					<div class="metadata-item min-w-0">
 						<div
 							class="metadata-label mb-1.5 w-fit text-[0.7rem] font-bold tracking-[0.08em] uppercase opacity-75 md:text-xs"

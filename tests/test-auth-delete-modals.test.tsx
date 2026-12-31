@@ -111,4 +111,12 @@ describe('LoginModal', () => {
 			expect(onOpenChange).toHaveBeenCalledWith(false);
 		}
 	});
+
+	it('clears stale loginError when opening LoginModal', () => {
+		const clearSpy = vi.spyOn(editorStore, 'clearLoginError');
+		render(() => <LoginModal open={true} onOpenChange={vi.fn()} />);
+		flush();
+
+		expect(clearSpy).toHaveBeenCalled();
+	});
 });

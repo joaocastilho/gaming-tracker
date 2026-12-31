@@ -716,6 +716,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 
 		if (event.key === 'Escape') {
 			event.preventDefault();
+			event.stopPropagation();
 			if (isImageExpanded()) {
 				setIsImageExpanded(false);
 			} else {
@@ -799,6 +800,7 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 		(open) => {
 			if (open) return;
 			transitionToken++;
+			setIsImageExpanded(false);
 			setContinuumPhase('idle');
 			setTurnTargetGame(null);
 			setIsContinuumDragging(false);
@@ -1044,7 +1046,14 @@ export default function DetailModal(props: DetailModalProps): JSX.Element {
 					<div
 						class="fixed inset-0 z-[100] flex items-center justify-center bg-black transition-opacity"
 						onClick={toggleImageExpansion}
-						onKeyDown={(e) => (e.key === 'Escape' || e.key === 'Enter') && toggleImageExpansion()}
+						onKeyDown={(e) => {
+							if (e.target !== e.currentTarget) return;
+							if (e.key === 'Escape' || e.key === 'Enter') {
+								e.preventDefault();
+								e.stopPropagation();
+								setIsImageExpanded(false);
+							}
+						}}
 						role="dialog"
 						aria-modal="true"
 						tabindex="-1"

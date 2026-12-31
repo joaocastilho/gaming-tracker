@@ -363,5 +363,29 @@ describe('GameEditorModal Component', () => {
 			expect(coopCheckbox.checked).toBe(true);
 			expect(dlcCheckbox.checked).toBe(true);
 		});
+
+		it('fails validation when Year is cleared instead of saving the stale year', async () => {
+			const completedGame: Game = {
+				...mockGame,
+				finishedDate: '2026-12-30T00:00:00.000Z',
+				score: 17,
+			};
+			mocks.games = [completedGame];
+
+			render(() => (
+				<GameEditorModal mode="edit" initialGame={completedGame} allGames={[completedGame]} onClose={mockOnClose} />
+			));
+			flush();
+
+			const yearInput = screen.getByLabelText(/year/i) as HTMLInputElement;
+			await fireEvent.input(yearInput, { target: { value: '' } });
+			flush();
+
+			await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+			flush();
+
+			expect(mocks.editPendingGame).not.toHaveBeenCalled();
+			expect(screen.getByRole('alert')).toHaveTextContent(/year is required/i);
+		});
 	});
 });

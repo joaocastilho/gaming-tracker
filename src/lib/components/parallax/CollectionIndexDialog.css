@@ -1,7 +1,10 @@
 .index-dialog {
 	width: min(860px, calc(100vw - 24px));
-	max-width: 860px;
+	width: min(860px, calc(100dvw - 24px));
+	max-width: calc(100vw - 24px);
+	max-width: calc(100dvw - 24px);
 	max-height: min(86dvh, 780px);
+	box-sizing: border-box;
 	margin: auto;
 	padding: 0;
 	border: 1px solid rgba(235, 224, 206, 0.16);
@@ -363,6 +366,11 @@
 }
 
 @media (max-width: 680px) {
+	.index-dialog-header {
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+
 	.index-route-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -374,5 +382,18 @@
 	.index-dialog-header,
 	.index-dialog-body {
 		padding-inline: 16px;
+		min-width: 0;
+	}
+
+	.index-route-card,
+	.index-recent-card {
+		min-width: 0;
+		overflow: hidden;
+	}
+
+	.index-route-card {
+		padding: 10px 10px;
+		gap: 6px;
+		font-size: 0.84rem;
 	}
 }

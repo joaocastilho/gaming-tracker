@@ -2,7 +2,11 @@ import { Award, Gamepad2, NotebookPen, Presentation } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { Dynamic } from '@solidjs/web';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
+import { filtersStore } from '#lib/stores/filters.js';
+import { modalStore } from '#lib/stores/modal.js';
 import type { Game } from '#lib/types/game.js';
+import { navigateTo } from '#lib/utils/navigationUtils.js';
+import { getCurrentPageState } from '#lib/utils/routerBridge.js';
 import { getTierClass, getTierDisplayName } from '#lib/utils/tierUtils.js';
 import './ModalRatings.css';
 
@@ -51,16 +55,39 @@ export default function ModalRatings(props: ModalRatingsProps): JSX.Element {
 		);
 	}
 
+	function filterByTier(event: MouseEvent): void {
+		event.stopPropagation();
+		const tier = props.game.tier;
+		if (!tier) return;
+		modalStore.closeModal();
+		filtersStore.setFilters({
+			searchTerm: '',
+			platforms: [],
+			genres: [],
+			statuses: [],
+			tiers: [tier],
+			coOp: [],
+			dlc: [],
+		});
+		void navigateTo('completed', { state: getCurrentPageState() });
+	}
+
 	function renderTierBadge(compact: boolean): JSX.Element {
 		return (
 			<Show when={props.game.status === 'Completed' && props.game.tier}>
-				<span class={['verdict-tier tier-badge', getTierClass(props.game.tier ?? ''), { compact }]}>
+				<button
+					type="button"
+					class={['verdict-tier tier-badge', getTierClass(props.game.tier ?? ''), { compact }]}
+					onClick={filterByTier}
+					aria-label={`Filter completed games by Tier ${props.game.tier}`}
+					title={`Tier: ${getTierDisplayName(props.game.tier ?? '')} — filter completed games`}
+				>
 					<span class="verdict-letter">{tierLetter()}</span>{' '}
 					<span class="verdict-separator" aria-hidden="true">
 						–
 					</span>{' '}
 					<span class="verdict-name">{tierName()}</span>
-				</span>
+				</button>
 			</Show>
 		);
 	}

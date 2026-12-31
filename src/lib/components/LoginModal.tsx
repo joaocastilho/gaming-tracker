@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createEffect, createSignal, Show, untrack } from 'solid-js';
 import { editorStore } from '#lib/stores/editor.js';
 import { dev } from '#lib/utils/env.js';
 import './LoginModal.css';
@@ -27,6 +27,7 @@ export default function LoginModal(props: LoginModalProps): JSX.Element {
 			if (open) {
 				setUsername('');
 				setPassword('');
+				untrack(() => editorStore.clearLoginError());
 			}
 			if (!el) return;
 			if (open) {

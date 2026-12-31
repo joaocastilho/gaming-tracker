@@ -147,6 +147,10 @@
 	bottom: 0;
 	left: 0;
 	right: 0;
+	max-height: 85svh;
+	max-height: 85dvh;
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	background-color: var(--color-background);
 	border-radius: 20px 20px 0 0;
 	padding: 8px 16px 24px;

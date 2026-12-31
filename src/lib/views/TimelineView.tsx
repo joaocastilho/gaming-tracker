@@ -1061,13 +1061,13 @@ export default function TimelineView(props: TimelineViewProps): JSX.Element {
 									</For>
 								</div>
 							</div>
-
-							<Show when={!hasInteracted()}>
-								<div class="timeline-hint" aria-hidden="true">
-									Drag to pan · Scroll or pinch to zoom · Click a poster for details
-								</div>
-							</Show>
 						</div>
+
+						<Show when={!hasInteracted()}>
+							<div class="timeline-hint" aria-hidden="true">
+								Drag to pan · Scroll or pinch to zoom · Click a poster for details
+							</div>
+						</Show>
 
 						<div
 							ref={setMinimapEl}

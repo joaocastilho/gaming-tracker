@@ -485,6 +485,12 @@ class EditorStore {
 		}
 	}
 
+	clearLoginError(): void {
+		if (this._state.get().loginError !== null) {
+			this.patchState({ loginError: null });
+		}
+	}
+
 	async logout(): Promise<void> {
 		this._state.set({ ...initialState, editorMode: false });
 		this.clearSavedUpdatedAt();

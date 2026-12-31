@@ -70,9 +70,15 @@ export default function GameFormBasicInfo(props: GameFormBasicInfoProps): JSX.El
 					<input
 						id="year"
 						type="number"
-						value={props.working.year ?? ''}
+						inputmode="numeric"
+						value={props.working.year || ''}
 						onInput={(e) => {
-							const parsed = parseInt(e.currentTarget.value, 10);
+							const raw = e.currentTarget.value.trim();
+							if (raw === '') {
+								props.onUpdate({ year: 0 });
+								return;
+							}
+							const parsed = parseInt(raw, 10);
 							if (!Number.isNaN(parsed)) {
 								props.onUpdate({ year: parsed });
 							}

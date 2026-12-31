@@ -166,4 +166,12 @@ describe('ModalRatings score panel', () => {
 		expect(text).toBe('PLANNED');
 		expect(container.querySelector('.planned-badge')).toBeTruthy();
 	});
+
+	it('renders the completed tier badge as an interactive button', () => {
+		const game = createCompletedGame({ tier: 'S - Masterpiece', score: 19 });
+		render(() => <ModalRatings game={game} />);
+
+		const tierButtons = screen.getAllByRole('button', { name: /filter completed games by tier s - masterpiece/i });
+		expect(tierButtons.length).toBeGreaterThan(0);
+	});
 });

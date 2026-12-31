@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from '@lucide/solid';
+import { Pencil, Trash2, X } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled, Show } from 'solid-js';
 import { editorStore } from '#lib/stores/editor.js';
@@ -119,6 +119,21 @@ export default function GameDetailCard(props: GameDetailCardProps): JSX.Element 
 							onError={handleImageError}
 						/>
 					</button>
+
+					<Show when={isMobileViewport()}>
+						<button
+							type="button"
+							class="modal-cover-close-btn"
+							onClick={(e) => {
+								e.stopPropagation();
+								modalStore.closeModal();
+							}}
+							title="Close"
+							aria-label="Close modal"
+						>
+							<X size={18} aria-hidden="true" />
+						</button>
+					</Show>
 
 					<Show when={hasMobileEditorActions()}>
 						<div class="modal-cover-editor-controls">

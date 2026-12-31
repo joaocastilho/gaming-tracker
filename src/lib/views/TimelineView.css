@@ -477,6 +477,7 @@
 	top: 0;
 	bottom: 0;
 	left: 0;
+	z-index: 6;
 }
 
 .timeline-tick-line {
@@ -744,20 +745,14 @@
 }
 
 .timeline-hint {
-	position: absolute;
-	right: 14px;
-	bottom: 12px;
-	padding: 6px 12px;
-	border-radius: 999px;
-	background: var(--glass-bg);
-	backdrop-filter: var(--glass-backdrop);
-	-webkit-backdrop-filter: var(--glass-backdrop);
-	border: 1px solid var(--glass-border);
-	color: var(--color-text-secondary);
-	font-size: 0.74rem;
+	padding: 5px 14px;
+	border-top: 1px solid var(--color-border-subtle);
+	background: var(--color-surface);
+	color: var(--color-text-tertiary);
+	font-size: 0.72rem;
 	font-weight: 600;
+	text-align: right;
 	pointer-events: none;
-	z-index: 30;
 }
 
 .timeline-minimap {
@@ -953,8 +948,12 @@
 		display: none;
 	}
 
+	.timeline-view:not(.is-fullscreen) {
+		margin-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+	}
+
 	.timeline-stage {
-		height: clamp(440px, calc(100dvh - 235px), 640px);
+		height: clamp(340px, calc(100dvh - 300px), 540px);
 	}
 
 	.timeline-hint {
