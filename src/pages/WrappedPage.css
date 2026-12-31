@@ -259,23 +259,19 @@
 	animation: wrapped-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.wrapped-pop {
-	animation: wrapped-pop-in 620ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--pop-delay, 0ms) both;
+.wrapped-reveal {
+	opacity: 0;
+	transform: translateY(28px) scale(0.86);
+	pointer-events: none;
+	transition:
+		opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+		transform 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes wrapped-pop-in {
-	0% {
-		opacity: 0;
-		transform: translateY(30px) scale(0.84);
-	}
-	70% {
-		opacity: 1;
-		transform: translateY(-3px) scale(1.03);
-	}
-	100% {
-		opacity: 1;
-		transform: translateY(0) scale(1);
-	}
+.wrapped-reveal.is-revealed {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+	pointer-events: auto;
 }
 
 @keyframes wrapped-enter {
@@ -1400,27 +1396,6 @@
 	gap: 18px;
 	box-sizing: border-box;
 	overflow: hidden;
-	transition:
-		border-color 220ms ease,
-		background 260ms ease;
-}
-
-.poster-card.poster-style-lime {
-	--p-accent: #d9ff42;
-	--p-bg-1: #0c1711;
-	--p-bg-2: #070d0a;
-}
-
-.poster-card.poster-style-crimson {
-	--p-accent: #ff5c8a;
-	--p-bg-1: #260c1a;
-	--p-bg-2: #12060d;
-}
-
-.poster-card.poster-style-cobalt {
-	--p-accent: #38e8ff;
-	--p-bg-1: #0b1938;
-	--p-bg-2: #060d20;
 }
 
 .poster-layout {
@@ -1769,56 +1744,6 @@
 	color: var(--w-muted);
 }
 
-.poster-controls-bar {
-	width: 100%;
-	max-width: 1240px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 14px;
-}
-
-.poster-theme-picker {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-	padding: 8px 14px;
-	border-radius: 999px;
-	background: var(--w-surface);
-	border: 1px solid var(--w-border);
-}
-
-.poster-theme-label {
-	font-size: 0.8rem;
-	font-weight: 700;
-	color: var(--w-muted);
-}
-
-.poster-swatch-btn {
-	width: 24px;
-	height: 24px;
-	border-radius: 50%;
-	border: 2px solid rgba(255, 255, 255, 0.25);
-	background: var(--swatch);
-	cursor: pointer;
-	padding: 0;
-	transition:
-		transform 150ms ease,
-		box-shadow 150ms ease,
-		border-color 150ms ease;
-}
-
-.poster-swatch-btn:hover {
-	transform: scale(1.14);
-}
-
-.poster-swatch-btn.active {
-	border-color: #ffffff;
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--swatch) 45%, transparent);
-	transform: scale(1.14);
-}
-
 .poster-actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -1886,10 +1811,6 @@
 
 	.poster-layout {
 		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.poster-controls-bar {
-		justify-content: center;
 	}
 }
 
@@ -2013,11 +1934,14 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.wrapped-slide,
-	.wrapped-pop,
 	.wrapped-shell,
-	.genre-bar-fill,
-	.rhythm-bar {
+	.genre-bar-fill {
 		animation: none;
 		transition: none;
+	}
+
+	.wrapped-reveal {
+		transform: none;
+		transition: opacity 220ms ease;
 	}
 }

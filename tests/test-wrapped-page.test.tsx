@@ -127,11 +127,6 @@ describe('WrappedPage', () => {
 		flush();
 
 		expect(openSpy).toHaveBeenCalledTimes(1);
-
-		const limeSwatch = screen.getByRole('button', { name: /electric lime card style/i });
-		await fireEvent.click(limeSwatch);
-		flush();
-		expect(limeSwatch).toHaveAttribute('aria-pressed', 'true');
 	});
 
 	it('navigates to latest played games and the main website', async () => {
@@ -159,9 +154,23 @@ describe('WrappedPage', () => {
 
 			expect(screen.getByText(/1 \/ 8/)).toBeInTheDocument();
 
-			vi.advanceTimersByTime(10000);
+			vi.advanceTimersByTime(7800);
 			flush();
 			expect(screen.getByText(/2 \/ 8/)).toBeInTheDocument();
+
+			// On Slide 2, cards start hidden and reveal one by one as elapsedMs advances
+			const statCards = Array.from(document.querySelectorAll('.big-stat-card'));
+			expect(statCards[0]?.classList.contains('is-revealed')).toBe(false);
+			expect(statCards[1]?.classList.contains('is-revealed')).toBe(false);
+
+			vi.advanceTimersByTime(550);
+			flush();
+			expect(statCards[0]?.classList.contains('is-revealed')).toBe(true);
+			expect(statCards[1]?.classList.contains('is-revealed')).toBe(false);
+
+			vi.advanceTimersByTime(1050);
+			flush();
+			expect(statCards[1]?.classList.contains('is-revealed')).toBe(true);
 
 			await fireEvent.click(screen.getByRole('button', { name: /pause auto-play/i }));
 			flush();

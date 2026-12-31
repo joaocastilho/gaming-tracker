@@ -33,20 +33,11 @@ import './WrappedPage.css';
 
 const PLACEHOLDER_SRC = '/covers/placeholder_cover.webp';
 const TOTAL_SLIDES = 8;
-const SLIDE_DURATIONS_MS = [10000, 12500, 13500, 16000, 13500, 13500, 14500, 0] as const;
+const SLIDE_DURATIONS_MS = [7800, 9800, 10800, 13000, 10800, 10800, 11800, 0] as const;
 
 const GENRE_ROW_COLORS = ['#ffbe3b', '#ff5c8a', '#38e8ff', '#b77bff', '#38f9a5'] as const;
 const AWARD_COLORS = ['#f5b942', '#38e8ff', '#c084fc', '#ff6b7a'] as const;
 const PERSONA_ROLE_COLORS = ['#f5b942', '#ff5c8a', '#38e8ff', '#ffb347', '#38f9a5'] as const;
-
-const POSTER_THEMES = [
-	{ id: 'gold', label: 'Obsidian Gold', swatch: '#f0c95c' },
-	{ id: 'lime', label: 'Electric Lime', swatch: '#d9ff42' },
-	{ id: 'crimson', label: 'Crimson Velvet', swatch: '#ff5c8a' },
-	{ id: 'cobalt', label: 'Cyber Cobalt', swatch: '#38e8ff' },
-] as const;
-
-type PosterThemeId = (typeof POSTER_THEMES)[number]['id'];
 
 const SLIDE_THEMES = [
 	'theme-intro',
@@ -79,7 +70,6 @@ export default function WrappedPage(): JSX.Element {
 	const [isPlaying, setIsPlaying] = createSignal(true);
 	const [elapsedMs, setElapsedMs] = createSignal(0);
 	const [pinnedTimelineIdx, setPinnedTimelineIdx] = createSignal<number | null>(null);
-	const [posterTheme, setPosterTheme] = createSignal<PosterThemeId>('gold');
 	const [shareStatus, setShareStatus] = createSignal<'idle' | 'copied'>('idle');
 
 	let shareTimer: ReturnType<typeof setTimeout> | null = null;
@@ -139,6 +129,10 @@ export default function WrappedPage(): JSX.Element {
 		() => isPlaying() && !modalStore.isOpen && summary().totalGames > 0 && slideIndex() < TOTAL_SLIDES - 1
 	);
 
+	function isRevealed(delayMs: number): boolean {
+		return elapsedMs() >= delayMs;
+	}
+
 	function goToSlide(index: number): void {
 		const clamped = Math.max(0, Math.min(TOTAL_SLIDES - 1, index));
 		setElapsedMs(0);
@@ -174,18 +168,24 @@ export default function WrappedPage(): JSX.Element {
 				setElapsedMs(0);
 			}
 
-			if (!browser || !playing || modalOpen || !hasGames) return;
-			const duration = SLIDE_DURATIONS_MS[slide] ?? 12000;
-			if (slide >= TOTAL_SLIDES - 1 || duration <= 0) {
-				setIsPlaying(false);
-				return;
-			}
+			if (!browser || !hasGames) return;
+			const isFinalSlide = slide >= TOTAL_SLIDES - 1;
+			if (!playing && !isFinalSlide) return;
+			if (modalOpen) return;
+
+			const duration = isFinalSlide ? 2800 : (SLIDE_DURATIONS_MS[slide] ?? 10000);
+			if (duration <= 0) return;
 
 			const TICK_MS = 50;
 			const interval = setInterval(() => {
 				setElapsedMs((prev) => {
 					const next = prev + TICK_MS;
 					if (next >= duration) {
+						if (isFinalSlide) {
+							clearInterval(interval);
+							setIsPlaying(false);
+							return duration;
+						}
 						setSlideIndex((curr) => Math.min(TOTAL_SLIDES - 1, curr + 1));
 						return 0;
 					}
@@ -420,8 +420,11 @@ export default function WrappedPage(): JSX.Element {
 									<For each={mosaicGames()} keyed={(g) => g.id}>
 										{(game, idx) => (
 											<div
-												class={['mosaic-card wrapped-pop', `mosaic-pos-${idx()}`]}
-												style={{ '--pop-delay': `${450 + idx() * 220}ms` }}
+												class={[
+													'mosaic-card wrapped-reveal',
+													`mosaic-pos-${idx()}`,
+													{ 'is-revealed': isRevealed(300 + idx() * 200) },
+												]}
 											>
 												<img src={coverSrc(game())} alt="" loading="eager" decoding="async" />
 											</div>
@@ -429,7 +432,7 @@ export default function WrappedPage(): JSX.Element {
 									</For>
 								</div>
 
-								<div class="intro-actions wrapped-pop" style={{ '--pop-delay': '1800ms' }}>
+								<div class={['intro-actions wrapped-reveal', { 'is-revealed': isRevealed(1650) }]}>
 									<button type="button" class="wrapped-cta-primary" onClick={nextSlide}>
 										<span>Start your {WRAPPED_YEAR} Wrapped</span>
 										<ArrowRight size={18} aria-hidden="true" />
@@ -447,19 +450,19 @@ export default function WrappedPage(): JSX.Element {
 								</h2>
 
 								<div class="numbers-hero-grid">
-									<div class="big-stat-card primary-stat wrapped-pop" style={{ '--pop-delay': '700ms' }}>
+									<div class={['big-stat-card primary-stat wrapped-reveal', { 'is-revealed': isRevealed(500) }]}>
 										<Clock size={24} class="stat-icon" aria-hidden="true" />
 										<div class="big-stat-value">{summary().formattedTotalTime}</div>
 										<div class="big-stat-label">Total playtime ({summary().fullDaysPlayed} full days)</div>
 									</div>
 
-									<div class="big-stat-card wrapped-pop" style={{ '--pop-delay': '2100ms' }}>
+									<div class={['big-stat-card wrapped-reveal', { 'is-revealed': isRevealed(1550) }]}>
 										<Hourglass size={24} class="stat-icon" aria-hidden="true" />
 										<div class="big-stat-value">{summary().formattedAvgTime}</div>
 										<div class="big-stat-label">Average length per game</div>
 									</div>
 
-									<div class="big-stat-card wrapped-pop" style={{ '--pop-delay': '3500ms' }}>
+									<div class={['big-stat-card wrapped-reveal', { 'is-revealed': isRevealed(2600) }]}>
 										<Gamepad2 size={24} class="stat-icon" aria-hidden="true" />
 										<div class="big-stat-value">
 											{summary().dlcCount > 0
@@ -478,8 +481,7 @@ export default function WrappedPage(): JSX.Element {
 											{(first) => (
 												<button
 													type="button"
-													class="bookend-card wrapped-pop"
-													style={{ '--pop-delay': '4900ms' }}
+													class={['bookend-card wrapped-reveal', { 'is-revealed': isRevealed(3650) }]}
 													onClick={() => openGameDetail(first())}
 												>
 													<img src={coverSrc(first())} alt={first().title} class="bookend-cover" />
@@ -498,8 +500,7 @@ export default function WrappedPage(): JSX.Element {
 											{(last) => (
 												<button
 													type="button"
-													class="bookend-card wrapped-pop"
-													style={{ '--pop-delay': '6300ms' }}
+													class={['bookend-card wrapped-reveal', { 'is-revealed': isRevealed(4700) }]}
 													onClick={() => openGameDetail(last())}
 												>
 													<img src={coverSrc(last())} alt={last().title} class="bookend-cover" />
@@ -530,9 +531,8 @@ export default function WrappedPage(): JSX.Element {
 									<For each={summary().genres.slice(0, 5)} keyed={(g) => g.name}>
 										{(genre, idx) => (
 											<div
-												class="genre-bar-row wrapped-pop"
+												class={['genre-bar-row wrapped-reveal', { 'is-revealed': isRevealed(500 + idx() * 950) }]}
 												style={{
-													'--pop-delay': `${700 + idx() * 1250}ms`,
 													'--row-color': GENRE_ROW_COLORS[idx() % GENRE_ROW_COLORS.length],
 												}}
 											>
@@ -548,7 +548,9 @@ export default function WrappedPage(): JSX.Element {
 														<div
 															class="genre-bar-fill"
 															style={{
-																width: `${Math.max(12, Math.round((genre().count / maxGenreCount()) * 100))}%`,
+																width: isRevealed(500 + idx() * 950)
+																	? `${Math.max(12, Math.round((genre().count / maxGenreCount()) * 100))}%`
+																	: '0%',
 															}}
 														/>
 													</div>
@@ -573,7 +575,7 @@ export default function WrappedPage(): JSX.Element {
 									</For>
 								</div>
 
-								<div class="platforms-footer wrapped-pop" style={{ '--pop-delay': '7200ms' }}>
+								<div class={['platforms-footer wrapped-reveal', { 'is-revealed': isRevealed(5400) }]}>
 									<div class="platforms-pills">
 										<For each={summary().platforms} keyed={(p) => p.name}>
 											{(platform) => (
@@ -698,8 +700,7 @@ export default function WrappedPage(): JSX.Element {
 										{(game, idx) => (
 											<button
 												type="button"
-												class="crown-card wrapped-pop"
-												style={{ '--pop-delay': `${700 + idx() * 1300}ms` }}
+												class={['crown-card wrapped-reveal', { 'is-revealed': isRevealed(500 + idx() * 1000) }]}
 												onClick={() => openGameDetail(game())}
 											>
 												<div class="crown-cover-wrap">
@@ -719,7 +720,7 @@ export default function WrappedPage(): JSX.Element {
 								</div>
 
 								<div class="tiers-and-avgs">
-									<div class="tier-breakdown-box wrapped-pop" style={{ '--pop-delay': '6000ms' }}>
+									<div class={['tier-breakdown-box wrapped-reveal', { 'is-revealed': isRevealed(4600) }]}>
 										<div class="box-title">
 											<Trophy size={15} aria-hidden="true" />
 											<span>Tier Breakdown</span>
@@ -737,7 +738,7 @@ export default function WrappedPage(): JSX.Element {
 										</div>
 									</div>
 
-									<div class="avg-scores-box wrapped-pop" style={{ '--pop-delay': '7200ms' }}>
+									<div class={['avg-scores-box wrapped-reveal', { 'is-revealed': isRevealed(5500) }]}>
 										<div class="box-title">
 											<Award size={15} aria-hidden="true" />
 											<span>Avg Score: {summary().averages.score}/20</span>
@@ -774,8 +775,8 @@ export default function WrappedPage(): JSX.Element {
 										{(item) => (
 											<button
 												type="button"
-												class="award-card wrapped-pop"
-												style={{ '--pop-delay': '700ms', '--award-color': AWARD_COLORS[0] }}
+												class={['award-card wrapped-reveal', { 'is-revealed': isRevealed(500) }]}
+												style={{ '--award-color': AWARD_COLORS[0] }}
 												onClick={() => openGameDetail(item().game)}
 											>
 												<img src={coverSrc(item().game)} alt={item().game.title} class="award-cover" />
@@ -792,8 +793,8 @@ export default function WrappedPage(): JSX.Element {
 										{(item) => (
 											<button
 												type="button"
-												class="award-card wrapped-pop"
-												style={{ '--pop-delay': '2100ms', '--award-color': AWARD_COLORS[1] }}
+												class={['award-card wrapped-reveal', { 'is-revealed': isRevealed(1550) }]}
+												style={{ '--award-color': AWARD_COLORS[1] }}
 												onClick={() => openGameDetail(item().game)}
 											>
 												<img src={coverSrc(item().game)} alt={item().game.title} class="award-cover" />
@@ -810,8 +811,8 @@ export default function WrappedPage(): JSX.Element {
 										{(item) => (
 											<button
 												type="button"
-												class="award-card wrapped-pop"
-												style={{ '--pop-delay': '3500ms', '--award-color': AWARD_COLORS[2] }}
+												class={['award-card wrapped-reveal', { 'is-revealed': isRevealed(2600) }]}
+												style={{ '--award-color': AWARD_COLORS[2] }}
 												onClick={() => openGameDetail(item().game)}
 											>
 												<img src={coverSrc(item().game)} alt={item().game.title} class="award-cover" />
@@ -830,8 +831,8 @@ export default function WrappedPage(): JSX.Element {
 										{(pair) => (
 											<button
 												type="button"
-												class="award-card wrapped-pop"
-												style={{ '--pop-delay': '4900ms', '--award-color': AWARD_COLORS[3] }}
+												class={['award-card wrapped-reveal', { 'is-revealed': isRevealed(3650) }]}
+												style={{ '--award-color': AWARD_COLORS[3] }}
 												onClick={() => openGameDetail(pair().second)}
 											>
 												<img src={coverSrc(pair().second)} alt={pair().second.title} class="award-cover" />
@@ -852,7 +853,7 @@ export default function WrappedPage(): JSX.Element {
 								</div>
 
 								<Show when={summary().marathons.length > 0}>
-									<div class="marathons-strip wrapped-pop" style={{ '--pop-delay': '6300ms' }}>
+									<div class={['marathons-strip wrapped-reveal', { 'is-revealed': isRevealed(4750) }]}>
 										<div class="marathons-strip-label">
 											<Flame size={15} aria-hidden="true" />
 											<span>2026 Franchise Marathons</span>
@@ -909,9 +910,11 @@ export default function WrappedPage(): JSX.Element {
 										{(item, idx) => (
 											<button
 												type="button"
-												class="persona-showcase-card wrapped-pop"
+												class={[
+													'persona-showcase-card wrapped-reveal',
+													{ 'is-revealed': isRevealed(650 + idx() * 1000) },
+												]}
 												style={{
-													'--pop-delay': `${900 + idx() * 1300}ms`,
 													'--role-color': PERSONA_ROLE_COLORS[idx() % PERSONA_ROLE_COLORS.length],
 												}}
 												onClick={() => openGameDetail(item().game)}
@@ -931,7 +934,9 @@ export default function WrappedPage(): JSX.Element {
 								<ul class="persona-traits">
 									<For each={summary().persona.traits} keyed={(t) => t}>
 										{(trait, idx) => (
-											<li class="persona-trait-pill wrapped-pop" style={{ '--pop-delay': `${7500 + idx() * 650}ms` }}>
+											<li
+												class={['persona-trait-pill wrapped-reveal', { 'is-revealed': isRevealed(5800 + idx() * 500) }]}
+											>
 												{trait()}
 											</li>
 										)}
@@ -943,7 +948,7 @@ export default function WrappedPage(): JSX.Element {
 						{/* SLIDE 7: SHAREABLE COLLECTOR'S EDITION FINALE POSTER */}
 						<Match when={slideIndex() === 7}>
 							<section class="wrapped-slide slide-poster" aria-label={SLIDE_LABELS[7]}>
-								<div class={['poster-card', `poster-style-${posterTheme()}`]}>
+								<div class="poster-card">
 									<div class="poster-layout">
 										<div class="poster-left">
 											<div class="poster-header">
@@ -958,19 +963,19 @@ export default function WrappedPage(): JSX.Element {
 											</div>
 
 											<div class="poster-kpis">
-												<div class="poster-kpi kpi-1 wrapped-pop" style={{ '--pop-delay': '200ms' }}>
+												<div class={['poster-kpi kpi-1 wrapped-reveal', { 'is-revealed': isRevealed(200) }]}>
 													<strong>{summary().totalGames}</strong>
 													<span>Games Finished</span>
 												</div>
-												<div class="poster-kpi kpi-2 wrapped-pop" style={{ '--pop-delay': '380ms' }}>
+												<div class={['poster-kpi kpi-2 wrapped-reveal', { 'is-revealed': isRevealed(380) }]}>
 													<strong>{summary().totalHours}h</strong>
 													<span>Hours Played</span>
 												</div>
-												<div class="poster-kpi kpi-3 wrapped-pop" style={{ '--pop-delay': '560ms' }}>
+												<div class={['poster-kpi kpi-3 wrapped-reveal', { 'is-revealed': isRevealed(560) }]}>
 													<strong>{summary().averages.score}/20</strong>
 													<span>Avg Score</span>
 												</div>
-												<div class="poster-kpi kpi-4 wrapped-pop" style={{ '--pop-delay': '740ms' }}>
+												<div class={['poster-kpi kpi-4 wrapped-reveal', { 'is-revealed': isRevealed(740) }]}>
 													<strong>{summary().genres[0]?.name ?? '—'}</strong>
 													<span>#1 Genre</span>
 												</div>
@@ -983,8 +988,7 @@ export default function WrappedPage(): JSX.Element {
 														{(second) => (
 															<button
 																type="button"
-																class="podium-card podium-2 wrapped-pop"
-																style={{ '--pop-delay': '1050ms' }}
+																class={['podium-card podium-2 wrapped-reveal', { 'is-revealed': isRevealed(1160) }]}
 																onClick={() => openGameDetail(second())}
 															>
 																<span class="podium-rank">#2</span>
@@ -999,8 +1003,7 @@ export default function WrappedPage(): JSX.Element {
 														{(first) => (
 															<button
 																type="button"
-																class="podium-card podium-1 wrapped-pop"
-																style={{ '--pop-delay': '850ms' }}
+																class={['podium-card podium-1 wrapped-reveal', { 'is-revealed': isRevealed(920) }]}
 																onClick={() => openGameDetail(first())}
 															>
 																<span class="podium-rank gold">
@@ -1017,8 +1020,7 @@ export default function WrappedPage(): JSX.Element {
 														{(third) => (
 															<button
 																type="button"
-																class="podium-card podium-3 wrapped-pop"
-																style={{ '--pop-delay': '1250ms' }}
+																class={['podium-card podium-3 wrapped-reveal', { 'is-revealed': isRevealed(1400) }]}
 																onClick={() => openGameDetail(third())}
 															>
 																<span class="podium-rank">#3</span>
@@ -1036,8 +1038,10 @@ export default function WrappedPage(): JSX.Element {
 															{(game, idx) => (
 																<button
 																	type="button"
-																	class="poster-runner-row wrapped-pop"
-																	style={{ '--pop-delay': `${1450 + idx() * 200}ms` }}
+																	class={[
+																		'poster-runner-row wrapped-reveal',
+																		{ 'is-revealed': isRevealed(1680 + idx() * 200) },
+																	]}
 																	onClick={() => openGameDetail(game())}
 																>
 																	<span class="poster-rank">#{idx() + 4}</span>
@@ -1063,8 +1067,10 @@ export default function WrappedPage(): JSX.Element {
 													{(g, idx) => (
 														<button
 															type="button"
-															class="poster-wall-tile wrapped-pop"
-															style={{ '--pop-delay': `${300 + Math.min(idx(), 25) * 45}ms` }}
+															class={[
+																'poster-wall-tile wrapped-reveal',
+																{ 'is-revealed': isRevealed(300 + Math.min(idx(), 25) * 70) },
+															]}
 															onClick={() => openGameDetail(g())}
 															title={`${g().title} (${formatShortDate(g().finishedDate)} · ${g().playtime})`}
 															aria-label={`View ${g().title}`}
@@ -1119,51 +1125,32 @@ export default function WrappedPage(): JSX.Element {
 									</div>
 								</div>
 
-								<div class="poster-controls-bar">
-									<div class="poster-theme-picker" role="group" aria-label="Choose poster card style">
-										<span class="poster-theme-label">Card style</span>
-										<For each={POSTER_THEMES} keyed={(t) => t.id}>
-											{(theme) => (
-												<button
-													type="button"
-													class={['poster-swatch-btn', { active: posterTheme() === theme().id }]}
-													style={{ '--swatch': theme().swatch }}
-													onClick={() => setPosterTheme(theme().id)}
-													aria-pressed={posterTheme() === theme().id ? 'true' : 'false'}
-													title={theme().label}
-													aria-label={`${theme().label} card style`}
-												/>
-											)}
-										</For>
-									</div>
+								<div class="poster-actions">
+									<button
+										type="button"
+										class={['wrapped-cta-primary', { copied: shareStatus() === 'copied' }]}
+										onClick={() => void handleShare()}
+									>
+										<Show when={shareStatus() === 'copied'} fallback={<Share2 size={17} aria-hidden="true" />}>
+											<Check size={17} aria-hidden="true" />
+										</Show>
+										<span>{shareStatus() === 'copied' ? 'Share link copied!' : 'Copy shareable link'}</span>
+									</button>
 
-									<div class="poster-actions">
-										<button
-											type="button"
-											class={['wrapped-cta-primary', { copied: shareStatus() === 'copied' }]}
-											onClick={() => void handleShare()}
-										>
-											<Show when={shareStatus() === 'copied'} fallback={<Share2 size={17} aria-hidden="true" />}>
-												<Check size={17} aria-hidden="true" />
-											</Show>
-											<span>{shareStatus() === 'copied' ? 'Share link copied!' : 'Copy shareable link'}</span>
-										</button>
+									<button type="button" class="wrapped-cta-secondary" onClick={replayFromStart}>
+										<RotateCcw size={16} aria-hidden="true" />
+										<span>Replay</span>
+									</button>
 
-										<button type="button" class="wrapped-cta-secondary" onClick={replayFromStart}>
-											<RotateCcw size={16} aria-hidden="true" />
-											<span>Replay</span>
-										</button>
+									<button type="button" class="wrapped-cta-secondary" onClick={() => void goto('/completed')}>
+										<Clock size={16} aria-hidden="true" />
+										<span>Latest played games</span>
+									</button>
 
-										<button type="button" class="wrapped-cta-secondary" onClick={() => void goto('/completed')}>
-											<Clock size={16} aria-hidden="true" />
-											<span>Latest played games</span>
-										</button>
-
-										<button type="button" class="wrapped-cta-secondary" onClick={() => void goto('/')}>
-											<Home size={16} aria-hidden="true" />
-											<span>Main website</span>
-										</button>
-									</div>
+									<button type="button" class="wrapped-cta-secondary" onClick={() => void goto('/')}>
+										<Home size={16} aria-hidden="true" />
+										<span>Main website</span>
+									</button>
 								</div>
 							</section>
 						</Match>
