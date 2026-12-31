@@ -25,6 +25,22 @@ function toSlug(text: string): string {
 		.replace(/^-|-$/g, '');
 }
 
+const VALID_SPA_ROUTES = new Set([
+	'/',
+	'/library',
+	'/completed',
+	'/planned',
+	'/tierlist',
+	'/stats',
+	'/wrapped',
+	'/wrapped/2026',
+	'/login',
+]);
+
+function normalizePathname(pathname: string): string {
+	return pathname.replace(/\/+$/, '') || '/';
+}
+
 export const onRequest = async (context: { request: Request; env: Env; next: () => Promise<Response> }) => {
 	const { request, env } = context;
 	const url = new URL(request.url);
@@ -45,8 +61,10 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 		const origin = url.origin;
 		let modifiedHtml = html;
 
+		const normalizedPath = normalizePathname(url.pathname);
 		const gameSlug = url.searchParams.get('game');
-		const isWrappedRoute = url.pathname === '/wrapped' || url.pathname === '/wrapped/2026';
+		const isWrappedRoute = normalizedPath === '/wrapped' || normalizedPath === '/wrapped/2026';
+		const isValidSpaRoute = VALID_SPA_ROUTES.has(normalizedPath);
 
 		if (isWrappedRoute) {
 			const gamesRes = await env.ASSETS.fetch(new URL('/games.json', url));
@@ -78,6 +96,8 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 				const ogDescription = `${completed2026.length} games finished and ${totalHours}h+ played in 2026. Explore top scores, genres, awards, and the 2026 Wrapped summary card.`;
 
 				const ogTags = [
+					`<meta name="description" content="${escapeHtml(ogDescription)}" />`,
+					`<meta property="og:site_name" content="Gaming Tracker" />`,
 					`<meta property="og:title" content="${escapeHtml(ogTitle)}" />`,
 					`<meta property="og:description" content="${escapeHtml(ogDescription)}" />`,
 					`<meta property="og:image" content="${escapeHtml(coverUrl)}" />`,
@@ -92,8 +112,9 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 					`<meta name="twitter:image" content="${escapeHtml(coverUrl)}" />`,
 				].join('\n    ');
 
+				modifiedHtml = modifiedHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(ogTitle)}</title>`);
 				modifiedHtml = modifiedHtml.replace(
-					/<meta[\s\S]*?(?:property="og:(?:title|type|description|url|site_name|image(?::width|:height|:alt)?)"|name="twitter:(?:card|title|description|image)")[\s\S]*?\/?>/g,
+					/<meta[\s\S]*?(?:name="description"|property="og:(?:title|type|description|url|site_name|image(?::width|:height|:alt)?)"|name="twitter:(?:card|title|description|image)")[\s\S]*?\/?>/g,
 					''
 				);
 				modifiedHtml = modifiedHtml.replace('</head>', `    ${ogTags}\n  </head>`);
@@ -147,13 +168,16 @@ export const onRequest = async (context: { request: Request; env: Env; next: () 
 			}
 		}
 
+		const status = isValidSpaRoute && response.status === 404 ? 200 : response.status;
+		const statusText = isValidSpaRoute && response.status === 404 ? 'OK' : response.statusText;
+
 		return new Response(modifiedHtml, {
 			headers: {
 				...Object.fromEntries(response.headers),
 				'content-length': String(new TextEncoder().encode(modifiedHtml).length),
 			},
-			status: response.status,
-			statusText: response.statusText,
+			status,
+			statusText,
 		});
 	} catch {
 		return response;
