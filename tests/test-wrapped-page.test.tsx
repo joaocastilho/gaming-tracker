@@ -154,7 +154,7 @@ describe('WrappedPage', () => {
 
 			expect(screen.getByText(/1 \/ 8/)).toBeInTheDocument();
 
-			vi.advanceTimersByTime(9000);
+			vi.advanceTimersByTime(10000);
 			flush();
 			expect(screen.getByText(/2 \/ 8/)).toBeInTheDocument();
 

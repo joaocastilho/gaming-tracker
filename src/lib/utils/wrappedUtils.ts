@@ -77,6 +77,14 @@ export interface WrappedPersona {
 	highlights: WrappedPersonaHighlight[];
 }
 
+export interface WrappedMarathon {
+	franchise: string;
+	games: Game[];
+	totalMinutes: number;
+	formattedTime: string;
+	spanDays: number;
+}
+
 export interface WrappedSummary {
 	year: number;
 	games: Game[];
@@ -106,6 +114,7 @@ export interface WrappedSummary {
 	tiers: WrappedTierStat[];
 	averages: WrappedAverages;
 	superlatives: WrappedSuperlatives;
+	marathons: WrappedMarathon[];
 	persona: WrappedPersona;
 }
 
@@ -148,6 +157,51 @@ function tierRank(tier: TierValue | null): number {
 	if (!tier) return 99;
 	const idx = TIER_VALUES.indexOf(tier);
 	return idx === -1 ? 99 : idx;
+}
+
+function extractFranchiseKey(title: string): string {
+	const cleaned = title
+		.replace(/\s*\([^)]*\)\s*/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+	const beforeColon = cleaned.split(':')[0]?.trim() ?? cleaned;
+	const withoutNumeral = beforeColon
+		.replace(/\s+(?:\d+|0\d+|zero|infinite|remastered|remake|hd|i{1,3}|iv|v|vi|x)$/i, '')
+		.trim();
+	if (withoutNumeral.toLowerCase().includes('golden idol')) return 'Golden Idol';
+	return withoutNumeral || beforeColon;
+}
+
+function detectMarathons(datedGames: Array<{ game: Game; parsed: ParsedCompletionDate }>): WrappedMarathon[] {
+	const groups = new Map<string, Array<{ game: Game; parsed: ParsedCompletionDate }>>();
+	for (const entry of datedGames) {
+		const key = extractFranchiseKey(entry.game.title);
+		if (key.length < 3) continue;
+		const list = groups.get(key) ?? [];
+		list.push(entry);
+		groups.set(key, list);
+	}
+
+	const marathons: WrappedMarathon[] = [];
+	for (const [franchise, entries] of groups.entries()) {
+		if (entries.length < 2) continue;
+		const sorted = [...entries].sort((a, b) => a.parsed.timestamp - b.parsed.timestamp);
+		const firstTs = sorted[0]?.parsed.timestamp ?? 0;
+		const lastTs = sorted[sorted.length - 1]?.parsed.timestamp ?? firstTs;
+		const spanDays = Math.max(0, Math.round((lastTs - firstTs) / 86_400_000));
+		const totalMinutes = sorted.reduce((sum, e) => sum + parsePlaytimeToMinutes(e.game.playtime), 0);
+		marathons.push({
+			franchise,
+			games: sorted.map((e) => e.game),
+			totalMinutes,
+			formattedTime: formatMinutes(totalMinutes),
+			spanDays,
+		});
+	}
+
+	return marathons.sort(
+		(a, b) => b.games.length - a.games.length || a.spanDays - b.spanDays || b.totalMinutes - a.totalMinutes
+	);
 }
 
 function round1(value: number): number {
@@ -510,6 +564,8 @@ export function computeWrappedSummary(allGames: Game[], year = WRAPPED_YEAR): Wr
 		personaHighlights
 	);
 
+	const marathons = detectMarathons(datedGames);
+
 	return {
 		year,
 		games,
@@ -545,6 +601,7 @@ export function computeWrappedSummary(allGames: Game[], year = WRAPPED_YEAR): Wr
 			perfectPresentation,
 			backToBackPair,
 		},
+		marathons,
 		persona,
 	};
 }

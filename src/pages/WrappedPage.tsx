@@ -33,7 +33,11 @@ import './WrappedPage.css';
 
 const PLACEHOLDER_SRC = '/covers/placeholder_cover.webp';
 const TOTAL_SLIDES = 8;
-const SLIDE_DURATIONS_MS = [9000, 12000, 13000, 12000, 13000, 14000, 14000, 0] as const;
+const SLIDE_DURATIONS_MS = [10000, 12500, 13500, 16000, 13500, 13500, 14500, 0] as const;
+
+const GENRE_ROW_COLORS = ['#ffbe3b', '#ff5c8a', '#38e8ff', '#b77bff', '#38f9a5'] as const;
+const AWARD_COLORS = ['#f5b942', '#38e8ff', '#c084fc', '#ff6b7a'] as const;
+const PERSONA_ROLE_COLORS = ['#f5b942', '#ff5c8a', '#38e8ff', '#ffb347', '#38f9a5'] as const;
 
 const SLIDE_THEMES = [
 	'theme-intro',
@@ -50,9 +54,9 @@ const SLIDE_LABELS = [
 	'2026 Wrapped Intro',
 	'The Big Numbers',
 	'Genres and Platforms',
-	'Monthly Rhythm',
+	'2026 Timeline Reel',
 	'Top Scores and Tiers',
-	'2026 Awards',
+	'Awards and Marathons',
 	'Your 2026 Persona',
 	'Shareable 2026 Poster',
 ] as const;
@@ -64,15 +68,14 @@ function coverSrc(game: Game): string {
 export default function WrappedPage(): JSX.Element {
 	const [slideIndex, setSlideIndex] = createSignal(0);
 	const [isPlaying, setIsPlaying] = createSignal(true);
-	const [selectedMonth, setSelectedMonth] = createSignal<number | null>(null);
+	const [elapsedMs, setElapsedMs] = createSignal(0);
+	const [pinnedTimelineIdx, setPinnedTimelineIdx] = createSignal<number | null>(null);
 	const [shareStatus, setShareStatus] = createSignal<'idle' | 'copied'>('idle');
 
 	let shareTimer: ReturnType<typeof setTimeout> | null = null;
 	let touchStartX = 0;
 	let touchStartY = 0;
 	let trackedSlide = -1;
-	let remainingMs: number = SLIDE_DURATIONS_MS[0];
-	let timerStartedAt = 0;
 
 	const summary = createMemo(() => computeWrappedSummary(gamesStore.games, WRAPPED_YEAR));
 	const mosaicGames = createMemo(() => {
@@ -89,26 +92,53 @@ export default function WrappedPage(): JSX.Element {
 	});
 	const backdropWallGames = createMemo(() => summary().games.slice(0, 24));
 	const maxGenreCount = createMemo(() => Math.max(1, summary().genres[0]?.count ?? 1));
-	const maxMonthCount = createMemo(() => Math.max(1, ...summary().months.map((m) => m.count)));
 
-	const activeMonthStat = createMemo(() => {
-		const idx = selectedMonth();
-		if (idx !== null) return summary().months[idx] ?? null;
-		return summary().peakMonths[0] ?? summary().busiestHoursMonth ?? null;
+	const activeTimelineIndex = createMemo(() => {
+		const total = summary().games.length;
+		if (total === 0) return 0;
+		const pinned = pinnedTimelineIdx();
+		if (pinned !== null) return Math.min(total - 1, Math.max(0, pinned));
+		if (slideIndex() !== 3) return 0;
+		const duration = SLIDE_DURATIONS_MS[3];
+		const ratio = Math.min(0.9999, Math.max(0, elapsedMs() / duration));
+		return Math.min(total - 1, Math.floor(ratio * total));
 	});
 
+	const activeTimelineGame = createMemo(() => summary().games[activeTimelineIndex()] ?? null);
+
+	function getTimelineStoryNote(game: Game, index: number): string {
+		const s = summary();
+		if (index === 0) return `How ${WRAPPED_YEAR} began`;
+		if (index === s.games.length - 1) return `Your ${WRAPPED_YEAR} grand finale`;
+		if (s.superlatives.longest?.game.id === game.id) return `Longest odyssey of ${WRAPPED_YEAR} (${game.playtime})`;
+		if (s.superlatives.shortest?.game.id === game.id) return `Quickest sprint of ${WRAPPED_YEAR} (${game.playtime})`;
+		if (s.superlatives.oldestRelease?.game.id === game.id) return `Time machine classic (${game.year})`;
+		if (game.ratingPresentation === 10) return 'Perfect 10/10 Presentation';
+		if (game.dlc === 'Yes') return 'Expansion / DLC chapter';
+		if (game.tier?.startsWith('A')) return 'A-Tier standout of the year';
+		return `${game.genre} on ${game.platform}`;
+	}
+
 	const currentSlideDuration = createMemo(() => SLIDE_DURATIONS_MS[slideIndex()] ?? 12000);
+	const slideProgressPct = createMemo(() => {
+		const duration = currentSlideDuration();
+		if (duration <= 0) return 100;
+		return Math.min(100, Math.max(0, (elapsedMs() / duration) * 100));
+	});
 	const isActivelyPlaying = createMemo(
 		() => isPlaying() && !modalStore.isOpen && summary().totalGames > 0 && slideIndex() < TOTAL_SLIDES - 1
 	);
 
 	function goToSlide(index: number): void {
 		const clamped = Math.max(0, Math.min(TOTAL_SLIDES - 1, index));
+		setElapsedMs(0);
+		setPinnedTimelineIdx(null);
 		setSlideIndex(clamped);
 	}
 
 	function replayFromStart(): void {
 		trackedSlide = -1;
+		setElapsedMs(0);
 		setSlideIndex(0);
 		setIsPlaying(true);
 	}
@@ -129,30 +159,31 @@ export default function WrappedPage(): JSX.Element {
 			hasGames: summary().totalGames > 0,
 		}),
 		({ slide, playing, modalOpen, hasGames }) => {
-			const slideChanged = slide !== trackedSlide;
-			if (slideChanged) {
+			if (slide !== trackedSlide) {
 				trackedSlide = slide;
-				remainingMs = SLIDE_DURATIONS_MS[slide] ?? 12000;
+				setElapsedMs(0);
 			}
 
 			if (!browser || !playing || modalOpen || !hasGames) return;
-			if (slide >= TOTAL_SLIDES - 1 || remainingMs <= 0) {
+			const duration = SLIDE_DURATIONS_MS[slide] ?? 12000;
+			if (slide >= TOTAL_SLIDES - 1 || duration <= 0) {
 				setIsPlaying(false);
 				return;
 			}
 
-			timerStartedAt = Date.now();
-			const delay = remainingMs;
-			const timer = setTimeout(() => {
-				remainingMs = 0;
-				setSlideIndex((prev) => Math.min(TOTAL_SLIDES - 1, prev + 1));
-			}, delay);
+			const TICK_MS = 50;
+			const interval = setInterval(() => {
+				setElapsedMs((prev) => {
+					const next = prev + TICK_MS;
+					if (next >= duration) {
+						setSlideIndex((curr) => Math.min(TOTAL_SLIDES - 1, curr + 1));
+						return 0;
+					}
+					return next;
+				});
+			}, TICK_MS);
 
-			return () => {
-				clearTimeout(timer);
-				const elapsed = Date.now() - timerStartedAt;
-				remainingMs = Math.max(150, remainingMs - elapsed);
-			};
+			return () => clearInterval(interval);
 		}
 	);
 
@@ -274,8 +305,11 @@ export default function WrappedPage(): JSX.Element {
 						{(item) => {
 							const isActive = createMemo(() => slideIndex() === item().idx);
 							const isDone = createMemo(() => item().idx < slideIndex());
-							const isFinalActive = createMemo(() => isActive() && item().idx === TOTAL_SLIDES - 1);
-							const isTimedActive = createMemo(() => isActive() && item().idx < TOTAL_SLIDES - 1);
+							const fillWidth = createMemo(() => {
+								if (isDone()) return '100%';
+								if (!isActive()) return '0%';
+								return `${slideProgressPct()}%`;
+							});
 							return (
 								<button
 									type="button"
@@ -286,15 +320,8 @@ export default function WrappedPage(): JSX.Element {
 									onClick={() => goToSlide(item().idx)}
 								>
 									<span
-										class={[
-											'wrapped-progress-fill',
-											{
-												done: isDone(),
-												running: isTimedActive(),
-												final: isFinalActive(),
-											},
-										]}
-										style={isTimedActive() ? { '--slide-duration': `${currentSlideDuration()}ms` } : undefined}
+										class={['wrapped-progress-fill', { done: isDone(), active: isActive() }]}
+										style={{ width: fillWidth() }}
 									/>
 								</button>
 							);
@@ -410,19 +437,19 @@ export default function WrappedPage(): JSX.Element {
 								</h2>
 
 								<div class="numbers-hero-grid">
-									<div class="big-stat-card primary-stat wrapped-pop" style={{ '--pop-delay': '550ms' }}>
+									<div class="big-stat-card primary-stat wrapped-pop" style={{ '--pop-delay': '700ms' }}>
 										<Clock size={24} class="stat-icon" aria-hidden="true" />
 										<div class="big-stat-value">{summary().formattedTotalTime}</div>
 										<div class="big-stat-label">Total playtime ({summary().fullDaysPlayed} full days)</div>
 									</div>
 
-									<div class="big-stat-card wrapped-pop" style={{ '--pop-delay': '1400ms' }}>
+									<div class="big-stat-card wrapped-pop" style={{ '--pop-delay': '2100ms' }}>
 										<Hourglass size={24} class="stat-icon" aria-hidden="true" />
 										<div class="big-stat-value">{summary().formattedAvgTime}</div>
 										<div class="big-stat-label">Average length per game</div>
 									</div>
 
-									<div class="big-stat-card wrapped-pop" style={{ '--pop-delay': '2250ms' }}>
+									<div class="big-stat-card wrapped-pop" style={{ '--pop-delay': '3500ms' }}>
 										<Gamepad2 size={24} class="stat-icon" aria-hidden="true" />
 										<div class="big-stat-value">
 											{summary().dlcCount > 0
@@ -442,7 +469,7 @@ export default function WrappedPage(): JSX.Element {
 												<button
 													type="button"
 													class="bookend-card wrapped-pop"
-													style={{ '--pop-delay': '3300ms' }}
+													style={{ '--pop-delay': '4900ms' }}
 													onClick={() => openGameDetail(first())}
 												>
 													<img src={coverSrc(first())} alt={first().title} class="bookend-cover" />
@@ -462,7 +489,7 @@ export default function WrappedPage(): JSX.Element {
 												<button
 													type="button"
 													class="bookend-card wrapped-pop"
-													style={{ '--pop-delay': '4400ms' }}
+													style={{ '--pop-delay': '6300ms' }}
 													onClick={() => openGameDetail(last())}
 												>
 													<img src={coverSrc(last())} alt={last().title} class="bookend-cover" />
@@ -492,7 +519,13 @@ export default function WrappedPage(): JSX.Element {
 								<div class="genre-bars">
 									<For each={summary().genres.slice(0, 5)} keyed={(g) => g.name}>
 										{(genre, idx) => (
-											<div class="genre-bar-row wrapped-pop" style={{ '--pop-delay': `${550 + idx() * 900}ms` }}>
+											<div
+												class="genre-bar-row wrapped-pop"
+												style={{
+													'--pop-delay': `${700 + idx() * 1250}ms`,
+													'--row-color': GENRE_ROW_COLORS[idx() % GENRE_ROW_COLORS.length],
+												}}
+											>
 												<div class="genre-bar-main">
 													<div class="genre-bar-meta">
 														<span class="genre-rank">#{idx() + 1}</span>
@@ -503,8 +536,10 @@ export default function WrappedPage(): JSX.Element {
 													</div>
 													<div class="genre-bar-track">
 														<div
-															class={['genre-bar-fill', { top: idx() === 0 }]}
-															style={{ width: `${Math.max(12, Math.round((genre().count / maxGenreCount()) * 100))}%` }}
+															class="genre-bar-fill"
+															style={{
+																width: `${Math.max(12, Math.round((genre().count / maxGenreCount()) * 100))}%`,
+															}}
 														/>
 													</div>
 												</div>
@@ -528,7 +563,7 @@ export default function WrappedPage(): JSX.Element {
 									</For>
 								</div>
 
-								<div class="platforms-footer wrapped-pop" style={{ '--pop-delay': '5200ms' }}>
+								<div class="platforms-footer wrapped-pop" style={{ '--pop-delay': '7200ms' }}>
 									<div class="platforms-pills">
 										<For each={summary().platforms} keyed={(p) => p.name}>
 											{(platform) => (
@@ -558,88 +593,85 @@ export default function WrappedPage(): JSX.Element {
 							</section>
 						</Match>
 
-						{/* SLIDE 3: MONTHLY RHYTHM */}
+						{/* SLIDE 3: CINEMATIC 2026 TIMELINE REEL */}
 						<Match when={slideIndex() === 3}>
 							<section class="wrapped-slide slide-rhythm" aria-label={SLIDE_LABELS[3]}>
-								<div class="slide-eyebrow">Monthly Rhythm</div>
-								<h2 class="slide-headline">
-									<Show
-										when={summary().peakMonths.length > 0}
-										fallback={<span>Your {WRAPPED_YEAR} completion pace</span>}
-									>
-										Peak month{summary().peakMonths.length > 1 ? 's' : ''}:{' '}
-										<span class="accent-pop">
-											{summary()
-												.peakMonths.map((m) => m.shortLabel)
-												.join(', ')}
-										</span>
-										.
+								<div class="timeline-reel-head">
+									<div>
+										<div class="slide-eyebrow">Your {WRAPPED_YEAR} Timeline Reel</div>
+										<h2 class="slide-headline">
+											From <span class="accent-pop">January</span> to <span class="accent-pop">December</span>.
+										</h2>
+									</div>
+									<Show when={summary().peakMonths.length > 0}>
+										<div class="timeline-peak-badge">
+											<Flame size={15} aria-hidden="true" />
+											<span>
+												Peak:{' '}
+												{summary()
+													.peakMonths.map((m) => m.shortLabel)
+													.join(' · ')}{' '}
+												({summary().peakMonths[0]?.count} games)
+											</span>
+										</div>
 									</Show>
-								</h2>
+								</div>
 
-								<div class="rhythm-chart" role="group" aria-label="Games finished by month">
-									<For each={summary().months} keyed={(m) => m.month}>
-										{(m) => {
-											const isPeak = createMemo(() => summary().peakMonths.some((p) => p.month === m().month));
-											const isSelected = createMemo(() => activeMonthStat()?.month === m().month);
-											const heightPct = createMemo(() =>
-												m().count === 0 ? 6 : Math.max(18, Math.round((m().count / maxMonthCount()) * 100))
-											);
+								<Show when={activeTimelineGame()}>
+									{(game) => (
+										<button
+											type="button"
+											class="timeline-spotlight-card"
+											onClick={() => openGameDetail(game())}
+											aria-label={`Inspect ${game().title}`}
+										>
+											<div class="timeline-spotlight-cover-wrap">
+												<img src={coverSrc(game())} alt={game().title} class="timeline-spotlight-cover" />
+												<span class="timeline-spotlight-index">
+													#{activeTimelineIndex() + 1} / {summary().totalGames}
+												</span>
+											</div>
+
+											<div class="timeline-spotlight-body">
+												<div class="timeline-spotlight-date">{formatShortDate(game().finishedDate)}</div>
+												<h3 class="timeline-spotlight-title">{game().title}</h3>
+												<div class="timeline-spotlight-note">{getTimelineStoryNote(game(), activeTimelineIndex())}</div>
+
+												<div class="timeline-spotlight-pills">
+													<Show when={game().score !== null}>
+														<span class="timeline-pill accent">{game().score}/20</span>
+													</Show>
+													<Show when={game().tier}>
+														<span class="timeline-pill">{game().tier}</span>
+													</Show>
+													<span class="timeline-pill">{game().playtime}</span>
+													<span class="timeline-pill">{game().platform}</span>
+												</div>
+											</div>
+										</button>
+									)}
+								</Show>
+
+								<div class="timeline-filmstrip" role="group" aria-label="2026 chronological game timeline">
+									<For each={summary().games} keyed={(g) => g.id}>
+										{(g, idx) => {
+											const isCurrent = createMemo(() => activeTimelineIndex() === idx());
+											const isPast = createMemo(() => idx() < activeTimelineIndex());
 											return (
 												<button
 													type="button"
-													class={['rhythm-bar-col', { peak: isPeak(), selected: isSelected(), empty: m().count === 0 }]}
-													onClick={() => setSelectedMonth(m().month)}
-													aria-pressed={isSelected() ? 'true' : 'false'}
-													aria-label={`${m().fullLabel}: ${m().count} games, ${m().formattedTime}`}
+													class={['filmstrip-item', { current: isCurrent(), past: isPast() }]}
+													onClick={() => setPinnedTimelineIdx(idx())}
+													aria-pressed={isCurrent() ? 'true' : 'false'}
+													title={`${formatShortDate(g().finishedDate)} — ${g().title}`}
+													aria-label={`${formatShortDate(g().finishedDate)}: ${g().title}`}
 												>
-													<span class="rhythm-count">{m().count > 0 ? m().count : ''}</span>
-													<span class="rhythm-bar-wrap">
-														<span class="rhythm-bar" style={{ height: `${heightPct()}%` }} />
-													</span>
-													<span class="rhythm-label">{m().shortLabel}</span>
+													<img src={coverSrc(g())} alt="" loading="lazy" decoding="async" />
 												</button>
 											);
 										}}
 									</For>
 								</div>
-
-								<Show when={activeMonthStat()}>
-									{(month) => (
-										<div class="rhythm-spotlight">
-											<div class="rhythm-spotlight-head">
-												<Flame size={16} aria-hidden="true" />
-												<strong>
-													{month().fullLabel} {WRAPPED_YEAR}
-												</strong>
-												<span>
-													{month().count} {month().count === 1 ? 'game' : 'games'} · {month().formattedTime}
-												</span>
-											</div>
-											<Show
-												when={month().games.length > 0}
-												fallback={<p class="rhythm-empty-msg">A quiet recharge month.</p>}
-											>
-												<div class="rhythm-games-grid">
-													<For each={month().games} keyed={(g) => g.id}>
-														{(g) => (
-															<button type="button" class="rhythm-game-card" onClick={() => openGameDetail(g())}>
-																<img src={coverSrc(g())} alt={g().title} class="rhythm-game-cover" />
-																<div class="rhythm-game-info">
-																	<strong class="rhythm-game-title">{g().title}</strong>
-																	<span class="rhythm-game-meta">
-																		{g().playtime}
-																		{g().score !== null ? ` · ${g().score}/20` : ''}
-																	</span>
-																</div>
-															</button>
-														)}
-													</For>
-												</div>
-											</Show>
-										</div>
-									)}
-								</Show>
 							</section>
 						</Match>
 
@@ -657,7 +689,7 @@ export default function WrappedPage(): JSX.Element {
 											<button
 												type="button"
 												class="crown-card wrapped-pop"
-												style={{ '--pop-delay': `${550 + idx() * 1050}ms` }}
+												style={{ '--pop-delay': `${700 + idx() * 1300}ms` }}
 												onClick={() => openGameDetail(game())}
 											>
 												<div class="crown-cover-wrap">
@@ -676,8 +708,8 @@ export default function WrappedPage(): JSX.Element {
 									</For>
 								</div>
 
-								<div class="tiers-and-avgs wrapped-pop" style={{ '--pop-delay': '4900ms' }}>
-									<div class="tier-breakdown-box">
+								<div class="tiers-and-avgs">
+									<div class="tier-breakdown-box wrapped-pop" style={{ '--pop-delay': '6000ms' }}>
 										<div class="box-title">
 											<Trophy size={15} aria-hidden="true" />
 											<span>Tier Breakdown</span>
@@ -695,7 +727,7 @@ export default function WrappedPage(): JSX.Element {
 										</div>
 									</div>
 
-									<div class="avg-scores-box">
+									<div class="avg-scores-box wrapped-pop" style={{ '--pop-delay': '7200ms' }}>
 										<div class="box-title">
 											<Award size={15} aria-hidden="true" />
 											<span>Avg Score: {summary().averages.score}/20</span>
@@ -733,7 +765,7 @@ export default function WrappedPage(): JSX.Element {
 											<button
 												type="button"
 												class="award-card wrapped-pop"
-												style={{ '--pop-delay': '600ms' }}
+												style={{ '--pop-delay': '700ms', '--award-color': AWARD_COLORS[0] }}
 												onClick={() => openGameDetail(item().game)}
 											>
 												<img src={coverSrc(item().game)} alt={item().game.title} class="award-cover" />
@@ -751,7 +783,7 @@ export default function WrappedPage(): JSX.Element {
 											<button
 												type="button"
 												class="award-card wrapped-pop"
-												style={{ '--pop-delay': '1800ms' }}
+												style={{ '--pop-delay': '2100ms', '--award-color': AWARD_COLORS[1] }}
 												onClick={() => openGameDetail(item().game)}
 											>
 												<img src={coverSrc(item().game)} alt={item().game.title} class="award-cover" />
@@ -769,7 +801,7 @@ export default function WrappedPage(): JSX.Element {
 											<button
 												type="button"
 												class="award-card wrapped-pop"
-												style={{ '--pop-delay': '3000ms' }}
+												style={{ '--pop-delay': '3500ms', '--award-color': AWARD_COLORS[2] }}
 												onClick={() => openGameDetail(item().game)}
 											>
 												<img src={coverSrc(item().game)} alt={item().game.title} class="award-cover" />
@@ -789,7 +821,7 @@ export default function WrappedPage(): JSX.Element {
 											<button
 												type="button"
 												class="award-card wrapped-pop"
-												style={{ '--pop-delay': '4200ms' }}
+												style={{ '--pop-delay': '4900ms', '--award-color': AWARD_COLORS[3] }}
 												onClick={() => openGameDetail(pair().second)}
 											>
 												<img src={coverSrc(pair().second)} alt={pair().second.title} class="award-cover" />
@@ -808,6 +840,45 @@ export default function WrappedPage(): JSX.Element {
 										)}
 									</Show>
 								</div>
+
+								<Show when={summary().marathons.length > 0}>
+									<div class="marathons-strip wrapped-pop" style={{ '--pop-delay': '6300ms' }}>
+										<div class="marathons-strip-label">
+											<Flame size={15} aria-hidden="true" />
+											<span>2026 Franchise Marathons</span>
+										</div>
+										<div class="marathons-grid">
+											<For each={summary().marathons.slice(0, 3)} keyed={(m) => m.franchise}>
+												{(marathon) => (
+													<div class="marathon-card">
+														<div class="marathon-covers">
+															<For each={marathon().games.slice(0, 4)} keyed={(g) => g.id}>
+																{(g) => (
+																	<button
+																		type="button"
+																		class="marathon-cover-btn"
+																		onClick={() => openGameDetail(g())}
+																		title={g().title}
+																		aria-label={`View ${g().title}`}
+																	>
+																		<img src={coverSrc(g())} alt={g().title} loading="lazy" decoding="async" />
+																	</button>
+																)}
+															</For>
+														</div>
+														<div class="marathon-info">
+															<strong>{marathon().franchise}</strong>
+															<span>
+																{marathon().games.length} games · {marathon().formattedTime}
+																{marathon().spanDays > 0 ? ` · ${marathon().spanDays}d span` : ''}
+															</span>
+														</div>
+													</div>
+												)}
+											</For>
+										</div>
+									</div>
+								</Show>
 							</section>
 						</Match>
 
@@ -829,7 +900,10 @@ export default function WrappedPage(): JSX.Element {
 											<button
 												type="button"
 												class="persona-showcase-card wrapped-pop"
-												style={{ '--pop-delay': `${700 + idx() * 1150}ms` }}
+												style={{
+													'--pop-delay': `${900 + idx() * 1300}ms`,
+													'--role-color': PERSONA_ROLE_COLORS[idx() % PERSONA_ROLE_COLORS.length],
+												}}
 												onClick={() => openGameDetail(item().game)}
 												aria-label={`${item().role}: ${item().game.title} (${item().detail})`}
 											>
@@ -844,9 +918,13 @@ export default function WrappedPage(): JSX.Element {
 									</For>
 								</div>
 
-								<ul class="persona-traits wrapped-pop" style={{ '--pop-delay': '6400ms' }}>
+								<ul class="persona-traits">
 									<For each={summary().persona.traits} keyed={(t) => t}>
-										{(trait) => <li class="persona-trait-pill">{trait()}</li>}
+										{(trait, idx) => (
+											<li class="persona-trait-pill wrapped-pop" style={{ '--pop-delay': `${7500 + idx() * 650}ms` }}>
+												{trait()}
+											</li>
+										)}
 									</For>
 								</ul>
 							</section>
@@ -894,7 +972,7 @@ export default function WrappedPage(): JSX.Element {
 										<ol class="poster-games-ol">
 											<For each={summary().topGames} keyed={(g) => g.id}>
 												{(game, idx) => (
-													<li>
+													<li class="wrapped-pop" style={{ '--pop-delay': `${500 + idx() * 450}ms` }}>
 														<button type="button" class="poster-game-row" onClick={() => openGameDetail(game())}>
 															<span class="poster-rank">0{idx() + 1}</span>
 															<img src={coverSrc(game())} alt={game().title} class="poster-thumb" />
