@@ -1012,7 +1012,7 @@
       "status": "Completed",
       "coverImage": "covers/bioshock-infinite-burial-at-sea.webp",
       "playtime": "7h 50m",
-      "finishedDate": "30/12/2026",
+      "finishedDate": "03/12/2026",
       "ratingPresentation": 10,
       "ratingStory": 8,
       "ratingGameplay": 7,
@@ -9860,6 +9860,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-31T15:46:42.384Z"
+    "lastUpdated": "2026-12-31T15:48:28.542Z"
   }
 }
