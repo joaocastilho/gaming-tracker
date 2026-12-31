@@ -123,10 +123,15 @@ describe('WrappedPage', () => {
 		await fireEvent.click(screen.getByRole('tab', { name: /slide 8/i }));
 		flush();
 
-		await fireEvent.click(screen.getByRole('button', { name: /alan wake 2/i }));
+		await fireEvent.click(screen.getAllByRole('button', { name: /alan wake 2/i })[0]);
 		flush();
 
 		expect(openSpy).toHaveBeenCalledTimes(1);
+
+		const limeSwatch = screen.getByRole('button', { name: /electric lime card style/i });
+		await fireEvent.click(limeSwatch);
+		flush();
+		expect(limeSwatch).toHaveAttribute('aria-pressed', 'true');
 	});
 
 	it('navigates to latest played games and the main website', async () => {

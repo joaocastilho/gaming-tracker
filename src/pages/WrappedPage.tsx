@@ -39,6 +39,15 @@ const GENRE_ROW_COLORS = ['#ffbe3b', '#ff5c8a', '#38e8ff', '#b77bff', '#38f9a5']
 const AWARD_COLORS = ['#f5b942', '#38e8ff', '#c084fc', '#ff6b7a'] as const;
 const PERSONA_ROLE_COLORS = ['#f5b942', '#ff5c8a', '#38e8ff', '#ffb347', '#38f9a5'] as const;
 
+const POSTER_THEMES = [
+	{ id: 'gold', label: 'Obsidian Gold', swatch: '#f0c95c' },
+	{ id: 'lime', label: 'Electric Lime', swatch: '#d9ff42' },
+	{ id: 'crimson', label: 'Crimson Velvet', swatch: '#ff5c8a' },
+	{ id: 'cobalt', label: 'Cyber Cobalt', swatch: '#38e8ff' },
+] as const;
+
+type PosterThemeId = (typeof POSTER_THEMES)[number]['id'];
+
 const SLIDE_THEMES = [
 	'theme-intro',
 	'theme-numbers',
@@ -70,6 +79,7 @@ export default function WrappedPage(): JSX.Element {
 	const [isPlaying, setIsPlaying] = createSignal(true);
 	const [elapsedMs, setElapsedMs] = createSignal(0);
 	const [pinnedTimelineIdx, setPinnedTimelineIdx] = createSignal<number | null>(null);
+	const [posterTheme, setPosterTheme] = createSignal<PosterThemeId>('gold');
 	const [shareStatus, setShareStatus] = createSignal<'idle' | 'copied'>('idle');
 
 	let shareTimer: ReturnType<typeof setTimeout> | null = null;
@@ -930,64 +940,177 @@ export default function WrappedPage(): JSX.Element {
 							</section>
 						</Match>
 
-						{/* SLIDE 7: SHAREABLE SUMMARY POSTER */}
+						{/* SLIDE 7: SHAREABLE COLLECTOR'S EDITION FINALE POSTER */}
 						<Match when={slideIndex() === 7}>
 							<section class="wrapped-slide slide-poster" aria-label={SLIDE_LABELS[7]}>
-								<div class="poster-card">
-									<div class="poster-cover-strip" aria-hidden="true">
-										<For each={summary().games.slice(0, 12)} keyed={(g) => g.id}>
-											{(g) => <img src={coverSrc(g())} alt="" loading="lazy" decoding="async" />}
-										</For>
-									</div>
+								<div class={['poster-card', `poster-style-${posterTheme()}`]}>
+									<div class="poster-layout">
+										<div class="poster-left">
+											<div class="poster-header">
+												<div>
+													<span class="poster-kicker">GAMING TRACKER · EDITION {WRAPPED_YEAR}</span>
+													<h2 class="poster-title">{WRAPPED_YEAR} WRAPPED</h2>
+												</div>
+												<span class="poster-persona-tag">
+													<Sparkles size={13} aria-hidden="true" />
+													<span>{summary().persona.title}</span>
+												</span>
+											</div>
 
-									<div class="poster-header">
-										<div>
-											<span class="poster-kicker">GAMING TRACKER</span>
-											<h2 class="poster-title">{WRAPPED_YEAR} WRAPPED</h2>
-										</div>
-										<span class="poster-persona-tag">{summary().persona.title}</span>
-									</div>
+											<div class="poster-kpis">
+												<div class="poster-kpi kpi-1 wrapped-pop" style={{ '--pop-delay': '200ms' }}>
+													<strong>{summary().totalGames}</strong>
+													<span>Games Finished</span>
+												</div>
+												<div class="poster-kpi kpi-2 wrapped-pop" style={{ '--pop-delay': '380ms' }}>
+													<strong>{summary().totalHours}h</strong>
+													<span>Hours Played</span>
+												</div>
+												<div class="poster-kpi kpi-3 wrapped-pop" style={{ '--pop-delay': '560ms' }}>
+													<strong>{summary().averages.score}/20</strong>
+													<span>Avg Score</span>
+												</div>
+												<div class="poster-kpi kpi-4 wrapped-pop" style={{ '--pop-delay': '740ms' }}>
+													<strong>{summary().genres[0]?.name ?? '—'}</strong>
+													<span>#1 Genre</span>
+												</div>
+											</div>
 
-									<div class="poster-kpis">
-										<div class="poster-kpi">
-											<strong>{summary().totalGames}</strong>
-											<span>Games Finished</span>
-										</div>
-										<div class="poster-kpi">
-											<strong>{summary().totalHours}h</strong>
-											<span>Hours Played</span>
-										</div>
-										<div class="poster-kpi">
-											<strong>{summary().averages.score}/20</strong>
-											<span>Avg Score</span>
-										</div>
-										<div class="poster-kpi">
-											<strong>{summary().genres[0]?.name ?? '—'}</strong>
-											<span>#1 Genre</span>
-										</div>
-									</div>
+											<div class="poster-podium-section">
+												<div class="poster-section-label">Top Podium of {WRAPPED_YEAR}</div>
+												<div class="poster-podium">
+													<Show when={summary().topGames[1]}>
+														{(second) => (
+															<button
+																type="button"
+																class="podium-card podium-2 wrapped-pop"
+																style={{ '--pop-delay': '1050ms' }}
+																onClick={() => openGameDetail(second())}
+															>
+																<span class="podium-rank">#2</span>
+																<img src={coverSrc(second())} alt={second().title} class="podium-cover" />
+																<strong class="podium-name">{second().title}</strong>
+																<span class="podium-score">{second().score}/20</span>
+															</button>
+														)}
+													</Show>
 
-									<div class="poster-top-list">
-										<div class="poster-section-label">Top Games of {WRAPPED_YEAR}</div>
-										<ol class="poster-games-ol">
-											<For each={summary().topGames} keyed={(g) => g.id}>
-												{(game, idx) => (
-													<li class="wrapped-pop" style={{ '--pop-delay': `${500 + idx() * 450}ms` }}>
-														<button type="button" class="poster-game-row" onClick={() => openGameDetail(game())}>
-															<span class="poster-rank">0{idx() + 1}</span>
-															<img src={coverSrc(game())} alt={game().title} class="poster-thumb" />
-															<span class="poster-game-name">{game().title}</span>
-															<span class="poster-game-score">{game().score}/20</span>
+													<Show when={summary().topGames[0]}>
+														{(first) => (
+															<button
+																type="button"
+																class="podium-card podium-1 wrapped-pop"
+																style={{ '--pop-delay': '850ms' }}
+																onClick={() => openGameDetail(first())}
+															>
+																<span class="podium-rank gold">
+																	<Crown size={12} aria-hidden="true" /> #1
+																</span>
+																<img src={coverSrc(first())} alt={first().title} class="podium-cover" />
+																<strong class="podium-name">{first().title}</strong>
+																<span class="podium-score">{first().score}/20</span>
+															</button>
+														)}
+													</Show>
+
+													<Show when={summary().topGames[2]}>
+														{(third) => (
+															<button
+																type="button"
+																class="podium-card podium-3 wrapped-pop"
+																style={{ '--pop-delay': '1250ms' }}
+																onClick={() => openGameDetail(third())}
+															>
+																<span class="podium-rank">#3</span>
+																<img src={coverSrc(third())} alt={third().title} class="podium-cover" />
+																<strong class="podium-name">{third().title}</strong>
+																<span class="podium-score">{third().score}/20</span>
+															</button>
+														)}
+													</Show>
+												</div>
+
+												<Show when={summary().topGames.length > 3}>
+													<div class="poster-runners-up">
+														<For each={summary().topGames.slice(3, 5)} keyed={(g) => g.id}>
+															{(game, idx) => (
+																<button
+																	type="button"
+																	class="poster-runner-row wrapped-pop"
+																	style={{ '--pop-delay': `${1450 + idx() * 200}ms` }}
+																	onClick={() => openGameDetail(game())}
+																>
+																	<span class="poster-rank">#{idx() + 4}</span>
+																	<img src={coverSrc(game())} alt={game().title} class="poster-runner-thumb" />
+																	<span class="poster-game-name">{game().title}</span>
+																	<span class="poster-game-score">{game().score}/20</span>
+																</button>
+															)}
+														</For>
+													</div>
+												</Show>
+											</div>
+										</div>
+
+										<div class="poster-right">
+											<div class="poster-wall-head">
+												<span class="poster-section-label">All {summary().totalGames} Worlds Conquered</span>
+												<span class="poster-wall-sub">Click any cover to inspect</span>
+											</div>
+
+											<div class="poster-all-covers">
+												<For each={summary().games} keyed={(g) => g.id}>
+													{(g, idx) => (
+														<button
+															type="button"
+															class="poster-wall-tile wrapped-pop"
+															style={{ '--pop-delay': `${300 + Math.min(idx(), 25) * 45}ms` }}
+															onClick={() => openGameDetail(g())}
+															title={`${g().title} (${formatShortDate(g().finishedDate)} · ${g().playtime})`}
+															aria-label={`View ${g().title}`}
+														>
+															<img src={coverSrc(g())} alt={g().title} loading="lazy" decoding="async" />
 														</button>
-													</li>
-												)}
-											</For>
-										</ol>
+													)}
+												</For>
+											</div>
+
+											<div class="poster-highlights-strip">
+												<Show when={summary().superlatives.longest}>
+													{(longest) => (
+														<div class="poster-highlight-chip">
+															<span>Longest</span>
+															<strong>
+																{longest().game.title} ({longest().formattedTime})
+															</strong>
+														</div>
+													)}
+												</Show>
+												<Show when={summary().marathons[0]}>
+													{(marathon) => (
+														<div class="poster-highlight-chip">
+															<span>Top Marathon</span>
+															<strong>
+																{marathon().franchise} ({marathon().games.length} games)
+															</strong>
+														</div>
+													)}
+												</Show>
+												<Show when={summary().releaseYearSpan.oldestYear && summary().releaseYearSpan.newestYear}>
+													<div class="poster-highlight-chip">
+														<span>Era Span</span>
+														<strong>
+															{summary().releaseYearSpan.oldestYear}–{summary().releaseYearSpan.newestYear}
+														</strong>
+													</div>
+												</Show>
+											</div>
+										</div>
 									</div>
 
 									<div class="poster-footer">
 										<span>
-											Peak:{' '}
+											Peak months:{' '}
 											{summary()
 												.peakMonths.map((m) => m.shortLabel)
 												.join(' / ') || '—'}
@@ -996,32 +1119,51 @@ export default function WrappedPage(): JSX.Element {
 									</div>
 								</div>
 
-								<div class="poster-actions">
-									<button
-										type="button"
-										class={['wrapped-cta-primary', { copied: shareStatus() === 'copied' }]}
-										onClick={() => void handleShare()}
-									>
-										<Show when={shareStatus() === 'copied'} fallback={<Share2 size={17} aria-hidden="true" />}>
-											<Check size={17} aria-hidden="true" />
-										</Show>
-										<span>{shareStatus() === 'copied' ? 'Share link copied!' : 'Copy shareable link'}</span>
-									</button>
+								<div class="poster-controls-bar">
+									<div class="poster-theme-picker" role="group" aria-label="Choose poster card style">
+										<span class="poster-theme-label">Card style</span>
+										<For each={POSTER_THEMES} keyed={(t) => t.id}>
+											{(theme) => (
+												<button
+													type="button"
+													class={['poster-swatch-btn', { active: posterTheme() === theme().id }]}
+													style={{ '--swatch': theme().swatch }}
+													onClick={() => setPosterTheme(theme().id)}
+													aria-pressed={posterTheme() === theme().id ? 'true' : 'false'}
+													title={theme().label}
+													aria-label={`${theme().label} card style`}
+												/>
+											)}
+										</For>
+									</div>
 
-									<button type="button" class="wrapped-cta-secondary" onClick={replayFromStart}>
-										<RotateCcw size={16} aria-hidden="true" />
-										<span>Replay</span>
-									</button>
+									<div class="poster-actions">
+										<button
+											type="button"
+											class={['wrapped-cta-primary', { copied: shareStatus() === 'copied' }]}
+											onClick={() => void handleShare()}
+										>
+											<Show when={shareStatus() === 'copied'} fallback={<Share2 size={17} aria-hidden="true" />}>
+												<Check size={17} aria-hidden="true" />
+											</Show>
+											<span>{shareStatus() === 'copied' ? 'Share link copied!' : 'Copy shareable link'}</span>
+										</button>
 
-									<button type="button" class="wrapped-cta-secondary" onClick={() => void goto('/completed')}>
-										<Clock size={16} aria-hidden="true" />
-										<span>Latest played games</span>
-									</button>
+										<button type="button" class="wrapped-cta-secondary" onClick={replayFromStart}>
+											<RotateCcw size={16} aria-hidden="true" />
+											<span>Replay</span>
+										</button>
 
-									<button type="button" class="wrapped-cta-secondary" onClick={() => void goto('/')}>
-										<Home size={16} aria-hidden="true" />
-										<span>Main website</span>
-									</button>
+										<button type="button" class="wrapped-cta-secondary" onClick={() => void goto('/completed')}>
+											<Clock size={16} aria-hidden="true" />
+											<span>Latest played games</span>
+										</button>
+
+										<button type="button" class="wrapped-cta-secondary" onClick={() => void goto('/')}>
+											<Home size={16} aria-hidden="true" />
+											<span>Main website</span>
+										</button>
+									</div>
 								</div>
 							</section>
 						</Match>
