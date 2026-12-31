@@ -33,7 +33,7 @@ import './WrappedPage.css';
 
 const PLACEHOLDER_SRC = '/covers/placeholder_cover.webp';
 const TOTAL_SLIDES = 8;
-const SLIDE_DURATIONS_MS = [7800, 9800, 10800, 13000, 10800, 10800, 11800, 0] as const;
+const SLIDE_DURATIONS_MS = [4800, 9800, 10800, 13000, 10800, 10800, 11800, 0] as const;
 
 const GENRE_ROW_COLORS = ['#ffbe3b', '#ff5c8a', '#38e8ff', '#b77bff', '#38f9a5'] as const;
 const AWARD_COLORS = ['#f5b942', '#38e8ff', '#c084fc', '#ff6b7a'] as const;
@@ -423,7 +423,7 @@ export default function WrappedPage(): JSX.Element {
 												class={[
 													'mosaic-card wrapped-reveal',
 													`mosaic-pos-${idx()}`,
-													{ 'is-revealed': isRevealed(300 + idx() * 200) },
+													{ 'is-revealed': isRevealed(200 + idx() * 140) },
 												]}
 											>
 												<img src={coverSrc(game())} alt="" loading="eager" decoding="async" />
@@ -432,7 +432,7 @@ export default function WrappedPage(): JSX.Element {
 									</For>
 								</div>
 
-								<div class={['intro-actions wrapped-reveal', { 'is-revealed': isRevealed(1650) }]}>
+								<div class={['intro-actions wrapped-reveal', { 'is-revealed': isRevealed(1150) }]}>
 									<button type="button" class="wrapped-cta-primary" onClick={nextSlide}>
 										<span>Start your {WRAPPED_YEAR} Wrapped</span>
 										<ArrowRight size={18} aria-hidden="true" />
