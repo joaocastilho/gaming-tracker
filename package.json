@@ -31,14 +31,14 @@
 	},
 	"dependencies": {
 		"@chenglou/pretext": "1.0.0",
-		"@lucide/solid": "^1.93.0",
+		"@lucide/solid": "^1.98.0",
 		"@solidjs/meta": "^2.0.0",
 		"@solidjs/router": "^2.0.1",
-		"@solidjs/web": "^2.0.5",
-		"chart.js": "^4.6.3",
+		"@solidjs/web": "^2.0.6",
+		"chart.js": "^4.6.4",
 		"chartjs-plugin-datalabels": "^2.2.0",
 		"dexie": "^4.4.7",
-		"solid-js": "^2.0.5",
+		"solid-js": "^2.0.6",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
@@ -47,7 +47,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/jest-dom": "^8.0.0",
-		"@types/bun": "^1.4.5",
+		"@types/bun": "^1.5.0",
 		"@types/node": "^26.6.12",
 		"@vitest/coverage-v8": "5.1.0",
 		"fake-indexeddb": "^6.2.9",
@@ -55,8 +55,8 @@
 		"jsdom": "30.0.1",
 		"sharp": "^0.35.6",
 		"tailwindcss": "^4.3.5",
-		"typescript": "^7.0.2",
-		"vite": "^8.4.4",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6",
 		"vitest": "5.1.0"
 	},
 	"imports": {

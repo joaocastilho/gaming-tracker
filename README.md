@@ -107,12 +107,12 @@ Updates apply on the next natural page load — no forced reloads mid-session. I
 | **Router**           | [Solid Router](https://docs.solidjs.com/)      | `v2.0.1`  |
 | **Styling**          | [Tailwind CSS](https://tailwindcss.com/)       | `v4.3.5`  |
 | **Linter / Format**  | [Bun](https://bun.com/)                        | `v1.5`    |
-| **Build Tool**       | [Vite](https://vite.dev/)                      | `v8.4.4`  |
+| **Build Tool**       | [Vite](https://vite.dev/)                      | `v8.4.6`  |
 | **TypeScript**       | [TypeScript](https://www.typescriptlang.org/)  | `v7.1.2`  |
 | **Test Runner**      | [Vitest](https://vitest.dev/)                  | `v5.1.0`  |
 | **Text Measurement** | [Pretext](https://github.com/chenglou/pretext) | `v1.0.0`  |
-| **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.94.0` |
+| **Icons**            | [Lucide Solid](https://lucide.dev/)            | `v1.98.0` |
 | **Runtime**          | [Bun](https://bun.com/)                        | `v1.5+`   |
-| **Charts**           | [Chart.js](https://www.chartjs.org/)           | `v4.6.3`  |
+| **Charts**           | [Chart.js](https://www.chartjs.org/)           | `v4.6.4`  |
 | **IndexedDB**        | [Dexie](https://dexie.org/)                    | `v4.4.7`  |
 | **Validation**       | [Zod](https://zod.dev/)                        | `v4.6.7`  |
