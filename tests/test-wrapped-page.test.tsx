@@ -145,4 +145,27 @@ describe('WrappedPage', () => {
 		await fireEvent.click(screen.getByRole('button', { name: /^main website$/i }));
 		expect(navMocks.goto).toHaveBeenCalledWith('/');
 	});
+
+	it('auto-advances slides when playing and stops when paused', async () => {
+		vi.useFakeTimers();
+		try {
+			render(() => <WrappedPage />);
+			flush();
+
+			expect(screen.getByText(/1 \/ 8/)).toBeInTheDocument();
+
+			vi.advanceTimersByTime(7000);
+			flush();
+			expect(screen.getByText(/2 \/ 8/)).toBeInTheDocument();
+
+			await fireEvent.click(screen.getByRole('button', { name: /pause auto-play/i }));
+			flush();
+
+			vi.advanceTimersByTime(14000);
+			flush();
+			expect(screen.getByText(/2 \/ 8/)).toBeInTheDocument();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
 });

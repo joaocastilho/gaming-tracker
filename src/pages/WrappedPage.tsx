@@ -11,6 +11,8 @@ import {
 	Gamepad2,
 	Home,
 	Hourglass,
+	Pause,
+	Play,
 	RotateCcw,
 	Share2,
 	Sparkles,
@@ -18,7 +20,7 @@ import {
 	Zap,
 } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Match, onSettled, Show, Switch } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Match, onSettled, Show, Switch } from 'solid-js';
 import { gamesStore } from '#lib/stores/games.js';
 import { modalStore } from '#lib/stores/modal.js';
 import type { Game } from '#lib/types/game.js';
@@ -31,6 +33,7 @@ import './WrappedPage.css';
 
 const PLACEHOLDER_SRC = '/covers/placeholder_cover.webp';
 const TOTAL_SLIDES = 8;
+const SLIDE_DURATION_MS = 7000;
 
 const SLIDE_THEMES = [
 	'theme-intro',
@@ -59,7 +62,10 @@ function coverSrc(game: Game): string {
 }
 
 export default function WrappedPage(): JSX.Element {
+	const prefersReducedMotion =
+		browser && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const [slideIndex, setSlideIndex] = createSignal(0);
+	const [isPlaying, setIsPlaying] = createSignal(!prefersReducedMotion);
 	const [selectedMonth, setSelectedMonth] = createSignal<number | null>(null);
 	const [shareStatus, setShareStatus] = createSignal<'idle' | 'copied'>('idle');
 
@@ -94,6 +100,41 @@ export default function WrappedPage(): JSX.Element {
 		const clamped = Math.max(0, Math.min(TOTAL_SLIDES - 1, index));
 		setSlideIndex(clamped);
 	}
+
+	function replayFromStart(): void {
+		setSlideIndex(0);
+		if (!prefersReducedMotion) {
+			setIsPlaying(true);
+		}
+	}
+
+	function toggleAutoPlay(): void {
+		if (slideIndex() === TOTAL_SLIDES - 1 && !isPlaying()) {
+			replayFromStart();
+			return;
+		}
+		setIsPlaying((prev) => !prev);
+	}
+
+	createEffect(
+		() => ({
+			slide: slideIndex(),
+			playing: isPlaying(),
+			modalOpen: modalStore.isOpen,
+			hasGames: summary().totalGames > 0,
+		}),
+		({ slide, playing, modalOpen, hasGames }) => {
+			if (!browser || !playing || modalOpen || !hasGames) return;
+			if (slide >= TOTAL_SLIDES - 1) {
+				setIsPlaying(false);
+				return;
+			}
+			const timer = setTimeout(() => {
+				setSlideIndex((prev) => Math.min(TOTAL_SLIDES - 1, prev + 1));
+			}, SLIDE_DURATION_MS);
+			return () => clearTimeout(timer);
+		}
+	);
 
 	function nextSlide(): void {
 		if (slideIndex() < TOTAL_SLIDES - 1) {
@@ -174,6 +215,9 @@ export default function WrappedPage(): JSX.Element {
 			} else if (event.key === 'ArrowLeft') {
 				event.preventDefault();
 				prevSlide();
+			} else if (event.key === ' ' && !(event.target instanceof HTMLButtonElement)) {
+				event.preventDefault();
+				toggleAutoPlay();
 			}
 		};
 
@@ -203,19 +247,34 @@ export default function WrappedPage(): JSX.Element {
 			<header class="wrapped-topbar">
 				<div class="wrapped-progress" role="tablist" aria-label="2026 Wrapped slides">
 					<For each={SLIDE_LABELS.map((label, idx) => ({ label, idx }))} keyed={(item) => item.idx}>
-						{(item) => (
-							<button
-								type="button"
-								role="tab"
-								aria-selected={slideIndex() === item().idx ? 'true' : 'false'}
-								aria-label={`Slide ${item().idx + 1}: ${item().label}`}
-								class={[
-									'wrapped-progress-seg',
-									{ active: slideIndex() === item().idx, done: item().idx < slideIndex() },
-								]}
-								onClick={() => goToSlide(item().idx)}
-							/>
-						)}
+						{(item) => {
+							const isActive = createMemo(() => slideIndex() === item().idx);
+							const isDone = createMemo(() => item().idx < slideIndex());
+							const isAnimating = createMemo(
+								() => isActive() && isPlaying() && !modalStore.isOpen && item().idx < TOTAL_SLIDES - 1
+							);
+							return (
+								<button
+									type="button"
+									role="tab"
+									aria-selected={isActive() ? 'true' : 'false'}
+									aria-label={`Slide ${item().idx + 1}: ${item().label}`}
+									class={['wrapped-progress-seg', { active: isActive(), done: isDone() }]}
+									onClick={() => goToSlide(item().idx)}
+								>
+									<span
+										class={[
+											'wrapped-progress-fill',
+											{
+												done: isDone(),
+												running: isAnimating(),
+												paused: isActive() && !isAnimating(),
+											},
+										]}
+									/>
+								</button>
+							);
+						}}
 					</For>
 				</div>
 
@@ -234,17 +293,33 @@ export default function WrappedPage(): JSX.Element {
 						{WRAPPED_YEAR} Wrapped · {slideIndex() + 1} / {TOTAL_SLIDES}
 					</span>
 
-					<button
-						type="button"
-						class={['wrapped-top-btn wrapped-share-top-btn', { copied: shareStatus() === 'copied' }]}
-						onClick={() => void handleShare()}
-						aria-label="Share 2026 Wrapped link"
-					>
-						<Show when={shareStatus() === 'copied'} fallback={<Share2 size={15} aria-hidden="true" />}>
-							<Check size={15} aria-hidden="true" />
-						</Show>
-						<span>{shareStatus() === 'copied' ? 'Copied!' : 'Share'}</span>
-					</button>
+					<div class="wrapped-topbar-actions">
+						<button
+							type="button"
+							class="wrapped-top-btn wrapped-play-btn"
+							onClick={toggleAutoPlay}
+							aria-pressed={isPlaying() ? 'true' : 'false'}
+							aria-label={isPlaying() ? 'Pause auto-play' : 'Play auto-play'}
+							title={isPlaying() ? 'Pause auto-play (Space)' : 'Resume auto-play (Space)'}
+						>
+							<Show when={isPlaying()} fallback={<Play size={14} aria-hidden="true" />}>
+								<Pause size={14} aria-hidden="true" />
+							</Show>
+							<span class="wrapped-play-label">{isPlaying() ? 'Pause' : 'Play'}</span>
+						</button>
+
+						<button
+							type="button"
+							class={['wrapped-top-btn wrapped-share-top-btn', { copied: shareStatus() === 'copied' }]}
+							onClick={() => void handleShare()}
+							aria-label="Share 2026 Wrapped link"
+						>
+							<Show when={shareStatus() === 'copied'} fallback={<Share2 size={15} aria-hidden="true" />}>
+								<Check size={15} aria-hidden="true" />
+							</Show>
+							<span>{shareStatus() === 'copied' ? 'Copied!' : 'Share'}</span>
+						</button>
+					</div>
 				</div>
 			</header>
 
@@ -788,7 +863,7 @@ export default function WrappedPage(): JSX.Element {
 										<span>{shareStatus() === 'copied' ? 'Share link copied!' : 'Copy shareable link'}</span>
 									</button>
 
-									<button type="button" class="wrapped-cta-secondary" onClick={() => goToSlide(0)}>
+									<button type="button" class="wrapped-cta-secondary" onClick={replayFromStart}>
 										<RotateCcw size={16} aria-hidden="true" />
 										<span>Replay</span>
 									</button>
