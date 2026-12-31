@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import GameCard from '#lib/components/GameCard.js';
+import { editorModalState } from '#lib/stores/editorModalState.js';
 import { filtersStore } from '#lib/stores/filters.js';
 import { modalStore } from '#lib/stores/modal.js';
 import type { Game } from '#lib/types/game.js';
@@ -442,6 +443,25 @@ describe('GameCard Component', () => {
 			flush();
 
 			expect(modalStore.openViewModal).not.toHaveBeenCalled();
+		});
+
+		it('should fall back to editorModalState when onEditGame and onDeleteGame props are omitted', async () => {
+			const editSpy = vi.spyOn(editorModalState, 'handleEditGame').mockImplementation(() => {});
+			const deleteSpy = vi.spyOn(editorModalState, 'handleDeleteGame').mockImplementation(() => {});
+			try {
+				render(() => <GameCard game={mockGame} displayedGames={mockDisplayedGames} />);
+
+				await fireEvent.click(screen.getByTitle('Edit game'));
+				await fireEvent.click(screen.getByTitle('Delete game'));
+				flush();
+
+				expect(editSpy).toHaveBeenCalledWith(mockGame);
+				expect(deleteSpy).toHaveBeenCalledWith(mockGame);
+				expect(modalStore.openViewModal).not.toHaveBeenCalled();
+			} finally {
+				editSpy.mockRestore();
+				deleteSpy.mockRestore();
+			}
 		});
 	});
 

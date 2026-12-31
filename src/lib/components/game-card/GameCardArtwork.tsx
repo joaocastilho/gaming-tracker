@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from '@lucide/solid';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { editorStore } from '#lib/stores/editor.js';
+import { editorModalState } from '#lib/stores/editorModalState.js';
 import { filtersStore } from '#lib/stores/filters.js';
 import { imageErrorStore } from '#lib/stores/imageErrors.js';
 import { offlineStore } from '#lib/stores/offline.js';
@@ -174,7 +175,11 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 						class="editor-control-btn edit-btn"
 						onClick={(e) => {
 							e.stopPropagation();
-							props.onEditGame?.(props.game);
+							if (props.onEditGame) {
+								props.onEditGame(props.game);
+							} else {
+								editorModalState.handleEditGame(props.game);
+							}
 						}}
 						title="Edit game"
 						aria-label={`Edit ${props.game.title}`}
@@ -186,7 +191,11 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 						class="editor-control-btn delete-btn"
 						onClick={(e) => {
 							e.stopPropagation();
-							props.onDeleteGame?.(props.game);
+							if (props.onDeleteGame) {
+								props.onDeleteGame(props.game);
+							} else {
+								editorModalState.handleDeleteGame(props.game);
+							}
 						}}
 						title="Delete game"
 						aria-label={`Delete ${props.game.title}`}
