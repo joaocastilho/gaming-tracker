@@ -10,6 +10,8 @@ export interface TierRowProps {
 	games: Game[];
 	allGames: Game[];
 	onOpenModal?: (game: Game, displayedGames: Game[]) => void;
+	onEditGame?: (game: Game) => void;
+	onDeleteGame?: (game: Game) => void;
 }
 
 export default function TierRow(props: TierRowProps): JSX.Element {
@@ -32,6 +34,8 @@ export default function TierRow(props: TierRowProps): JSX.Element {
 								size="tierlist"
 								showTierBadge={false}
 								onOpenModal={props.onOpenModal}
+								onEditGame={props.onEditGame}
+								onDeleteGame={props.onDeleteGame}
 								displayedGames={props.allGames}
 							/>
 						</div>

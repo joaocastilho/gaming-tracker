@@ -111,7 +111,10 @@ export default function GameCardArtwork(props: GameCardArtworkProps): JSX.Elemen
 	function handleTierClick(event: MouseEvent | KeyboardEvent): void {
 		event.stopPropagation();
 		if (typeof window !== 'undefined' && window.innerWidth < 768) return;
-		if (event instanceof KeyboardEvent && !(event.key === 'Enter' || event.key === ' ')) return;
+		if (event instanceof KeyboardEvent) {
+			if (!(event.key === 'Enter' || event.key === ' ')) return;
+			event.preventDefault();
+		}
 		if (props.game.tier) {
 			filtersStore.toggleTier(props.game.tier);
 		}

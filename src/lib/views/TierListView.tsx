@@ -8,6 +8,8 @@ import './TierListView.css';
 export interface TierListViewProps {
 	filteredGames: Game[];
 	onOpenModal?: (game: Game, displayedGames: Game[]) => void;
+	onEditGame?: (game: Game) => void;
+	onDeleteGame?: (game: Game) => void;
 }
 
 function buildTierList(games: Game[]): Record<string, Game[]> {
@@ -86,6 +88,8 @@ export default function TierListView(props: TierListViewProps): JSX.Element {
 							games={row().games}
 							allGames={row().allGames}
 							onOpenModal={props.onOpenModal}
+							onEditGame={props.onEditGame}
+							onDeleteGame={props.onDeleteGame}
 						/>
 					)}
 				</For>

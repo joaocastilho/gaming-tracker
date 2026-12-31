@@ -635,7 +635,12 @@ export default function Layout(props: LayoutProps): JSX.Element {
 							</Match>
 							<Match when={isTierlistPage()}>
 								<Loading>
-									<TierListView filteredGames={currentFilteredGames()} onOpenModal={openModalWithFilterContext} />
+									<TierListView
+										filteredGames={currentFilteredGames()}
+										onOpenModal={openModalWithFilterContext}
+										onEditGame={(g) => editorModalState.handleEditGame(g)}
+										onDeleteGame={(g) => editorModalState.handleDeleteGame(g)}
+									/>
 								</Loading>
 							</Match>
 						</Switch>

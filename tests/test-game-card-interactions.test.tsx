@@ -421,6 +421,28 @@ describe('GameCard Component', () => {
 			expect(screen.getByRole('button', { name: /Edit Test Game/i })).toBeInTheDocument();
 			expect(screen.getByRole('button', { name: /Delete Test Game/i })).toBeInTheDocument();
 		});
+
+		it('should not open detail modal when pressing Enter or Space on edit or delete buttons', async () => {
+			const onEditGame = vi.fn();
+			const onDeleteGame = vi.fn();
+			render(() => (
+				<GameCard
+					game={mockGame}
+					displayedGames={mockDisplayedGames}
+					onEditGame={onEditGame}
+					onDeleteGame={onDeleteGame}
+				/>
+			));
+
+			const editButton = screen.getByTitle('Edit game');
+			const deleteButton = screen.getByTitle('Delete game');
+
+			await fireEvent.keyDown(editButton, { key: 'Enter' });
+			await fireEvent.keyDown(deleteButton, { key: ' ' });
+			flush();
+
+			expect(modalStore.openViewModal).not.toHaveBeenCalled();
+		});
 	});
 
 	describe('Accessibility', () => {

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { editorStore } from '#lib/stores/editor.js';
 import TierListView from '#lib/views/TierListView.js';
 import { createCompletedGame, createTestGame } from './helpers/factories.js';
 
@@ -71,5 +72,35 @@ describe('TierListView', () => {
 		expect(container.querySelectorAll('#tier-b .game-card')).toHaveLength(28);
 		expect(container.querySelector('#tier-b .sentinel')).toBeNull();
 		expect(container.querySelector('#tier-e')).toBeTruthy();
+	});
+
+	it('forwards onEditGame and onDeleteGame to tier list cards without opening the detail modal', () => {
+		const onOpenModal = vi.fn();
+		const onEditGame = vi.fn();
+		const onDeleteGame = vi.fn();
+		const sGame = createCompletedGame({ id: 's1', title: 'S Tier Hit', tier: 'S - Masterpiece' });
+
+		const editorSpy = vi.spyOn(editorStore, 'editorMode', 'get').mockReturnValue(true);
+		try {
+			render(() => (
+				<TierListView
+					filteredGames={[sGame]}
+					onOpenModal={onOpenModal}
+					onEditGame={onEditGame}
+					onDeleteGame={onDeleteGame}
+				/>
+			));
+			flush();
+
+			fireEvent.click(screen.getByRole('button', { name: 'Edit S Tier Hit' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Delete S Tier Hit' }));
+			flush();
+
+			expect(onEditGame).toHaveBeenCalledWith(sGame);
+			expect(onDeleteGame).toHaveBeenCalledWith(sGame);
+			expect(onOpenModal).not.toHaveBeenCalled();
+		} finally {
+			editorSpy.mockRestore();
+		}
 	});
 });

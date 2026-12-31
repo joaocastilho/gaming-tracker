@@ -68,6 +68,7 @@ export default function GameCard(props: GameCardProps): JSX.Element {
 	}
 
 	function handleKeyDown(event: KeyboardEvent): void {
+		if (event.target !== event.currentTarget) return;
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
 			openCardModal();
