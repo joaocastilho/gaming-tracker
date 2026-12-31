@@ -85,11 +85,18 @@ describe('WrappedPage', () => {
 		flush();
 		expect(screen.getByText(/3 games/i)).toBeInTheDocument();
 
+		// Jump to Timeline Reel (slide 4 / index 3) and verify tier color class
+		await fireEvent.click(screen.getByRole('tab', { name: /slide 4/i }));
+		flush();
+		expect(document.querySelector('.wrapped-tier-pill.tier-b')).toBeInTheDocument();
+
 		// Jump directly to Crown Jewels slide (slide 5 / index 4)
 		await fireEvent.click(screen.getByRole('tab', { name: /slide 5/i }));
 		flush();
 		expect(screen.getByText(/crown jewels/i)).toBeInTheDocument();
 		expect(screen.getByText('Alan Wake 2')).toBeInTheDocument();
+		expect(document.querySelector('.wrapped-tier-badge.tier-a')).toBeInTheDocument();
+		expect(document.querySelector('.wrapped-tier-chip.tier-a')).toBeInTheDocument();
 
 		// Jump directly to Shareable Poster slide (slide 8 / index 7)
 		await fireEvent.click(screen.getByRole('tab', { name: /slide 8/i }));
@@ -154,9 +161,14 @@ describe('WrappedPage', () => {
 
 			expect(screen.getByText(/1 \/ 8/)).toBeInTheDocument();
 
-			vi.advanceTimersByTime(4800);
+			vi.advanceTimersByTime(4400);
+			flush();
+			expect(document.querySelector('.wrapped-slide-frame.is-exiting')).toBeInTheDocument();
+
+			vi.advanceTimersByTime(400);
 			flush();
 			expect(screen.getByText(/2 \/ 8/)).toBeInTheDocument();
+			expect(document.querySelector('.wrapped-slide-frame.is-exiting')).toBeNull();
 
 			// On Slide 2, cards start hidden and reveal one by one as elapsedMs advances
 			const statCards = Array.from(document.querySelectorAll('.big-stat-card'));
@@ -178,6 +190,13 @@ describe('WrappedPage', () => {
 			vi.advanceTimersByTime(20000);
 			flush();
 			expect(screen.getByText(/2 \/ 8/)).toBeInTheDocument();
+
+			// Manual navigation while paused shows the slide fully instead of a blank one
+			await fireEvent.click(screen.getByRole('tab', { name: /slide 5/i }));
+			flush();
+			const crowns = Array.from(document.querySelectorAll('.crown-card'));
+			expect(crowns.length).toBeGreaterThan(0);
+			expect(crowns.every((el) => el.classList.contains('is-revealed'))).toBe(true);
 		} finally {
 			vi.useRealTimers();
 		}
