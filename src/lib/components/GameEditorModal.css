@@ -10,17 +10,20 @@
 }
 
 .game-editor-modal {
+	container: editor-modal / inline-size;
 	background: var(--color-surface-solid);
 	color: var(--color-text-primary);
 	border-radius: 12px;
 	padding: 1.5rem 1.5rem 1.25rem;
-	max-width: 600px;
+	max-width: 620px;
 	width: calc(100% - 2rem);
 	box-shadow: var(--shadow-xl);
 	border: 1px solid var(--glass-border);
 	max-height: 92svh;
+	max-height: 92dvh;
 	overflow-y: auto;
 	overflow-x: hidden;
+	overscroll-behavior: contain;
 	scrollbar-width: none;
 	-ms-overflow-style: none;
 }
@@ -79,19 +82,36 @@
 	appearance: textfield;
 }
 
-.game-editor-modal .row-status {
-	display: flex;
-	flex-wrap: nowrap;
-	gap: 0.5rem 0.6rem;
-	align-items: flex-end;
+.game-editor-modal .status-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: 0.75rem 1rem;
+	align-items: end;
 }
 
-@media (max-width: 480px) {
-	.game-editor-modal .row-status {
-		flex-wrap: wrap;
+.game-editor-modal .meta-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(5rem, 6rem) auto;
+	gap: 0.75rem 1rem;
+	align-items: end;
+}
+
+@container editor-modal (inline-size < 460px) {
+	.game-editor-modal .meta-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(5rem, 6rem);
 	}
-	.game-editor-modal .field-col.date-col {
-		flex: 1 1 auto;
+
+	.game-editor-modal .flags-col {
+		grid-column: 1 / -1;
+	}
+
+	.game-editor-modal .flags-group {
+		width: 100%;
+	}
+
+	.game-editor-modal .toggle-pill {
+		flex: 1;
+		justify-content: center;
 	}
 }
 
@@ -99,6 +119,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 0.35rem;
+	min-inline-size: 0;
 }
 
 .game-editor-modal .field-col > label,
@@ -108,15 +129,7 @@
 	font-weight: 500;
 }
 
-.game-editor-modal .field-col.date-col {
-	flex: 0 0 120px;
-}
-
-.game-editor-modal .field-col.narrow {
-	flex: 0 0 68px;
-}
-
-.game-editor-modal .field-col.narrow input {
+.game-editor-modal .order-col input {
 	text-align: center;
 }
 
@@ -130,8 +143,9 @@
 	color: var(--color-text-primary);
 	font-size: 0.9rem;
 	width: 100%;
+	min-inline-size: 0;
 	box-sizing: border-box;
-	height: 38px;
+	height: 40px;
 	font-family: inherit;
 	line-height: normal;
 	transition:
@@ -147,6 +161,13 @@
 	background: var(--color-surface);
 }
 
+.game-editor-modal input[type='date']:focus-visible,
+.game-editor-modal input[type='number']:focus-visible,
+.game-editor-modal select:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
 .game-editor-modal input[type='date']::-webkit-calendar-picker-indicator {
 	cursor: pointer;
 }
@@ -158,32 +179,66 @@
 	white-space: nowrap;
 }
 
-.game-editor-modal .coop-col {
-	flex: 0 0 auto;
-}
-
-.game-editor-modal .checkbox-simple {
+.game-editor-modal .flags-group {
 	display: flex;
+	gap: 0.5rem;
 	align-items: center;
 }
 
-.game-editor-modal .checkbox-simple input[type='checkbox'] {
+.game-editor-modal .field-col label.toggle-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	height: 40px;
+	padding: 0 0.75rem;
+	border-radius: 8px;
+	border: 1px solid var(--color-border);
+	background: var(--color-surface-elevated);
+	color: var(--color-text-primary);
+	font-size: 0.85rem;
+	font-weight: 500;
+	cursor: pointer;
+	user-select: none;
+	box-sizing: border-box;
+	white-space: nowrap;
+	transition:
+		border-color var(--transition-fast),
+		background-color var(--transition-fast);
+}
+
+.game-editor-modal .field-col label.toggle-pill:hover {
+	border-color: var(--color-accent);
+}
+
+.game-editor-modal .field-col label.toggle-pill.checked {
+	border-color: var(--color-accent-solid);
+	background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface-elevated));
+}
+
+.game-editor-modal .field-col label.toggle-pill:has(input:focus-visible) {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+.game-editor-modal .toggle-pill input[type='checkbox'] {
 	-webkit-appearance: none;
 	appearance: none;
-	width: 1.25rem;
-	height: 1.25rem;
+	width: 1.05rem;
+	height: 1.05rem;
+	margin: 0;
 	cursor: pointer;
-	background-color: var(--color-surface-elevated);
+	background-color: var(--color-surface);
 	border: 1px solid var(--color-border);
 	border-radius: 4px;
 	display: grid;
 	place-content: center;
+	flex-shrink: 0;
 	transition:
 		background-color var(--transition-fast),
 		border-color var(--transition-fast);
 }
 
-.game-editor-modal .checkbox-simple input[type='checkbox']:checked {
+.game-editor-modal .toggle-pill input[type='checkbox']:checked {
 	background-color: var(--color-accent-solid);
 	border-color: var(--color-accent-solid);
 	background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
@@ -193,7 +248,8 @@
 }
 
 .game-editor-modal .playtime-inputs {
-	display: flex;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	gap: 0.5rem;
 	align-items: center;
 }
@@ -201,19 +257,33 @@
 .game-editor-modal .input-group {
 	display: flex;
 	align-items: center;
-	gap: 0.4rem;
+	gap: 0.35rem;
+	min-inline-size: 0;
 }
 
 .game-editor-modal .input-group input[type='number'] {
-	width: 44px;
+	flex: 1;
+	min-inline-size: 3rem;
 	text-align: center;
-	padding: 0.4rem 0.35rem;
+	padding: 0.45rem 0.4rem;
 }
 
 .game-editor-modal .unit {
 	color: var(--color-text-tertiary);
 	font-size: 0.8rem;
 	font-weight: 500;
+	flex-shrink: 0;
+}
+
+@media (pointer: coarse) {
+	.game-editor-modal input[type='date'],
+	.game-editor-modal input[type='number'],
+	.game-editor-modal select,
+	.game-editor-modal .field-col label.toggle-pill {
+		font-size: max(1rem, 1em);
+		min-height: 44px;
+		height: auto;
+	}
 }
 
 .game-editor-modal .actions {

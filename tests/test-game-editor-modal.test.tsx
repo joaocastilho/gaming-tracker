@@ -6,6 +6,10 @@ import type { Game } from '#lib/types/game.js';
 
 const mocks = vi.hoisted(() => ({
 	isEditorMode: true,
+	addPendingGame: vi.fn(),
+	editPendingGame: vi.fn(),
+	saveLocally: vi.fn().mockResolvedValue(true),
+	games: [] as Game[],
 }));
 
 vi.mock('#lib/stores/editor.js', () => ({
@@ -13,13 +17,18 @@ vi.mock('#lib/stores/editor.js', () => ({
 		get editorMode() {
 			return mocks.isEditorMode;
 		},
-		saveLocally: vi.fn().mockResolvedValue(undefined),
+		addPendingGame: mocks.addPendingGame,
+		editPendingGame: mocks.editPendingGame,
+		saveLocally: mocks.saveLocally,
+		saveError: null,
 	},
 }));
 
 vi.mock('#lib/stores/games.js', () => ({
 	gamesStore: {
-		games: [],
+		get games() {
+			return mocks.games;
+		},
 		addGame: vi.fn(),
 		updateGame: vi.fn(),
 	},
@@ -57,6 +66,8 @@ describe('GameEditorModal Component', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mocks.isEditorMode = true;
+		mocks.saveLocally.mockResolvedValue(true);
+		mocks.games = [mockGame];
 	});
 
 	describe('Modal Rendering', () => {
@@ -187,6 +198,170 @@ describe('GameEditorModal Component', () => {
 			flush();
 
 			expect(screen.getByText('test-game-2')).toBeInTheDocument();
+		});
+	});
+
+	describe('Saving Date, Playtime, and Order Edits', () => {
+		it('saves the latest finishedDate when editing from 30 Dec to 31 Dec across intermediate input', async () => {
+			const gameOnDec30: Game = {
+				...mockGame,
+				id: 'bioshock-infinite-burial-at-sea',
+				finishedDate: '2026-12-30T00:00:00.000Z',
+				score: 17,
+			};
+			mocks.games = [gameOnDec30];
+
+			render(() => (
+				<GameEditorModal mode="edit" initialGame={gameOnDec30} allGames={[gameOnDec30]} onClose={mockOnClose} />
+			));
+			flush();
+
+			const dateInput = screen.getByLabelText(/finished date/i) as HTMLInputElement;
+			await fireEvent.input(dateInput, { target: { value: '2026-12-03' } });
+			flush();
+			await fireEvent.input(dateInput, { target: { value: '2026-12-31' } });
+			flush();
+
+			await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+			flush();
+
+			expect(mocks.editPendingGame).toHaveBeenCalledTimes(1);
+			const savedGame = mocks.editPendingGame.mock.calls[0]?.[1] as Game;
+			expect(savedGame.finishedDate).toBe('2026-12-31T00:00:00.000Z');
+		});
+
+		it('saves finishedDate on a single date input change without requiring a second event', async () => {
+			const gameOnDec03: Game = {
+				...mockGame,
+				id: 'bioshock-infinite-burial-at-sea',
+				finishedDate: '2026-12-03T00:00:00.000Z',
+				score: 17,
+			};
+			mocks.games = [gameOnDec03];
+
+			render(() => (
+				<GameEditorModal mode="edit" initialGame={gameOnDec03} allGames={[gameOnDec03]} onClose={mockOnClose} />
+			));
+			flush();
+
+			const dateInput = screen.getByLabelText(/finished date/i) as HTMLInputElement;
+			await fireEvent.input(dateInput, { target: { value: '2026-12-31' } });
+			flush();
+
+			await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+			flush();
+
+			expect(mocks.editPendingGame).toHaveBeenCalledTimes(1);
+			const savedGame = mocks.editPendingGame.mock.calls[0]?.[1] as Game;
+			expect(savedGame.finishedDate).toBe('2026-12-31T00:00:00.000Z');
+		});
+
+		it('saves updated hours, minutes, and completion order on single input events', async () => {
+			const completedGame: Game = {
+				...mockGame,
+				finishedDate: '2026-12-30T00:00:00.000Z',
+				playtime: '5h 3m',
+				score: 17,
+				completionOrder: null,
+			};
+			mocks.games = [completedGame];
+
+			render(() => (
+				<GameEditorModal mode="edit" initialGame={completedGame} allGames={[completedGame]} onClose={mockOnClose} />
+			));
+			flush();
+
+			const hoursInput = screen.getByLabelText(/hours played \(hours\)/i) as HTMLInputElement;
+			const minutesInput = screen.getByLabelText(/hours played \(minutes\)/i) as HTMLInputElement;
+			const orderInput = screen.getByLabelText(/^order$/i) as HTMLInputElement;
+
+			await fireEvent.input(hoursInput, { target: { value: '7' } });
+			flush();
+			await fireEvent.input(minutesInput, { target: { value: '50' } });
+			flush();
+			await fireEvent.input(orderInput, { target: { value: '2' } });
+			flush();
+
+			await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+			flush();
+
+			expect(mocks.editPendingGame).toHaveBeenCalledTimes(1);
+			const savedGame = mocks.editPendingGame.mock.calls[0]?.[1] as Game;
+			expect(savedGame.playtime).toBe('7h 50m');
+			expect(savedGame.completionOrder).toBe(2);
+		});
+
+		it('does not write input.value back to #finishedDate on user input (preserves Chromium segment typing buffer)', async () => {
+			const gameOnDec30: Game = {
+				...mockGame,
+				id: 'bioshock-infinite-burial-at-sea',
+				finishedDate: '2026-12-30T00:00:00.000Z',
+				score: 17,
+			};
+			mocks.games = [gameOnDec30];
+
+			render(() => (
+				<GameEditorModal mode="edit" initialGame={gameOnDec30} allGames={[gameOnDec30]} onClose={mockOnClose} />
+			));
+			flush();
+
+			const dateInput = screen.getByLabelText(/finished date/i) as HTMLInputElement;
+			expect(dateInput.value).toBe('2026-12-30');
+
+			const nativeDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+			expect(nativeDescriptor?.set).toBeDefined();
+
+			// Simulate browser updating the DOM value before firing the input event,
+			// then spy on any subsequent programmatic writes to `input.value`.
+			nativeDescriptor?.set?.call(dateInput, '2026-12-03');
+			const valueSetSpy = vi.fn();
+			Object.defineProperty(dateInput, 'value', {
+				configurable: true,
+				get() {
+					return nativeDescriptor?.get?.call(this) as string;
+				},
+				set(next: string) {
+					valueSetSpy(next);
+					nativeDescriptor?.set?.call(this, next);
+				},
+			});
+
+			await fireEvent.input(dateInput);
+			flush();
+
+			expect(valueSetSpy).not.toHaveBeenCalled();
+		});
+
+		it('populates #finishedDate when switching status from Planned to Completed', async () => {
+			render(() => (
+				<GameEditorModal mode="create" initialGame={undefined} allGames={mockAllGames} onClose={mockOnClose} />
+			));
+			flush();
+
+			const statusSelect = screen.getByLabelText(/status/i) as HTMLSelectElement;
+			await fireEvent.change(statusSelect, { target: { value: 'Completed' } });
+			flush();
+
+			const dateInput = screen.getByLabelText(/finished date/i) as HTMLInputElement;
+			expect(dateInput.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+		});
+
+		it('renders Co-op and DLC as accessible labeled checkboxes and toggles them on click', async () => {
+			render(() => <GameEditorModal mode="edit" initialGame={mockGame} allGames={[mockGame]} onClose={mockOnClose} />);
+			flush();
+
+			const coopCheckbox = screen.getByRole('checkbox', { name: /co-op/i }) as HTMLInputElement;
+			const dlcCheckbox = screen.getByRole('checkbox', { name: /dlc/i }) as HTMLInputElement;
+
+			expect(coopCheckbox.checked).toBe(false);
+			expect(dlcCheckbox.checked).toBe(false);
+
+			await fireEvent.click(coopCheckbox);
+			await fireEvent.click(dlcCheckbox);
+			flush();
+
+			expect(coopCheckbox.checked).toBe(true);
+			expect(dlcCheckbox.checked).toBe(true);
 		});
 	});
 });

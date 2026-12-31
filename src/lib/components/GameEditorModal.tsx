@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { createSignal, onSettled, Show } from 'solid-js';
+import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js';
 import { editorStore } from '#lib/stores/editor.js';
 import { gamesStore } from '#lib/stores/games.js';
 import type { Game } from '#lib/types/game.js';
@@ -113,6 +113,7 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 
 	let blobUrls: string[] = [];
 	let fileInputRef: HTMLInputElement | undefined;
+	let dateInputRef: HTMLInputElement | undefined;
 	let modalRef: HTMLDivElement | undefined;
 
 	function getExistingGameIds(): Set<string> {
@@ -171,13 +172,39 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 		return next;
 	}
 
-	function patchWorking(patch: Partial<Game>): void {
-		const curr = working();
-		if (!curr) return;
-		setWorking(
-			deriveWorking({ ...curr, ...patch }, props.mode, dateInput(), hours(), minutes(), completionOrderInput())
-		);
+	interface WorkingOverrides {
+		dateInput?: string;
+		hours?: number;
+		minutes?: number;
+		completionOrder?: number | null;
 	}
+
+	function patchWorking(patch: Partial<Game>, overrides: WorkingOverrides = {}): void {
+		const nextDate = overrides.dateInput !== undefined ? overrides.dateInput : dateInput();
+		const nextHours = overrides.hours !== undefined ? overrides.hours : hours();
+		const nextMinutes = overrides.minutes !== undefined ? overrides.minutes : minutes();
+		const nextOrder = overrides.completionOrder !== undefined ? overrides.completionOrder : completionOrderInput();
+		setWorking((curr) => {
+			if (!curr) return curr;
+			return deriveWorking({ ...curr, ...patch }, props.mode, nextDate, nextHours, nextMinutes, nextOrder);
+		});
+	}
+
+	function handleDateChange(next: string): void {
+		setDateInput(next);
+		patchWorking({}, { dateInput: next });
+	}
+
+	// Sync the native date input only when its DOM value actually differs;
+	// writing input.value back on every keystroke resets Chromium's segment typing buffer.
+	createEffect(
+		() => dateInput(),
+		(val) => {
+			if (dateInputRef && dateInputRef.value !== val) {
+				dateInputRef.value = val;
+			}
+		}
+	);
 
 	onSettled(() => {
 		const init = createInitialWorking(props.mode, props.initialGame);
@@ -445,7 +472,7 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 								<div class="form-fields">
 									<GameFormBasicInfo working={w()} allGames={props.allGames} onUpdate={patchWorking} />
 
-									<div class="row-status">
+									<div class="status-grid">
 										<div class="field-col">
 											<label for="status">Status</label>
 											<select
@@ -469,19 +496,24 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 												<label for="finishedDate">Finished Date *</label>
 												<input
 													id="finishedDate"
-													type="date"
-													value={dateInput()}
-													onInput={(e) => {
-														const next = e.currentTarget.value;
-														setDateInput(next);
-														patchWorking({});
+													ref={(el) => {
+														dateInputRef = el;
+														const current = untrack(dateInput);
+														if (el.value !== current) {
+															el.value = current;
+														}
 													}}
+													type="date"
+													onInput={(e) => handleDateChange(e.currentTarget.value)}
+													onChange={(e) => handleDateChange(e.currentTarget.value)}
 													required
 												/>
 											</div>
 										</Show>
+									</div>
 
-										<div class="field-col">
+									<div class="meta-grid">
+										<div class="field-col playtime-col">
 											<span class="field-label" id="playtime-label">
 												{w().status === 'Completed' ? 'Hours Played *' : 'Time to Beat *'}
 											</span>
@@ -489,10 +521,12 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 												<div class="input-group">
 													<input
 														type="number"
+														inputmode="numeric"
 														value={hours()}
 														onInput={(e) => {
-															setHours(Number(e.currentTarget.value));
-															patchWorking({});
+															const nextHours = Number(e.currentTarget.value);
+															setHours(nextHours);
+															patchWorking({}, { hours: nextHours });
 														}}
 														name="hours"
 														min={0}
@@ -507,10 +541,12 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 												<div class="input-group">
 													<input
 														type="number"
+														inputmode="numeric"
 														value={minutes()}
 														onInput={(e) => {
-															setMinutes(Number(e.currentTarget.value));
-															patchWorking({});
+															const nextMinutes = Number(e.currentTarget.value);
+															setMinutes(nextMinutes);
+															patchWorking({}, { minutes: nextMinutes });
 														}}
 														name="minutes"
 														min={0}
@@ -528,48 +564,44 @@ export default function GameEditorModal(props: GameEditorModalProps): JSX.Elemen
 											</div>
 										</div>
 
-										<div class="field-col narrow">
+										<div class="field-col order-col">
 											<label for="order">Order</label>
 											<input
 												id="order"
 												type="number"
+												inputmode="numeric"
 												value={completionOrderInput() ?? ''}
 												onInput={(e) => {
 													const raw = e.currentTarget.value;
-													setCompletionOrderInput(raw === '' ? null : Number(raw));
-													patchWorking({});
+													const nextOrder = raw === '' ? null : Number(raw);
+													setCompletionOrderInput(nextOrder);
+													patchWorking({}, { completionOrder: nextOrder });
 												}}
 												placeholder="0"
 											/>
 										</div>
 
-										<div class="field-col coop-col">
-											<span class="field-label" id="coop-label">
-												Co-op
-											</span>
-											<div class="checkbox-simple">
-												<input
-													type="checkbox"
-													name="coOp"
-													aria-labelledby="coop-label"
-													checked={w().coOp === 'Yes'}
-													onChange={(e) => patchWorking({ coOp: e.currentTarget.checked ? 'Yes' : 'No' })}
-												/>
-											</div>
-										</div>
-
-										<div class="field-col coop-col">
-											<span class="field-label" id="dlc-label">
-												DLC
-											</span>
-											<div class="checkbox-simple">
-												<input
-													type="checkbox"
-													name="dlc"
-													aria-labelledby="dlc-label"
-													checked={(w().dlc ?? 'No') === 'Yes'}
-													onChange={(e) => patchWorking({ dlc: e.currentTarget.checked ? 'Yes' : 'No' })}
-												/>
+										<div class="field-col flags-col">
+											<span class="field-label">Options</span>
+											<div class="flags-group">
+												<label class={['toggle-pill', { checked: w().coOp === 'Yes' }]}>
+													<input
+														type="checkbox"
+														name="coOp"
+														checked={w().coOp === 'Yes'}
+														onChange={(e) => patchWorking({ coOp: e.currentTarget.checked ? 'Yes' : 'No' })}
+													/>
+													<span>Co-op</span>
+												</label>
+												<label class={['toggle-pill', { checked: (w().dlc ?? 'No') === 'Yes' }]}>
+													<input
+														type="checkbox"
+														name="dlc"
+														checked={(w().dlc ?? 'No') === 'Yes'}
+														onChange={(e) => patchWorking({ dlc: e.currentTarget.checked ? 'Yes' : 'No' })}
+													/>
+													<span>DLC</span>
+												</label>
 											</div>
 										</div>
 									</div>
