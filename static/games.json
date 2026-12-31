@@ -1009,15 +1009,16 @@
       "genre": "Shooter",
       "coOp": "No",
       "dlc": "Yes",
-      "status": "Playing",
+      "status": "Completed",
       "coverImage": "covers/bioshock-infinite-burial-at-sea.webp",
-      "playtime": "5h 3m",
-      "finishedDate": null,
-      "ratingPresentation": null,
-      "ratingStory": null,
-      "ratingGameplay": null,
-      "score": null,
-      "tier": null
+      "playtime": "7h 50m",
+      "finishedDate": "30/12/2026",
+      "ratingPresentation": 10,
+      "ratingStory": 8,
+      "ratingGameplay": 7,
+      "score": 17,
+      "tier": "B - Great",
+      "completionOrder": null
     },
     {
       "id": "black-mesa",
@@ -9859,6 +9860,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-30T02:45:25.233Z"
+    "lastUpdated": "2026-12-31T15:46:42.384Z"
   }
 }
