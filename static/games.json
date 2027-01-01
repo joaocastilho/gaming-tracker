@@ -1713,7 +1713,7 @@
       "genre": "RPG",
       "coOp": "No",
       "dlc": "No",
-      "status": "Planned",
+      "status": "Playing",
       "coverImage": "covers/dark-souls-iii.webp",
       "playtime": "31h 0m",
       "finishedDate": null,
@@ -9860,6 +9860,6 @@
     }
   ],
   "meta": {
-    "lastUpdated": "2026-12-31T16:43:50.917Z"
+    "lastUpdated": "2027-01-01T13:41:17.287Z"
   }
 }
